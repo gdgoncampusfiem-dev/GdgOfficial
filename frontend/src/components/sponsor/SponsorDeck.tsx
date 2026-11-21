@@ -1,10 +1,49 @@
-import {
-  FormEvent,
-  PointerEvent as ReactPointerEvent,
-  useEffect,
-  useState,
-} from "react"
-import { sponsors, sponsorStoryPlaceholders } from "@/data/sponsors"
+import { FormEvent, PointerEvent, useEffect, useRef, useState } from "react"
+import Image from "next/image"
+import Link from "next/link"
+import { Navbar } from "@/components/navigation/Navbar"
+
+const SPONSOR_STORIES = [
+  {
+    quote:
+      "[ Verified sponsor story will appear here after review and approval by the GDG OC FIEM team. ]",
+    name: "[ Sponsor representative ]",
+    role: "[ Role · Organization ]",
+    company: "[ Partner name ]",
+    color: "blue",
+  },
+  {
+    quote:
+      "[ Add an approved quote about supporting student developers, community learning or technical collaboration. ]",
+    name: "[ Sponsor representative ]",
+    role: "[ Role · Organization ]",
+    company: "[ Partner name ]",
+    color: "green",
+  },
+  {
+    quote:
+      "[ Add an approved reflection on the partnership experience and its verified community impact. ]",
+    name: "[ Sponsor representative ]",
+    role: "[ Role · Organization ]",
+    company: "[ Partner name ]",
+    color: "red",
+  },
+  {
+    quote:
+      "[ Add an approved sponsor story here. Keep the final quote concise, specific and attributable. ]",
+    name: "[ Sponsor representative ]",
+    role: "[ Role · Organization ]",
+    company: "[ Partner name ]",
+    color: "yellow",
+  },
+]
+
+const SPONSORS = [
+  { name: "Google for Developers", image: "/sponsors/gfdlogo.svg" },
+  { name: "AMD",                   image: "/sponsors/amdlogo.svg",  monochrome: true },
+  { name: "GitHub",                image: "/sponsors/githublogo.svg", monochrome: true },
+  { name: "Neo4j",                 image: "/sponsors/neo4jlogo.svg" },
+]
 
 type IconName = "arrow" | "check"
 
@@ -39,16 +78,9 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
 function BrandMark() {
   return (
     <span className="brand-mark">
-      <img alt="" src="/gdg-mark.png" />
+      <Image alt="" height={447} src="/gdg-mark.png" width={447} />
     </span>
   )
-}
-
-const colorClass = {
-  blue: "story-blue",
-  green: "story-green",
-  red: "story-red",
-  yellow: "story-yellow",
 }
 
 function KolkataHero() {
@@ -78,12 +110,245 @@ function KolkataHero() {
         <p className="eyebrow">
           <span /> GDG on Campus · FIEM · Kolkata
         </p>
-        <h1
-          dangerouslySetInnerHTML={{
-            __html:
-              '<span class="hero-heading-primary">Back the people building</span><br><em style="background:none;color:#4285f4;-webkit-text-fill-color:#4285f4">what’s next.</em>',
+        <h1 className="sponsor-hero-title">
+          <span className="hero-heading-primary">Back the people building</span>
+          <br />
+          <em>what’s next.</em>
+        </h1>
+      </div>
+    </section>
+  )
+}
+
+function PartnershipMarquee() {
+  return (
+    <section
+      aria-labelledby="sponsor-marquee-heading"
+      className="marquee-section"
+      id="partners"
+    >
+      <div className="section-heading section-heading-on-dark">
+        <div>
+          <h2 id="sponsor-marquee-heading">
+            <span className="subheading-words font-light">Meet our </span>
+            <span className="subheading-last font-bold">sponsors.</span>
+          </h2>
+        </div>
+      </div>
+      <div className="marquee">
+        <div className="marquee-track">
+          {[...SPONSORS, ...SPONSORS].map(
+            ({ name, image, monochrome }, index) => {
+              const isDuplicate = index >= SPONSORS.length
+
+              return (
+                <div
+                  aria-hidden={isDuplicate}
+                  className="sponsor-logo"
+                  key={`${name}-${index}`}
+                >
+                  <Image
+                    alt={isDuplicate ? "" : `${name} logo`}
+                    className={`sponsor-image${monochrome ? " sponsor-image-white" : ""}`}
+                    height={140}
+                    src={image}
+                    width={500}
+                  />
+                </div>
+              )
+            },
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function SponsorStories() {
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [dragOffset, setDragOffset] = useState(0)
+  const [exitDirection, setExitDirection] = useState<-1 | 0 | 1>(0)
+  const [isDragging, setIsDragging] = useState(false)
+  const pointerStart = useRef<number | null>(null)
+  const advanceTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(
+    () => () => {
+      if (advanceTimeout.current !== null) {
+        clearTimeout(advanceTimeout.current)
+      }
+    },
+    [],
+  )
+
+  function showPrevious() {
+    setActiveIndex((index) =>
+      index === 0 ? SPONSOR_STORIES.length - 1 : index - 1,
+    )
+  }
+
+  function showNext() {
+    setActiveIndex((index) =>
+      index === SPONSOR_STORIES.length - 1 ? 0 : index + 1,
+    )
+  }
+
+  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (exitDirection !== 0) return
+    if (event.pointerType === "mouse" && event.button !== 0) return
+
+    pointerStart.current = event.clientX
+    setIsDragging(true)
+    setDragOffset(0)
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
+    if (pointerStart.current !== null) {
+      setDragOffset(event.clientX - pointerStart.current)
+    }
+  }
+
+  function handlePointerCancel(event: PointerEvent<HTMLDivElement>) {
+    pointerStart.current = null
+    setIsDragging(false)
+    setDragOffset(0)
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
+  }
+
+  function handlePointerUp(event: PointerEvent<HTMLDivElement>) {
+    const startX = pointerStart.current
+    if (startX === null) return
+
+    pointerStart.current = null
+    setIsDragging(false)
+    const distance = event.clientX - startX
+    const direction: -1 | 0 | 1 = distance < -60 ? -1 : distance > 60 ? 1 : 0
+
+    if (direction === 0) {
+      setDragOffset(0)
+    } else {
+      setExitDirection(direction)
+      setDragOffset(direction * event.currentTarget.clientWidth * 1.08)
+      advanceTimeout.current = setTimeout(() => {
+        setActiveIndex((index) =>
+          direction < 0
+            ? (index + 1) % SPONSOR_STORIES.length
+            : index === 0
+              ? SPONSOR_STORIES.length - 1
+              : index - 1,
+        )
+        setExitDirection(0)
+        setDragOffset(0)
+      }, 720)
+    }
+
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
+  }
+
+  return (
+    <section className="stories-section" id="stories">
+      <div className="section-heading">
+        <div>
+          <p className="eyebrow">Sponsor stories</p>
+          <h2 className="stories-heading">
+            <span className="subheading-words font-light">What contribution feels </span>
+            <span className="subheading-last font-bold">like.</span>
+          </h2>
+        </div>
+        <div aria-hidden="true" className="story-swipe-hint">
+          <span />
+          Swipe or drag to turn the page
+        </div>
+      </div>
+      <div
+        aria-label="Draggable sponsor story gallery"
+        className={`story-window${isDragging ? " is-dragging" : ""}`}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowLeft") {
+            event.preventDefault()
+            showPrevious()
+          }
+          if (event.key === "ArrowRight") {
+            event.preventDefault()
+            showNext()
+          }
+        }}
+        onPointerCancel={handlePointerCancel}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        role="region"
+        tabIndex={0}
+      >
+        <div className="story-track">
+          {SPONSOR_STORIES.map((story, index) => {
+            const relativeIndex =
+              (index - activeIndex + SPONSOR_STORIES.length) %
+              SPONSOR_STORIES.length
+            const isActive = relativeIndex === 0
+            const isPast = relativeIndex === SPONSOR_STORIES.length - 1
+            const stackDepth = Math.min(Math.max(relativeIndex, 0), 3)
+            const activeOffset =
+              exitDirection === 0
+                ? `${dragOffset}px`
+                : `${exitDirection * 108}%`
+            const transform = isActive
+              ? `translate3d(${activeOffset}, 0, 0) rotateZ(${dragOffset / 140}deg)`
+              : isPast
+                ? "translate3d(-108%, 0, 0) rotateZ(-4deg)"
+                : `translate3d(${stackDepth * 10}px, ${stackDepth * 10}px, ${-stackDepth * 18}px) scale(${1 - stackDepth * 0.018})`
+
+            return (
+              <article
+                aria-hidden={!isActive}
+                className={`story-slide${isActive ? ` is-active-story${exitDirection === 0 ? "" : " is-exiting-story"}` : isPast ? " is-past-story" : " is-stacked-story"}`}
+                key={story.color}
+                style={{
+                  opacity: isPast ? 0 : 1,
+                  pointerEvents: isActive ? "auto" : "none",
+                  transform,
+                  transformOrigin: isActive && dragOffset > 0 ? "right center" : "left center",
+                  zIndex: isActive
+                    ? SPONSOR_STORIES.length + 2
+                    : SPONSOR_STORIES.length - relativeIndex,
+                }}
+              >
+                <div className={`story-card story-${story.color}`}>
+                  <span aria-hidden="true" className="quote-mark">
+                    “
+                  </span>
+                  <blockquote>{story.quote}</blockquote>
+                  <div className="story-person">
+                    <span aria-hidden="true">ID</span>
+                    <div>
+                      <strong>{story.name}</strong>
+                      <small>{story.role}</small>
+                    </div>
+                  </div>
+                  <p className="story-company">{story.company}</p>
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      </div>
+      <div
+        aria-label="Sponsor story progress"
+        aria-valuemax={SPONSOR_STORIES.length}
+        aria-valuemin={1}
+        aria-valuenow={activeIndex + 1}
+        className="story-progress"
+        role="progressbar"
+      >
+        <span
+          style={{
+            width: `${((activeIndex + 1) / SPONSOR_STORIES.length) * 100}%`,
           }}
-          key="hero-headline-v2"
         />
       </div>
     </section>
@@ -104,9 +369,11 @@ function KolkataSkyline() {
         }
       `}</style>
       <div className="footer-city-art">
-        <img
+        <Image
           alt="Kolkata landmarks illustrated across the city skyline"
+          height={460}
           src="/kolkata-footer-art-rygb.png"
+          width={1916}
         />
       </div>
     </div>
@@ -142,13 +409,13 @@ function KolkataFooter() {
       <KolkataSkyline />
 
       <div className="footer-meta">
-        <a className="footer-brand" href="#top" aria-label="Back to top">
+        <Link className="footer-brand" href="/" aria-label="GDG OC FIEM home">
           <BrandMark />
           <span>
             <strong>GDG on Campus</strong>
             <small>Future Institute of Engineering and Management</small>
           </span>
-        </a>
+        </Link>
         <p>Developer community · Kolkata, India</p>
       </div>
     </footer>
@@ -169,13 +436,13 @@ function ContactForm() {
         <span>
           <Icon name="check" size={26} />
         </span>
-        <p className="contact-success-title">Message received.</p>
+        <p className="contact-success-title">No message sent.</p>
         <p>
-          Thank you for reaching out. The GDG OC FIEM team will get back to you
-          shortly.
+          This preview is not connected to an inquiry service, so no message was
+          sent or stored.
         </p>
         <button onClick={() => setSubmitted(false)} type="button">
-          Send another message
+          Return to form preview
         </button>
       </div>
     )
@@ -183,14 +450,24 @@ function ContactForm() {
 
   return (
     <form className="contact-form" onSubmit={handleSubmit}>
+      <p className="form-preview-note">
+        Preview only — do not enter real contact details. This form does not
+        send or store inquiries.
+      </p>
       <div className="form-grid">
         <label className="field">
           <span>Organization name</span>
-          <input name="organization" placeholder="Acme Technologies" required />
+          <input
+            autoComplete="off"
+            name="organization"
+            placeholder="Acme Technologies"
+            required
+          />
         </label>
         <label className="field">
           <span>Work email</span>
           <input
+            autoComplete="off"
             name="email"
             placeholder="you@organization.com"
             required
@@ -200,6 +477,7 @@ function ContactForm() {
         <label className="field">
           <span>Phone number</span>
           <input
+            autoComplete="off"
             name="phone"
             placeholder="+91 00000 00000"
             required
@@ -209,6 +487,7 @@ function ContactForm() {
         <label className="field">
           <span>Organization website</span>
           <input
+            autoComplete="off"
             name="website"
             placeholder="https://organization.com"
             required
@@ -218,20 +497,6 @@ function ContactForm() {
       </div>
       <button
         className="submit-button"
-        onMouseEnter={(event) => {
-          event.currentTarget.style.backgroundColor = "#fbbc04"
-          event.currentTarget.style.color = "#171717"
-        }}
-        onMouseLeave={(event) => {
-          event.currentTarget.style.backgroundColor = "#171717"
-          event.currentTarget.style.color = "#ffffff"
-        }}
-        style={{
-          backgroundColor: "#171717",
-          color: "#ffffff",
-          transition:
-            "background-color 180ms ease, color 180ms ease, transform 180ms ease",
-        }}
         type="submit"
       >
         Contact us <Icon name="arrow" size={18} />
@@ -241,11 +506,6 @@ function ContactForm() {
 }
 
 export default function App() {
-  const [storyIndex, setStoryIndex] = useState(0)
-  const [dragStart, setDragStart] = useState<number | null>(null)
-  const [dragOffset, setDragOffset] = useState(0)
-  const [storyExitDirection, setStoryExitDirection] = useState<-1 | 0 | 1>(0)
-
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return
@@ -279,257 +539,19 @@ export default function App() {
     return () => observer.disconnect()
   }, [])
 
-  function previousStory() {
-    setStoryIndex((current) =>
-      current === 0 ? sponsorStoryPlaceholders.length - 1 : current - 1,
-    )
-  }
-
-  function nextStory() {
-    setStoryIndex((current) =>
-      current === sponsorStoryPlaceholders.length - 1 ? 0 : current + 1,
-    )
-  }
-
-  function startStoryDrag(event: ReactPointerEvent<HTMLDivElement>) {
-    if (storyExitDirection !== 0) return
-    if (event.pointerType === "mouse" && event.button !== 0) return
-    setDragStart(event.clientX)
-    setDragOffset(0)
-    event.currentTarget.setPointerCapture(event.pointerId)
-  }
-
-  function moveStoryDrag(event: ReactPointerEvent<HTMLDivElement>) {
-    if (dragStart === null) return
-    setDragOffset(event.clientX - dragStart)
-  }
-
-  function cancelStoryDrag(event: ReactPointerEvent<HTMLDivElement>) {
-    setDragStart(null)
-    setDragOffset(0)
-
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId)
-    }
-  }
-
-  function finishStoryDrag(event: ReactPointerEvent<HTMLDivElement>) {
-    if (dragStart === null) return
-
-    setDragStart(null)
-
-    const finalDragOffset = event.clientX - dragStart
-    const exitDirection: -1 | 0 | 1 =
-      finalDragOffset < -60 ? -1 : finalDragOffset > 60 ? 1 : 0
-
-    if (exitDirection !== 0) {
-      setStoryExitDirection(exitDirection)
-      setDragOffset(exitDirection * event.currentTarget.clientWidth * 1.08)
-
-      window.setTimeout(() => {
-        if (exitDirection < 0) nextStory()
-        if (exitDirection > 0) previousStory()
-        setStoryExitDirection(0)
-        setDragOffset(0)
-      }, 720)
-    } else {
-      setDragOffset(0)
-    }
-
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId)
-    }
-  }
-
   return (
     <main className="app-shell theme-light" id="top">
-      <header className="site-header">
-        <nav className="nav-shell">
-          <a className="brand-link" href="#top" aria-label="GDG OC FIEM home">
-            <BrandMark />
-            <span>
-              <strong>Google Developer Group on Campus FIEM</strong>
-              <small>Partner deck</small>
-            </span>
-          </a>
-
-          <div className="nav-links">
-            <a href="#partners">Partners</a>
-            <a href="#stories">Stories</a>
-            <a href="#contact">Contact</a>
-          </div>
-        </nav>
-      </header>
+      <Navbar theme="light" />
 
       <KolkataHero />
-
-      <section className="marquee-section" id="partners">
-        <div className="section-heading section-heading-on-dark">
-          <div>
-            <h2>Meet our sponsors.</h2>
-          </div>
-        </div>
-        <div className="marquee">
-          <div className="marquee-track">
-            {[...sponsors, ...sponsors].map((sponsor, index) => (
-              <div
-                className="sponsor-logo"
-                key={`${sponsor.id}-${
-                  index < sponsors.length ? "primary" : "duplicate"
-                }`}
-              >
-                <img
-                  className={`sponsor-image${
-                    sponsor.monochrome ? " sponsor-image-white" : ""
-                  }`}
-                  src={sponsor.logo}
-                  alt={`${sponsor.name} logo`}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="stories-section" id="stories">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">Sponsor stories</p>
-            <h2 style={{ color: "#ea4335" }}>What contribution feels like.</h2>
-          </div>
-          <div className="story-swipe-hint" aria-hidden="true">
-            <span />
-            Swipe or drag to turn the page
-          </div>
-        </div>
-
-        <div
-          aria-label="Draggable sponsor story gallery"
-          className={`story-window ${dragStart !== null ? "is-dragging" : ""}`}
-          onPointerCancel={cancelStoryDrag}
-          onPointerDown={startStoryDrag}
-          onPointerMove={moveStoryDrag}
-          onPointerUp={finishStoryDrag}
-          onKeyDown={(event) => {
-            if (event.key === "ArrowLeft") previousStory()
-            if (event.key === "ArrowRight") nextStory()
-          }}
-          role="region"
-          tabIndex={0}
-        >
-          <div className="story-track">
-            {sponsorStoryPlaceholders.map((story, index) => {
-              const storyCount = sponsorStoryPlaceholders.length
-              const previousIndex = (storyIndex - 1 + storyCount) % storyCount
-              const forwardPosition =
-                (index - storyIndex + storyCount) % storyCount
-              const position =
-                index === storyIndex
-                  ? 0
-                  : index === previousIndex
-                    ? -1
-                    : forwardPosition
-              const depth = Math.min(Math.max(position, 0), 3)
-              const isPreviousRevealed = position === -1 && dragOffset > 0
-
-              let transform = `translate3d(${depth * 10}px, ${depth * 10}px, ${-depth * 18}px) scale(${1 - depth * 0.018})`
-              let opacity = position > 3 ? 0 : 1
-              let zIndex =
-                position > 0 ? sponsorStoryPlaceholders.length - position : 0
-              let transformOrigin = "left center"
-
-              if (position < 0) {
-                transform = "translate3d(-108%, 0, 0) rotateZ(-4deg)"
-                opacity = 0
-                zIndex = 1
-              }
-
-              if (isPreviousRevealed) {
-                transform = "translate3d(0, 0, -1px)"
-                opacity = 1
-                zIndex = sponsorStoryPlaceholders.length
-              }
-
-              if (position === 0) {
-                transform = `translate3d(${dragOffset}px, 0, 0) rotateZ(${dragOffset / 140}deg)`
-                opacity = storyExitDirection === 0 ? 1 : 0
-                zIndex = sponsorStoryPlaceholders.length + 2
-                transformOrigin =
-                  dragOffset > 0 ? "right center" : "left center"
-              }
-
-              return (
-                <article
-                  aria-hidden={position !== 0}
-                  className={`story-slide ${
-                    position === 0
-                      ? `is-active-story ${
-                          storyExitDirection !== 0 ? "is-exiting-story" : ""
-                        }`
-                      : position < 0
-                        ? "is-past-story"
-                        : "is-stacked-story"
-                  }`}
-                  key={story.id}
-                  style={{
-                    opacity,
-                    pointerEvents:
-                      position === 0 && storyExitDirection === 0
-                        ? "auto"
-                        : "none",
-                    transform,
-                    transformOrigin,
-                    zIndex,
-                  }}
-                >
-                  <div
-                    className={`story-card ${
-                      colorClass[(story.color as keyof typeof colorClass)]
-                    }`}
-                  >
-                    <span className="quote-mark">“</span>
-                    <blockquote>{story.quote}</blockquote>
-                    <div className="story-person">
-                      <span aria-hidden="true">ID</span>
-                      <div>
-                        <strong>{story.name}</strong>
-                        <small>{story.role}</small>
-                      </div>
-                    </div>
-                    <p className="story-company">{story.company}</p>
-                  </div>
-                </article>
-              )
-            })}
-          </div>
-        </div>
-        <div
-          aria-label="Sponsor story progress"
-          aria-valuemax={sponsorStoryPlaceholders.length}
-          aria-valuemin={1}
-          aria-valuenow={storyIndex + 1}
-          className="story-progress"
-          role="progressbar"
-        >
-          <span
-            style={{
-              width: `${((storyIndex + 1) / sponsorStoryPlaceholders.length) * 100}%`,
-            }}
-          />
-        </div>
-      </section>
+      <PartnershipMarquee />
+      <SponsorStories />
 
       <section className="contact-section" id="contact">
         <div className="contact-layout">
           <div>
             <p className="eyebrow">Contact us</p>
-            <h2
-              data-typing-heading
-              style={{
-                color: "#34a853",
-                fontSize: "clamp(2.5rem, 4.2vw, 4.5rem)",
-              }}
-            >
+            <h2 className="contact-heading" data-typing-heading>
               <span className="typing-intro">Let’s start with a</span>
               <br />
               <span className="typing-hello">hello.</span>

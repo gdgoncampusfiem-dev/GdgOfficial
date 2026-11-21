@@ -1,18 +1,182 @@
+@import url('https://fonts.cdnfonts.com/css/product-sans');
 @import "tailwindcss";
 
+@font-face {
+  font-family: 'Product Sans Thin';
+  font-style: normal;
+  font-weight: 200;
+  src: url('https://fonts.cdnfonts.com/s/14955/ProductSans-Thin.woff') format('woff'), local('Product Sans Thin');
+}
+
+@font-face {
+  font-family: 'Product Sans Light';
+  font-style: normal;
+  font-weight: 300;
+  src: url('https://fonts.cdnfonts.com/s/14955/ProductSans-Light.woff') format('woff'), local('Product Sans Light');
+}
+
+@font-face {
+  font-family: 'Product Sans';
+  font-style: normal;
+  font-weight: 200;
+  src: url('https://fonts.cdnfonts.com/s/14955/ProductSans-Thin.woff') format('woff'), local('Product Sans Thin');
+}
+
+@font-face {
+  font-family: 'Product Sans';
+  font-style: normal;
+  font-weight: 300;
+  src: url('https://fonts.cdnfonts.com/s/14955/ProductSans-Light.woff') format('woff'), local('Product Sans Light');
+}
+
+@font-face {
+  font-family: 'Product Sans';
+  font-style: normal;
+  font-weight: 400;
+  src: url('https://fonts.cdnfonts.com/s/14955/ProductSans-Regular.woff') format('woff'), local('Product Sans Regular'), local('Product Sans');
+}
+
+@font-face {
+  font-family: 'Product Sans';
+  font-style: italic;
+  font-weight: 400;
+  src: local('Product Sans Italic'), url('https://fonts.cdnfonts.com/s/14955/ProductSans-Italic.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Product Sans';
+  font-style: normal;
+  font-weight: 700;
+  src: local('Product Sans Bold'), url('https://fonts.cdnfonts.com/s/14955/ProductSans-Bold.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Product Sans';
+  font-style: normal;
+  font-weight: 900;
+  src: local('Product Sans Black'), url('https://fonts.cdnfonts.com/s/14955/ProductSans-Black.woff') format('woff');
+}
+
+:root {
+  /* =========================================================================
+   * SUBHEADING FONT WEIGHT VARIABLES
+   * =========================================================================
+   * Adjust these values directly to change font weights across all subheadings:
+   * - --subheading-weight-words: Weight of words before the last word (e.g. 170, 200, 300)
+   * - --subheading-weight-last:  Weight of the last word (e.g. 600, 700, 750)
+   */
+  --subheading-weight-words: 300;
+  --subheading-weight-last: 700;
+
+  /* shadcn UI tokens */
+  --background: 45 29% 93%;
+  --foreground: 0 0% 2%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 2%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 2%;
+  --primary: 0 0% 2%;
+  --primary-foreground: 45 29% 93%;
+  --secondary: 45 15% 85%;
+  --secondary-foreground: 0 0% 9%;
+  --muted: 45 20% 88%;
+  --muted-foreground: 25 5% 33%;
+  --accent: 45 20% 90%;
+  --accent-foreground: 0 0% 9%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 0 0% 15%;
+  --input: 0 0% 85%;
+  --ring: 0 0% 2%;
+  --radius: 0.5rem;
+}
+
 @theme {
-  --font-sans: 'Josefin Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Product Sans', 'Google Sans', system-ui, -apple-system, sans-serif;
+  --font-product: 'Product Sans', 'Google Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
-  
+
+  /* ── Existing brand tokens ── */
   --color-warm-white: #F3F0E8;
   --color-warm-white-darker: #D8D4CB;
   --color-graphite: #575550;
   --color-near-black: #050505;
   --color-near-black-lighter: #151515;
+
+  /* ── GDG Official Core Colors ── */
+  --color-gdg-blue: #4285F4;
+  --color-gdg-green: #34A853;
+  --color-gdg-yellow: #F9AB00;
+  --color-gdg-red: #EA4335;
+
+  /* ── GDG Official Halftones ── */
+  --color-gdg-blue-half: #57CAFF;
+  --color-gdg-green-half: #5CDB6D;
+  --color-gdg-yellow-half: #FFD427;
+  --color-gdg-red-half: #FF7DAF;
+
+  /* ── GDG Official Pastels ── */
+  --color-gdg-blue-pastel: #C3ECF6;
+  --color-gdg-green-pastel: #CCF6C5;
+  --color-gdg-yellow-pastel: #FFE7A5;
+  --color-gdg-red-pastel: #F8D8D8;
+
+  /* ── GDG Grayscale ── */
+  --color-gdg-off-white: #F0F0F0;
+  --color-gdg-black: #1E1E1E;
+
+  /* ── shadcn semantic color mappings ── */
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+}
+
+/* Subheadings default to Product Sans, sans-serif */
+h2,
+.sub-heading,
+.font-product {
+  font-family: 'Product Sans', 'Google Sans', system-ui, -apple-system, sans-serif;
+  text-transform: none;
+}
+
+/* Subheading font weight helper classes */
+.subheading-words {
+  font-weight: var(--subheading-weight-words, 200) !important;
+}
+
+.subheading-last {
+  font-weight: var(--subheading-weight-last, 700) !important;
+}
+
+.sub-heading {
+  font-weight: var(--subheading-weight-words, 200);
+}
+
+.sub-heading .last-word,
+.sub-heading b,
+.sub-heading strong {
+  font-weight: var(--subheading-weight-last, 700);
 }
 
 /* Base styles for Lenis smooth scrolling */
-html.lenis, html.lenis body {
+html.lenis,
+html.lenis body {
   height: auto;
 }
 
@@ -38,45 +202,78 @@ html {
 }
 
 body {
+  font-family: 'Product Sans', 'Google Sans', system-ui, -apple-system, sans-serif;
+  font-weight: 300;
   background-color: var(--color-warm-white);
   color: var(--color-near-black);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Global body, description, and paragraph typography - Product Sans Light (Reduced Weight) */
+p,
+.description {
+  font-family: 'Product Sans', 'Google Sans', system-ui, -apple-system, sans-serif;
+  font-weight: 300;
+}
+
 /* Liquid Glass Fluid Animations */
 @keyframes liquid-flow-primary {
-  0% { transform: translate3d(-15%, -10%, 0) scale(1, 0.95); }
-  50% { transform: translate3d(15%, 10%, 0) scale(1.05, 1); }
-  100% { transform: translate3d(-10%, 15%, 0) scale(0.95, 1.05); }
+  0% {
+    transform: translate3d(-15%, -10%, 0) scale(1, 0.95);
+  }
+
+  50% {
+    transform: translate3d(15%, 10%, 0) scale(1.05, 1);
+  }
+
+  100% {
+    transform: translate3d(-10%, 15%, 0) scale(0.95, 1.05);
+  }
 }
 
 @keyframes liquid-flow-secondary {
-  0% { transform: translate3d(15%, 15%, 0) scale(0.95, 1); }
-  50% { transform: translate3d(-15%, -15%, 0) scale(1, 1.05); }
-  100% { transform: translate3d(10%, -10%, 0) scale(1.05, 0.95); }
+  0% {
+    transform: translate3d(15%, 15%, 0) scale(0.95, 1);
+  }
+
+  50% {
+    transform: translate3d(-15%, -15%, 0) scale(1, 1.05);
+  }
+
+  100% {
+    transform: translate3d(10%, -10%, 0) scale(1.05, 0.95);
+  }
 }
 
 @keyframes liquid-rim-flow {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
 }
 
 @keyframes foil-shimmer {
-  0% { background-position: 200% center; }
-  100% { background-position: -200% center; }
+  0% {
+    background-position: 200% center;
+  }
+
+  100% {
+    background-position: -200% center;
+  }
 }
 
 .text-gdg-shimmer {
-  background: linear-gradient(
-    110deg,
-    #F4F1EA 25%,
-    rgba(66, 133, 244, 0.6) 40%,
-    rgba(234, 67, 53, 0.6) 48%,
-    rgba(251, 188, 5, 0.6) 56%,
-    rgba(52, 168, 83, 0.6) 64%,
-    #F4F1EA 75%
-  );
+  background: linear-gradient(110deg,
+      #F4F1EA 25%,
+      rgba(66, 133, 244, 0.6) 40%,
+      rgba(234, 67, 53, 0.6) 48%,
+      rgba(251, 188, 5, 0.6) 56%,
+      rgba(52, 168, 83, 0.6) 64%,
+      #F4F1EA 75%);
   background-size: 200% auto;
   color: transparent;
   -webkit-background-clip: text;
@@ -84,3 +281,33 @@ body {
   animation: foil-shimmer 6s linear infinite;
 }
 
+/* Sponsor Marquee Animation */
+@keyframes sponsor-marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-25%); }
+}
+
+.animate-sponsor-marquee {
+  display: flex;
+  animation: sponsor-marquee 22s linear infinite;
+  will-change: transform;
+}
+
+/* Community Voices Vertical Marquee */
+@keyframes marquee-up {
+  0%   { transform: translateY(0%); }
+  100% { transform: translateY(-50%); }
+}
+
+@keyframes marquee-down {
+  0%   { transform: translateY(-50%); }
+  100% { transform: translateY(0%); }
+}
+
+.animate-marquee-up {
+  animation: marquee-up 35s linear infinite;
+}
+
+.animate-marquee-down {
+  animation: marquee-down 35s linear infinite;
+}
