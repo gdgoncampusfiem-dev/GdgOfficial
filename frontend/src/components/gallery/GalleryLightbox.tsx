@@ -1,11 +1,15 @@
 'use client';
 
-import { useEffect, useCallback, useState } from 'react';
+import { useEffect, useCallback, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, ChevronLeft, ChevronRight, MapPin, Calendar } from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { GalleryItem } from '@/data/gallery';
+
+const emptySubscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 interface GalleryLightboxProps {
   item: GalleryItem | null;
@@ -24,160 +28,171 @@ export function GalleryLightbox({
   onPrev,
   onNext,
 }: GalleryLightboxProps) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(emptySubscribe, getClientSnapshot, getServerSnapshot);
+  const shouldReduceMotion = useReducedMotion();
+  const [slideDir, setSlideDir] = useState<-1 | 0 | 1>(0);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const handleClose = useCallback(() => {
+    setSlideDir(0);
+    onClose();
+  }, [onClose]);
+
+  const handlePrev = useCallback(() => {
+    setSlideDir(-1);
+    onPrev();
+  }, [onPrev]);
+
+  const handleNext = useCallback(() => {
+    setSlideDir(1);
+    onNext();
+  }, [onNext]);
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowLeft') onPrev();
-      if (e.key === 'ArrowRight') onNext();
+      if (e.key === 'Escape') handleClose();
+      if (e.key === 'ArrowLeft') handlePrev();
+      if (e.key === 'ArrowRight') handleNext();
     },
-    [onClose, onPrev, onNext]
+    [handleClose, handlePrev, handleNext]
   );
 
   useEffect(() => {
     if (!item) return;
 
     window.addEventListener('keydown', handleKeyDown);
-
-    // Prevent scrollbar layout shift on Windows/desktop
-    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-    if (scrollbarWidth > 0) {
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
-    }
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = '';
-      document.body.style.paddingRight = '';
+      document.body.style.overflow = prevOverflow;
     };
   }, [item, handleKeyDown]);
 
   if (!mounted) return null;
 
+  const slideOffset = shouldReduceMotion || slideDir === 0 ? 0 : slideDir * 24;
+
   return createPortal(
     <AnimatePresence>
       {item && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center select-none">
-          {/* Backdrop */}
+        <div
+          className="fixed inset-0 z-[9999] flex flex-col justify-between p-4 sm:p-7 md:p-10 select-none"
+          role="dialog"
+          aria-modal="true"
+          aria-label={item.title}
+        >
+          {/* Matte Dark Canvas Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="absolute inset-0 bg-[#050505]/95 backdrop-blur-2xl"
-            onClick={onClose}
+            transition={{ duration: 0.2 }}
+            className="absolute inset-0 bg-[#050505]/96"
+            onClick={handleClose}
           />
 
-          {/* Top Control Bar */}
-          <div className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between p-5 md:p-8 pointer-events-none">
-            <div className="pointer-events-auto flex items-center gap-3">
-              <span className="font-mono text-xs md:text-sm font-semibold tracking-widest text-white/70">
-                {String(currentIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-              </span>
-              <span className="px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider rounded-full bg-white/10 text-white/90 border border-white/15 backdrop-blur-md">
-                {item.category}
-              </span>
+          {/* Top Bar: Plain Counter + Cross Button Only */}
+          <div className="relative z-20 flex items-center justify-between w-full shrink-0">
+            <div className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.2em] text-[#F4F1EA] tabular-nums">
+              {String(currentIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
             </div>
 
             <button
-              onClick={onClose}
-              className="pointer-events-auto flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/20 bg-white/10 hover:bg-white/20 text-white transition-all duration-200 hover:scale-105 active:scale-95 backdrop-blur-md shadow-lg"
+              type="button"
+              onClick={handleClose}
+              className="p-1.5 text-[#8E8E93] hover:text-[#F4F1EA] transition-colors cursor-pointer"
               aria-label="Close Lightbox"
             >
-              <span className="text-[11px] font-mono font-medium text-white/70 hidden sm:inline">ESC</span>
-              <X className="w-4 h-4 md:w-5 md:h-5" />
+              <X className="w-5 h-5" />
             </button>
           </div>
 
-          {/* Navigation Prev Button */}
-          <motion.button
-            onClick={(e) => {
-              e.stopPropagation();
-              onPrev();
-            }}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.92 }}
-            className="absolute left-4 md:left-8 z-30 p-3 md:p-4 rounded-full border border-white/20 bg-white/10 hover:bg-white/25 text-white transition-colors duration-200 shadow-2xl backdrop-blur-md hidden sm:flex items-center justify-center cursor-pointer"
-            aria-label="Previous Image"
+          {/* Center Stage Row: Arrows + True-Aspect Photo (No Letterbox Bars) */}
+          <div
+            className="relative z-20 flex-1 min-h-0 flex items-center justify-between gap-2 sm:gap-6 my-3 sm:my-4"
+            onClick={handleClose}
           >
-            <ChevronLeft className="w-5 h-5 md:w-6 md:h-6" />
-          </motion.button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handlePrev();
+              }}
+              className="shrink-0 p-2 text-white/45 hover:text-[#F4F1EA] transition-colors cursor-pointer"
+              aria-label="Previous Image"
+            >
+              <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7" />
+            </button>
 
-          {/* Navigation Next Button */}
-          <motion.button
-            onClick={(e) => {
-              e.stopPropagation();
-              onNext();
-            }}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.92 }}
-            className="absolute right-4 md:right-8 z-30 p-3 md:p-4 rounded-full border border-white/20 bg-white/10 hover:bg-white/25 text-white transition-colors duration-200 shadow-2xl backdrop-blur-md hidden sm:flex items-center justify-center cursor-pointer"
-            aria-label="Next Image"
-          >
-            <ChevronRight className="w-5 h-5 md:w-6 md:h-6" />
-          </motion.button>
-
-          {/* Main Image Stage */}
-          <motion.div
-            key={item.id}
-            initial={{ opacity: 0, scale: 0.92, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.92, y: -16 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-20 max-w-5xl max-h-[72vh] w-[90vw] h-[72vh] flex items-center justify-center p-2"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="relative w-full h-full border border-white/15 rounded-2xl overflow-hidden shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] bg-black/50">
+            <motion.div
+              key={item.id}
+              initial={{ opacity: 0, x: slideOffset }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -slideOffset }}
+              transition={{
+                duration: shouldReduceMotion ? 0.12 : 0.24,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              drag={shouldReduceMotion ? false : 'x'}
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.18}
+              onDragEnd={(_, info) => {
+                if (info.offset.x > 60 || info.velocity.x > 300) {
+                  handlePrev();
+                } else if (info.offset.x < -60 || info.velocity.x < -300) {
+                  handleNext();
+                }
+              }}
+              onClick={(e) => e.stopPropagation()}
+              className="flex-1 min-w-0 h-full flex items-center justify-center cursor-grab active:cursor-grabbing"
+            >
               <Image
                 src={item.imageUrl}
                 alt={item.title}
-                fill
+                width={1600}
+                height={1200}
                 priority
                 quality={90}
-                sizes="(max-width: 1200px) 90vw, 1200px"
-                className="object-contain saturate-[1.04]"
+                sizes="(max-width: 768px) 84vw, 78vw"
+                style={{ width: 'auto', height: 'auto' }}
+                className="max-h-[64vh] sm:max-h-[68vh] max-w-full object-contain rounded-lg pointer-events-none"
               />
-            </div>
-          </motion.div>
+            </motion.div>
 
-          {/* Bottom Details Bar */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleNext();
+              }}
+              className="shrink-0 p-2 text-white/45 hover:text-[#F4F1EA] transition-colors cursor-pointer"
+              aria-label="Next Image"
+            >
+              <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7" />
+            </button>
+          </div>
+
+          {/* Bottom Editorial Caption — Date & Title Only */}
           <motion.div
             key={`caption-${item.id}`}
-            initial={{ opacity: 0, y: 15 }}
+            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 15 }}
-            transition={{ duration: 0.25, delay: 0.08 }}
-            className="absolute bottom-5 md:bottom-8 left-4 right-4 md:left-auto md:right-auto z-30 max-w-2xl bg-[#0D0D0D]/90 border border-white/15 rounded-2xl px-6 py-4 shadow-2xl backdrop-blur-xl text-left"
+            exit={{ opacity: 0 }}
+            transition={{
+              duration: shouldReduceMotion ? 0.12 : 0.22,
+              delay: shouldReduceMotion ? 0 : 0.05,
+              ease: [0.16, 1, 0.3, 1],
+            }}
             onClick={(e) => e.stopPropagation()}
+            className="relative z-20 max-w-2xl mx-auto text-center shrink-0 px-2"
           >
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between gap-4">
-                <h3 className="text-base md:text-lg font-bold text-white tracking-tight">
-                  {item.title}
-                </h3>
-                <div className="flex items-center gap-3 text-xs text-white/60 font-mono shrink-0">
-                  {item.location && (
-                    <span className="flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-[#4285F4]" />
-                      {item.location}
-                    </span>
-                  )}
-                  <span className="flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 text-[#FBBC04]" />
-                    {item.date}
-                  </span>
-                </div>
-              </div>
-              <p className="text-xs md:text-sm text-white/70 font-light leading-relaxed">
-                {item.subtitle}
-              </p>
-            </div>
+            <p className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.2em] text-[#8E8E93]">
+              {item.date}
+            </p>
+            <h3 className="text-base sm:text-lg font-bold text-[#F4F1EA] tracking-tight mt-1">
+              {item.title}
+            </h3>
           </motion.div>
         </div>
       )}
