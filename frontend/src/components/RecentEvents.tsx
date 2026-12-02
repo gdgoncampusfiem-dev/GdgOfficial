@@ -75,7 +75,77 @@ const fadeUp = {
   transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as const },
 };
 
+function EventCardBody({ event }: { event: EventItem }) {
+  return (
+    <>
+      <div className="flex flex-col">
+        {/* Framed Poster with Rounded Corners */}
+        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-black/5 shadow-inner">
+          <Image
+            src={event.posterUrl}
+            alt={`${event.title} poster`}
+            fill
+            sizes="(max-width: 768px) 80vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover filter contrast-[1.05] transition-transform duration-700 group-hover:scale-105"
+          />
+        </div>
+
+        {/* Event Content Container */}
+        <div className="pt-4 sm:pt-5 pb-3">
+          <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#050505] line-clamp-2 transition-colors duration-300 group-hover:text-[#4285F4]">
+            {event.title}
+          </h3>
+        </div>
+      </div>
+
+      {/* Event Meta & Action */}
+      <div className="pt-0 flex flex-col gap-4 mt-auto">
+        <div className="flex flex-col gap-2.5 text-xs sm:text-sm font-medium text-[#050505]/75">
+          <div className="flex items-center gap-2.5">
+            <Calendar className="w-4 h-4 text-[#4285F4] shrink-0" />
+            <span>{event.date}</span>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <MapPin className="w-4 h-4 text-[#EA4335] shrink-0" />
+            <span className="truncate" title={event.venue}>
+              {event.venue}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between pt-2">
+          <div className="flex items-center">
+            {event.status === 'Open' ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#34A853]/15 px-3 py-1.5 text-xs font-semibold tracking-wide text-[#0D652D]">
+                <span className="w-2 h-2 rounded-full bg-[#34A853] animate-pulse" />
+                Open for RSVP
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/5 px-3 py-1.5 text-xs font-medium tracking-wide text-[#050505]/50">
+                <span className="w-1.5 h-1.5 rounded-full bg-black/35" />
+                Registration Closed
+              </span>
+            )}
+          </div>
+
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/5 group-hover:bg-[#050505] text-[#050505] group-hover:text-white flex items-center justify-center transition-colors duration-300">
+            <ArrowUpRight className="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
 export function RecentEvents() {
+  const mobileStacked = recentEvents.slice(0, 2);
+  const mobileMarquee = recentEvents.slice(2);
+  const marqueeTrack =
+    mobileMarquee.length > 0
+      ? [...mobileMarquee, ...mobileMarquee, ...mobileMarquee, ...mobileMarquee]
+      : [];
+
   return (
     <div className="w-full max-w-7xl mx-auto px-6 sm:px-8 md:px-12 flex flex-col items-center">
       {/* Subheading: "Recent Events" */}
@@ -101,8 +171,8 @@ export function RecentEvents() {
         </motion.p>
       </div>
 
-      {/* 3 Pastel Event Cards (Increased size, generous spacing, clean design without divider lines or category pills) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10 w-full items-stretch">
+      {/* Desktop / Tablet Grid (unchanged) */}
+      <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10 w-full items-stretch">
         {recentEvents.map((event, index) => (
           <motion.article
             key={event.id}
@@ -117,69 +187,57 @@ export function RecentEvents() {
             whileHover={{ y: -6 }}
             className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl ${event.pastelBg} p-4 sm:p-5 lg:p-6 shadow-[0_8px_30px_-6px_rgba(16,24,40,0.08),0_2px_8px_-2px_rgba(16,24,40,0.04)] transition-all duration-500 hover:shadow-[0_24px_45px_-8px_rgba(16,24,40,0.14),0_8px_20px_-4px_rgba(16,24,40,0.06)]`}
           >
-            <div className="flex flex-col">
-              {/* Framed Poster with Rounded Corners (Border line & Category Pill removed) */}
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-black/5 shadow-inner">
-                <Image
-                  src={event.posterUrl}
-                  alt={`${event.title} poster`}
-                  fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover filter contrast-[1.05] transition-transform duration-700 group-hover:scale-105"
-                />
-              </div>
-
-              {/* Event Content Container */}
-              <div className="pt-4 sm:pt-5 pb-3">
-                <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#050505] line-clamp-2 transition-colors duration-300 group-hover:text-[#4285F4]">
-                  {event.title}
-                </h3>
-              </div>
-            </div>
-
-            {/* Event Meta & Action (Dividing lines removed) */}
-            <div className="pt-0 flex flex-col gap-4 mt-auto">
-              <div className="flex flex-col gap-2.5 text-xs sm:text-sm font-medium text-[#050505]/75">
-                {/* Date */}
-                <div className="flex items-center gap-2.5">
-                  <Calendar className="w-4 h-4 text-[#4285F4] shrink-0" />
-                  <span>{event.date}</span>
-                </div>
-
-                {/* Venue */}
-                <div className="flex items-center gap-2.5">
-                  <MapPin className="w-4 h-4 text-[#EA4335] shrink-0" />
-                  <span className="truncate" title={event.venue}>
-                    {event.venue}
-                  </span>
-                </div>
-              </div>
-
-              {/* Status & Action Row */}
-              <div className="flex items-center justify-between pt-2">
-                <div className="flex items-center">
-                  {event.status === 'Open' ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#34A853]/15 px-3 py-1.5 text-xs font-semibold tracking-wide text-[#0D652D]">
-                      <span className="w-2 h-2 rounded-full bg-[#34A853] animate-pulse" />
-                      Open for RSVP
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-black/5 px-3 py-1.5 text-xs font-medium tracking-wide text-[#050505]/50">
-                      <span className="w-1.5 h-1.5 rounded-full bg-black/35" />
-                      Registration Closed
-                    </span>
-                  )}
-                </div>
-
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/5 group-hover:bg-[#050505] text-[#050505] group-hover:text-white flex items-center justify-center transition-colors duration-300">
-                  <ArrowUpRight className="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </div>
-              </div>
-            </div>
+            <EventCardBody event={event} />
           </motion.article>
         ))}
+      </div>
+
+      {/* Mobile: First 2 stacked vertically + 3rd onwards in slow horizontal marquee */}
+      <div className="flex md:hidden flex-col gap-6 w-full">
+        {mobileStacked.map((event, index) => (
+          <motion.article
+            key={event.id}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-50px' }}
+            transition={{
+              duration: 0.7,
+              delay: index * 0.12,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+            className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl ${event.pastelBg} p-4 sm:p-5 shadow-[0_8px_30px_-6px_rgba(16,24,40,0.08),0_2px_8px_-2px_rgba(16,24,40,0.04)]`}
+          >
+            <EventCardBody event={event} />
+          </motion.article>
+        ))}
+
+        {marqueeTrack.length > 0 && (
+          <div
+            className="relative w-screen -ml-6 overflow-hidden py-2"
+            style={{
+              maskImage: 'linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)',
+              WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)',
+            }}
+          >
+            <div
+              className="flex w-max items-stretch hover:[animation-play-state:paused] active:[animation-play-state:paused]"
+              style={{
+                animation: `sponsor-marquee ${Math.max(18, mobileMarquee.length * 14)}s linear infinite`,
+                willChange: 'transform',
+              }}
+            >
+              {marqueeTrack.map((event, idx) => (
+                <article
+                  key={`${event.id}-marquee-${idx}`}
+                  className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl ${event.pastelBg} p-4 shadow-[0_8px_30px_-6px_rgba(16,24,40,0.08),0_2px_8px_-2px_rgba(16,24,40,0.04)] w-[78vw] max-w-[320px] shrink-0 mr-5`}
+                >
+                  <EventCardBody event={event} />
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
 }
-
