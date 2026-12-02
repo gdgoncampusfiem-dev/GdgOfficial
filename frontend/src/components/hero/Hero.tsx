@@ -119,12 +119,12 @@ export function Hero() {
         style={{ willChange: 'transform, opacity' }}
       >
         <Image
-          src="/kolkata-skyline-hd.png"
+          src="/kolkata-skyline-hd-transparent.png"
           alt="Kolkata City Skyline"
           width={4128}
           height={2304}
           priority
-          className="w-full max-w-[2400px] min-w-[215vw] md:min-w-[1000px] h-auto object-bottom mix-blend-screen pointer-events-none translate-y-[15%] opacity-50"
+          className="w-full max-w-[2400px] min-w-[215vw] md:min-w-[1000px] h-auto object-bottom pointer-events-none translate-y-[15%] opacity-75 brightness-125"
         />
       </motion.div>
     </section>
