@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 
 export function Hero() {
   return (
-    <section className="relative w-full h-screen bg-[#050505] overflow-hidden">
+    <section className="relative w-full h-[100svh] md:h-screen bg-[#050505] overflow-hidden">
       {/* Premium Hero Typography Treatment */}
       <div 
         className="absolute inset-0 z-20 flex flex-col justify-center items-start pointer-events-none select-none px-6 md:px-12 lg:px-24 mt-[-5vh]"
@@ -124,7 +124,7 @@ export function Hero() {
           width={4128}
           height={2304}
           priority
-          className="w-full max-w-[2400px] min-w-[1000px] h-auto object-bottom mix-blend-screen pointer-events-none translate-y-[15%] opacity-50"
+          className="w-full max-w-[2400px] min-w-[215vw] md:min-w-[1000px] h-auto object-bottom mix-blend-screen pointer-events-none translate-y-[15%] opacity-50"
         />
       </motion.div>
     </section>
