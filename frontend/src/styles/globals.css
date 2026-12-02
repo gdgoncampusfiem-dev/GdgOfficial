@@ -200,6 +200,7 @@ html.lenis body {
 html {
   background-color: var(--color-near-black);
   scroll-behavior: auto !important;
+  overscroll-behavior-y: none;
 }
 
 body {
@@ -207,6 +208,7 @@ body {
   font-weight: 300;
   background-color: var(--color-warm-white);
   color: var(--color-near-black);
+  overscroll-behavior-y: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

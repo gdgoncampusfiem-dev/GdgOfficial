@@ -43,8 +43,9 @@ export function Navbar({ theme = 'dark' }: NavbarProps = {}) {
           )}
           style={{
             fontFamily: "'Product Sans', 'Google Sans', system-ui, -apple-system, sans-serif",
-            backdropFilter: isScrolled || theme === 'light' ? 'blur(24px) saturate(160%)' : 'blur(12px) saturate(100%)',
-            WebkitBackdropFilter: isScrolled || theme === 'light' ? 'blur(24px) saturate(160%)' : 'blur(12px) saturate(100%)',
+            backdropFilter: 'blur(16px) saturate(150%)',
+            WebkitBackdropFilter: 'blur(16px) saturate(150%)',
+            transform: 'translateZ(0)',
           }}
         >
           {/* Logo */}

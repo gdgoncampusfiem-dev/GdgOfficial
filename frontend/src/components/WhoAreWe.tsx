@@ -1,4 +1,4 @@
-import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef } from 'react';
 import Image from 'next/image';
 
@@ -24,23 +24,16 @@ export function WhoAreWe() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const paragraphText = "We are a collective of engineers, designers, and visionaries dedicated to building a culture where technology meets empathy—bridging raw talent with world-class engineering to shape what comes next in Kolkata and beyond.";
-  const words = paragraphText.split(" ");
 
-  // Spring-smoothed Parallax for the collage to eliminate scroll stutter
+  // Direct scroll-linked parallax (Lenis already smooths scrollY globally)
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start end", "end start"]
   });
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001
-  });
-
-  const y1 = useTransform(smoothProgress, [0, 1], [0, -20]);
-  const y2 = useTransform(smoothProgress, [0, 1], [0, 15]);
-  const y3 = useTransform(smoothProgress, [0, 1], [10, -10]);
+  const y1 = useTransform(scrollYProgress, [0, 1], [0, -20]);
+  const y2 = useTransform(scrollYProgress, [0, 1], [0, 15]);
+  const y3 = useTransform(scrollYProgress, [0, 1], [10, -10]);
 
   return (
     <div ref={containerRef} className="max-w-6xl mx-auto px-6 md:px-12 w-full flex flex-col items-center pt-8 md:pt-12">
@@ -66,39 +59,17 @@ export function WhoAreWe() {
         {/* Left: Body Text */}
         <div className="lg:col-span-6 flex flex-col justify-center relative z-20">
           <motion.p
-            aria-label={paragraphText}
-            initial="hidden"
-            whileInView="show"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-50px" }}
-            variants={{
-              hidden: {},
-              show: {
-                transition: {
-                  staggerChildren: 0.02,
-                  delayChildren: 0.15
-                }
-              }
-            }}
+            transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
             style={{
               fontFamily: "'Product Sans Light', 'Product Sans Thin', 'Product Sans', system-ui, -apple-system, sans-serif",
               fontWeight: WHO_ARE_WE_DESC_WEIGHT,
             }}
-            className="text-lg sm:text-xl lg:text-[1.45rem] xl:text-[1.6rem] leading-[1.45] tracking-tight text-[#423f3a] flex flex-wrap gap-x-[0.24em] gap-y-1.5"
+            className="text-lg sm:text-xl lg:text-[1.45rem] xl:text-[1.6rem] leading-[1.45] tracking-tight text-[#423f3a]"
           >
-            <span aria-hidden="true" className="contents">
-              {words.map((word, i) => (
-                <motion.span
-                  key={i}
-                  variants={{
-                    hidden: { opacity: 0 },
-                    show: { opacity: 1, transition: { duration: 0.25 } }
-                  }}
-                  className="inline-block"
-                >
-                  {word}
-                </motion.span>
-              ))}
-            </span>
+            {paragraphText}
           </motion.p>
         </div>
 
