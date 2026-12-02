@@ -124,7 +124,8 @@ export function Hero() {
           width={4128}
           height={2304}
           priority
-          className="w-full max-w-[2400px] min-w-[215vw] md:min-w-[1000px] h-auto object-bottom pointer-events-none translate-y-[15%] opacity-75 brightness-125"
+          unoptimized
+          className="w-full max-w-[2400px] min-w-[215vw] md:min-w-[1000px] h-auto object-bottom pointer-events-none translate-y-[15%] opacity-80"
         />
       </motion.div>
     </section>
