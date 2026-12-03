@@ -152,25 +152,28 @@ export function Testimonials() {
     <section className="w-full py-20 md:py-28 bg-[#F3F0E8]">
       <div className="max-w-7xl mx-auto px-6 sm:px-8 md:px-12">
         {/* Heading */}
-        <motion.p
-          className="text-xs font-semibold uppercase tracking-[0.18em] text-[#575550] mb-3"
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, ease: EASE }}
-        >
-          Community Voices
-        </motion.p>
-        <motion.h2
-          className="text-3xl sm:text-4xl md:text-5xl font-light text-[#050505] mb-12 md:mb-16 max-w-xl leading-[1.15]"
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.65, ease: EASE, delay: 0.06 }}
-        >
-          <span className="font-light">Words from </span>
-          <span className="font-bold">our people</span>
-        </motion.h2>
+        <div className="w-full flex flex-col items-center text-center mb-10 md:mb-14">
+          <motion.h2
+            className="text-2xl sm:text-3xl md:text-[48px] whitespace-nowrap text-[#050505] leading-tight"
+            style={{ fontFamily: "'Product Sans', 'Google Sans', system-ui, -apple-system, sans-serif" }}
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.65, ease: EASE }}
+          >
+            <span className="subheading-words font-light">Community </span>
+            <span className="subheading-last font-bold">Voices</span>
+          </motion.h2>
+          <motion.p
+            className="mt-3 md:mt-4 text-base sm:text-lg md:text-xl text-[#575550] max-w-3xl font-light leading-relaxed font-product text-center"
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.65, ease: EASE, delay: 0.08 }}
+          >
+            Stories and reflections from students, speakers, and builders across our campus community
+          </motion.p>
+        </div>
 
         {/* 3-column marquee with top/bottom fade mask */}
         <div className="relative grid grid-cols-1 md:grid-cols-3 gap-5 [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)]">

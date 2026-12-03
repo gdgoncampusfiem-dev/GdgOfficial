@@ -31,9 +31,9 @@ export function WhoAreWe() {
     offset: ["start end", "end start"]
   });
 
-  const y1 = useTransform(scrollYProgress, [0, 1], [0, -20]);
-  const y2 = useTransform(scrollYProgress, [0, 1], [0, 15]);
-  const y3 = useTransform(scrollYProgress, [0, 1], [10, -10]);
+  const y1 = useTransform(scrollYProgress, [0, 1], [0, -15]);
+  const y2 = useTransform(scrollYProgress, [0, 1], [0, 12]);
+  const y3 = useTransform(scrollYProgress, [0, 1], [0, 12]);
 
   return (
     <div ref={containerRef} className="max-w-6xl mx-auto px-6 md:px-12 w-full flex flex-col items-center pt-8 md:pt-12">
