@@ -61,14 +61,8 @@ export function TeamCard({ member }: { member: TeamMember }) {
           alt={member.name}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-          className="object-cover transition-transform duration-700 scale-100 group-hover:scale-105"
+          className="object-cover object-top transition-transform duration-700 scale-100 group-hover:scale-105"
         />
-        {/* Domain Badge */}
-        {member.domain && (
-          <div className="absolute top-3 right-3 bg-white border-[2px] border-[#050505] px-2 py-1 text-xs font-bold uppercase tracking-wider text-[#050505] shadow-[2px_2px_0px_#050505] z-10 transition-transform duration-300 group-hover:-translate-y-0.5">
-            {member.domain}
-          </div>
-        )}
       </div>
 
       {/* Content */}

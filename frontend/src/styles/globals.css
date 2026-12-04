@@ -226,3 +226,118 @@ p,
   animation: sponsor-marquee 22s linear infinite;
   will-change: transform;
 }
+
+/* Team Page Celebration Backdrop Animations */
+@keyframes team-orb-breathe {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(32px, -24px, 0) scale(1.1);
+  }
+}
+
+@keyframes team-orb-breathe-alt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1.06);
+  }
+  50% {
+    transform: translate3d(-28px, 24px, 0) scale(0.94);
+  }
+}
+
+@keyframes team-twinkle {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scale(0.82) rotate(0deg);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.18) rotate(12deg);
+  }
+}
+
+@keyframes team-float-shape {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) rotate(4deg);
+  }
+}
+
+@keyframes team-firework-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes team-firework-fade {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes team-particle-rise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.68;
+  }
+  82% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(16px, -160px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.animate-team-orb {
+  animation: team-orb-breathe 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-team-orb-alt {
+  animation: team-orb-breathe-alt 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-team-twinkle {
+  animation: team-twinkle 4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-team-float {
+  animation: team-float-shape 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-team-firework {
+  animation: team-firework-spin 26s linear infinite, team-firework-fade 7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-team-particle {
+  animation: team-particle-rise 14s linear infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-team-orb,
+  .animate-team-orb-alt,
+  .animate-team-twinkle,
+  .animate-team-float,
+  .animate-team-firework,
+  .animate-team-particle {
+    animation: none !important;
+  }
+}
