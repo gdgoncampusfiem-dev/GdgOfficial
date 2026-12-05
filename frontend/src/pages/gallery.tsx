@@ -1,12 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { Navbar } from '@/components/navigation/Navbar';
 import { GalleryMasonry } from '@/components/gallery/GalleryMasonry';
-import { AllPhotosGallery } from '@/components/gallery/AllPhotosGallery';
 import { GalleryLightbox } from '@/components/gallery/GalleryLightbox';
+import { GalleryIntroOverlay } from '@/components/gallery/GalleryIntroOverlay';
 import { GALLERY_ITEMS, GalleryItem } from '@/data/gallery';
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
@@ -15,6 +15,19 @@ export default function GalleryPage() {
   const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
   const [lightboxList, setLightboxList] = useState<GalleryItem[]>(GALLERY_ITEMS);
   const [selectedEventId, setSelectedEventId] = useState<string>('all');
+  const [introComplete, setIntroComplete] = useState(false);
+  const [cameraLanded, setCameraLanded] = useState(false);
+  const mobileCameraRef = useRef<HTMLSpanElement | null>(null);
+  const desktopCameraRef = useRef<HTMLSpanElement | null>(null);
+
+  const handleCameraArrive = useCallback(() => {
+    setCameraLanded(true);
+  }, []);
+
+  const handleIntroComplete = useCallback(() => {
+    setCameraLanded(true);
+    setIntroComplete(true);
+  }, []);
 
   // Lightbox index calculations across active context
   const currentIndex = selectedItem
@@ -66,6 +79,16 @@ export default function GalleryPage() {
         {/* Global Floating Navbar */}
         <Navbar theme="light" />
 
+        {/* Architectural Camera Shutter, Flash & Dock Intro */}
+        {!introComplete && (
+          <GalleryIntroOverlay
+            mobileCameraRef={mobileCameraRef}
+            desktopCameraRef={desktopCameraRef}
+            onCameraArrive={handleCameraArrive}
+            onComplete={handleIntroComplete}
+          />
+        )}
+
         {/* =========================================================================
             THE SIGNATURE PHOTO GALLERY (Jigsaw Canvas)
             Integrated event searching, interactive arise wave, and fluid photo grid
@@ -75,20 +98,12 @@ export default function GalleryPage() {
             items={GALLERY_ITEMS}
             selectedEventId={selectedEventId}
             onSelectEvent={setSelectedEventId}
+            introComplete={introComplete}
+            hideCameraForIntro={!cameraLanded}
+            mobileCameraRef={mobileCameraRef}
+            desktopCameraRef={desktopCameraRef}
             onSelectImage={(item, currentPhotos) => {
               setLightboxList(currentPhotos && currentPhotos.length > 0 ? currentPhotos : GALLERY_ITEMS);
-              setSelectedItem(item);
-            }}
-          />
-
-          {/* =========================================================================
-              COMPLETE PHOTO ARCHIVE (All Photos Grid - Clean, No Filter UI)
-              Full photographic exhibition grid of all community moments
-             ========================================================================= */}
-          <AllPhotosGallery
-            photos={GALLERY_ITEMS}
-            onSelectImage={(item, allPhotos) => {
-              setLightboxList(allPhotos);
               setSelectedItem(item);
             }}
           />
