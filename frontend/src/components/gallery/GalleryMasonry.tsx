@@ -8,6 +8,7 @@ import { GalleryItem, EVENT_GALLERIES, EventGallery } from '@/data/gallery';
 import { Search, X, ChevronDown, ChevronUp, ArrowRight } from 'lucide-react';
 import { PhotoFlipCard } from './PhotoFlipCard';
 import { EditorialCameraMark } from './EditorialCameraMark';
+import { MobileCardHandDeck } from './MobileCardHandDeck';
 import {
   assignHeroSlots,
   distributeBalancedColumns,
@@ -292,7 +293,7 @@ export function GalleryMasonry({
   const desktopHasMore = desktopVisibleCount < desktopContinuationItems.length;
 
   // Unified Android gallery order: featured picks first, then remaining unique photos
-  const mobileBatchSize = 8;
+  const mobileBatchSize = 12;
   const mobileOrderedItems = useMemo(() => {
     if (hasNoMatches) return [];
     if (isFiltered) return filteredPhotos;
@@ -316,6 +317,10 @@ export function GalleryMasonry({
     [mobileVisibleItems, mobileUseLead]
   );
   const mobileHasMore = mobileVisibleCount < mobileOrderedItems.length;
+  const mobileRemainingItems = useMemo(
+    () => mobileOrderedItems.slice(mobileVisibleCount),
+    [mobileOrderedItems, mobileVisibleCount]
+  );
 
   const desktopActiveCount = hasNoMatches
     ? 0
@@ -969,30 +974,17 @@ export function GalleryMasonry({
             </div>
 
             {mobileOrderedItems.length > mobileBatchSize && (
-              <div className="mt-8 flex justify-center">
-                {mobileHasMore ? (
-                  <button
-                    type="button"
-                    onClick={() => setMobilePagesShown((prev) => prev + 1)}
-                    className="px-5 py-2.5 rounded-xl border-2 border-[#050505] bg-white text-[#050505] font-mono text-xs font-bold uppercase tracking-wider shadow-[3px_3px_0px_#050505] active:translate-y-0.5 transition-all cursor-pointer inline-flex items-center gap-2"
-                  >
-                    <span>View More</span>
-                    <ChevronDown className="w-3.5 h-3.5" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobilePagesShown(1);
-                      containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }}
-                    className="px-5 py-2.5 rounded-xl border-2 border-[#050505] bg-white text-[#050505] font-mono text-xs font-bold uppercase tracking-wider shadow-[3px_3px_0px_#050505] active:translate-y-0.5 transition-all cursor-pointer inline-flex items-center gap-2"
-                  >
-                    <span>Show Less</span>
-                    <ChevronUp className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
+              <MobileCardHandDeck
+                key={`hand-${searchCycleKey}-${mobilePagesShown}`}
+                remainingItems={mobileRemainingItems}
+                hasMore={mobileHasMore}
+                onExpandMore={() => setMobilePagesShown((prev) => prev + 1)}
+                onCollapse={() => {
+                  setMobilePagesShown(1);
+                  containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                onSelectPhoto={(photo) => onSelectImage(photo, effectiveItems)}
+              />
             )}
           </div>
         ) : null}
