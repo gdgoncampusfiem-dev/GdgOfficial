@@ -75,7 +75,13 @@ function PhotoFlipCardBase({
   const originRotate = enterFrom?.rotate ?? 0;
 
   const hiddenEntry = shouldReduceMotion
-    ? { opacity: 0, x: 0, y: 0, scale: 1, rotate: 0 }
+    ? {
+        opacity: 0,
+        x: Number((originX * 0.5).toFixed(1)),
+        y: Number((originY * 0.5).toFixed(1)),
+        scale: 0.86,
+        rotate: 0,
+      }
     : {
         opacity: 0,
         x: originX,
@@ -113,8 +119,8 @@ function PhotoFlipCardBase({
       initial={initialMotion}
       animate={animateMotion}
       transition={{
-        duration: shouldReduceMotion ? 0.25 : compact ? 1.12 : 1.25,
-        delay: waitForIntro || shouldReduceMotion ? 0 : enterDelay,
+        duration: shouldReduceMotion ? (compact ? 0.72 : 0.82) : compact ? 1.12 : 1.25,
+        delay: waitForIntro ? 0 : shouldReduceMotion ? Number((enterDelay * 0.8).toFixed(2)) : enterDelay,
         ease: [0.19, 1, 0.22, 1],
       }}
       onMouseLeave={handleCardMouseLeave}

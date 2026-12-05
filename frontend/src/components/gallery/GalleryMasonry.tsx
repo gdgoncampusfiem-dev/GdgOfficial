@@ -76,6 +76,25 @@ function formatEditorialDate(dateStr: string): string {
   return dateStr.toUpperCase();
 }
 
+/**
+ * Architectural Typography Split:
+ * Matches "Photo Gallery" by rendering leading words Light (300) and the final word Black (900).
+ */
+function renderEditorialSplitTitle(title: string) {
+  const words = title.trim().split(/\s+/);
+  if (words.length <= 1) {
+    return <span className="font-black tracking-[-0.02em] text-[#050505]">{title}</span>;
+  }
+  const leading = words.slice(0, -1).join(' ');
+  const trailing = words[words.length - 1];
+  return (
+    <>
+      <span className="font-light tracking-[0.04em] text-[#27272A]">{leading}</span>{' '}
+      <span className="font-black tracking-[-0.02em] text-[#050505]">{trailing}</span>
+    </>
+  );
+}
+
 export function GalleryMasonry({
   items,
   onSelectImage,
@@ -209,7 +228,7 @@ export function GalleryMasonry({
   }-${revealNonce}`;
 
   const waitingForIntro = !introComplete;
-  const entryLeadOffset = 0;
+  const entryLeadOffset = 0.18;
   const shouldAnimateCards = isMounted && (revealNonce > 0 || introComplete);
 
   const isFiltered = Boolean(
@@ -564,7 +583,7 @@ export function GalleryMasonry({
     cascadeIndex = 0
   ) => {
     if (!item) return null;
-    const enterDelay = Math.max(0.06, 0.34 - entryLeadOffset) + Math.min(cascadeIndex % 8, 6) * 0.13;
+    const enterDelay = Math.max(0.08, 0.36 - entryLeadOffset) + Math.min(cascadeIndex % 8, 6) * 0.16;
     const isEven = cascadeIndex % 2 === 0;
     const flyFrom =
       cascadeIndex === 0 && mobileVisibleItems.length === 1
@@ -605,7 +624,7 @@ export function GalleryMasonry({
     aspectClass = 'h-full',
     cascadeIndex = 0
   ) => {
-    const enterDelay = Math.max(0.06, 0.38 - entryLeadOffset) + Math.min(cascadeIndex % 8, 6) * 0.14;
+    const enterDelay = Math.max(0.10, 0.40 - entryLeadOffset) + Math.min(cascadeIndex % 8, 6) * 0.18;
     const isEven = cascadeIndex % 2 === 0;
     const flyFrom = {
       x: isEven ? -78 : 78,
@@ -807,9 +826,9 @@ export function GalleryMasonry({
           className={`text-center px-1 flex flex-col items-center ${!matchedEvent && !hasNoMatches && !committedTrimmedQuery ? 'pt-9 sm:pt-10 pb-6' : 'pt-2 pb-6'}`}
         >
 
-          <h1 className="text-[2rem] sm:text-4xl font-black text-[#050505] tracking-tight uppercase leading-none font-sans">
+          <h1 className="text-[2rem] sm:text-4xl font-black text-[#050505] tracking-tight uppercase leading-[1.08] font-sans">
             {matchedEvent ? (
-              matchedEvent.name
+              renderEditorialSplitTitle(matchedEvent.name)
             ) : hasNoMatches ? (
               'No Matches'
             ) : committedTrimmedQuery ? (
@@ -836,13 +855,6 @@ export function GalleryMasonry({
                     : `${filteredPhotos.length} matching photos`}
                 </p>
               )}
-              <motion.span
-                key={`mob-rule-${searchCycleKey}`}
-                initial={{ scaleX: 0, opacity: 0 }}
-                animate={{ scaleX: 1, opacity: 1 }}
-                transition={{ duration: 0.72, ease: [0.19, 1, 0.22, 1] }}
-                className="mt-2.5 block h-[2px] w-20 origin-center bg-[#050505]/60"
-              />
             </>
           )}
 
@@ -1042,7 +1054,7 @@ export function GalleryMasonry({
                     }}
                   >
                     {matchedEvent ? (
-                      matchedEvent.name
+                      renderEditorialSplitTitle(matchedEvent.name)
                     ) : hasNoMatches ? (
                       'No Matches'
                     ) : committedTrimmedQuery ? (
@@ -1068,13 +1080,6 @@ export function GalleryMasonry({
                             : `${filteredPhotos.length} matching photos`}
                         </p>
                       )}
-                      <motion.span
-                        key={`desk-rule-${searchCycleKey}`}
-                        initial={{ scaleX: 0, opacity: 0 }}
-                        animate={{ scaleX: 1, opacity: 1 }}
-                        transition={{ duration: 0.72, ease: [0.19, 1, 0.22, 1] }}
-                        className="mt-2.5 block h-[2px] w-20 origin-center bg-[#050505]/60"
-                      />
                     </>
                   )}
                 </motion.div>
@@ -1135,13 +1140,13 @@ export function GalleryMasonry({
           {desktopLayoutMode === 'jigsaw' &&
             [
               { item: p1, left: '0%',    top: '0%',     width: '28.60%', height: '31.41%', y: yTop,    priority: true,  from: { x: -92, y: -70, scale: 0.66, rotate: -7 }, delay: 0.36 },
-              { item: p2, left: '30.70%',top: '0%',     width: '18.25%', height: '31.41%', y: yTop,    priority: true,  from: { x: -28, y: -88, scale: 0.66, rotate: -5 }, delay: 0.48 },
-              { item: p3, left: '51.05%',top: '0%',     width: '18.33%', height: '31.41%', y: yTop,    priority: true,  from: { x: 28,  y: -88, scale: 0.66, rotate: 5  }, delay: 0.60 },
-              { item: p4, left: '71.48%',top: '0%',     width: '28.52%', height: '45.88%', y: yTop,    priority: true,  from: { x: 92,  y: -70, scale: 0.66, rotate: 7  }, delay: 0.72 },
-              { item: p5, left: '0%',    top: '34.19%', width: '28.60%', height: '31.41%', y: yMid,    priority: true,  from: { x: -96, y: 14,  scale: 0.66, rotate: -6 }, delay: 1.20 },
-              { item: p6, left: '0%',    top: '68.59%', width: '41.90%', height: '31.41%', y: yBottom, priority: true,  from: { x: -86, y: 74,  scale: 0.66, rotate: -7 }, delay: 1.08 },
-              { item: p7, left: '44.00%',top: '68.59%', width: '25.32%', height: '31.41%', y: yBottom, priority: true,  from: { x: 0,   y: 88,  scale: 0.66, rotate: 5  }, delay: 0.96 },
-              { item: p8, left: '71.48%',top: '48.85%', width: '28.52%', height: '51.15%', y: yBottom, priority: true,  from: { x: 92,  y: 70,  scale: 0.66, rotate: 7  }, delay: 0.84 },
+              { item: p2, left: '30.70%',top: '0%',     width: '18.25%', height: '31.41%', y: yTop,    priority: true,  from: { x: -28, y: -88, scale: 0.66, rotate: -5 }, delay: 0.51 },
+              { item: p3, left: '51.05%',top: '0%',     width: '18.33%', height: '31.41%', y: yTop,    priority: true,  from: { x: 28,  y: -88, scale: 0.66, rotate: 5  }, delay: 0.66 },
+              { item: p4, left: '71.48%',top: '0%',     width: '28.52%', height: '45.88%', y: yTop,    priority: true,  from: { x: 92,  y: -70, scale: 0.66, rotate: 7  }, delay: 0.81 },
+              { item: p5, left: '0%',    top: '34.19%', width: '28.60%', height: '31.41%', y: yMid,    priority: true,  from: { x: -96, y: 14,  scale: 0.66, rotate: -6 }, delay: 1.41 },
+              { item: p6, left: '0%',    top: '68.59%', width: '41.90%', height: '31.41%', y: yBottom, priority: true,  from: { x: -86, y: 74,  scale: 0.66, rotate: -7 }, delay: 1.26 },
+              { item: p7, left: '44.00%',top: '68.59%', width: '25.32%', height: '31.41%', y: yBottom, priority: true,  from: { x: 0,   y: 88,  scale: 0.66, rotate: 5  }, delay: 1.11 },
+              { item: p8, left: '71.48%',top: '48.85%', width: '28.52%', height: '51.15%', y: yBottom, priority: true,  from: { x: 92,  y: 70,  scale: 0.66, rotate: 7  }, delay: 0.96 },
             ].map((cfg, idx) => {
               const itm = cfg.item;
               if (!itm) return null;
@@ -1199,7 +1204,7 @@ export function GalleryMasonry({
                       {colItems.map(({ item: photo, index: itemIdx }, itemPos) => {
                         const isLastInCol = itemPos === colItems.length - 1;
                         const aspectClass = getEditorialGridAspect(photo.aspect);
-                        const enterDelay = Math.max(0.14, 0.56 - entryLeadOffset) + Math.min(itemIdx % 8, 6) * 0.13;
+                        const enterDelay = Math.max(0.16, 0.58 - entryLeadOffset) + Math.min(itemIdx % 8, 6) * 0.16;
                         const isEven = itemIdx % 2 === 0;
                         return (
                           <PhotoFlipCard

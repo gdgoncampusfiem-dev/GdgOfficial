@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback, type RefObject } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { StudioRangefinderCamera, type StudioCameraStage } from './StudioRangefinderCamera';
 
 interface DockTarget {
@@ -34,15 +34,15 @@ const FLASH_RAYS = Array.from({ length: 16 }, (_, idx) => {
 });
 
 /**
- * Full ~9.35s coordinated Studio Camera Showcase -> Photo Gallery Corner Dock sequence:
- * 0.00s - 1.75s (present): Big detailed camera holds calmly inside center reticle.
- * 1.75s - 3.45s (focus): Fluted barrel turns (+28deg); 8 iris blades close cleanly into octagon.
- * 3.45s - 4.65s (click): Red shutter button presses deeply with click rings + 4-point star sparkle.
- * 4.65s - 6.05s (shutter): Dual matte shutter curtains snap closed across the lens then fly open.
- * 6.05s - 7.35s (flash): Top Fresnel flash + sapphire lens fire bright 16-ray starburst & exposure glow.
- * 7.05s - 9.35s (dock): Pastel stage gently dissolves revealing steady PHOTO GALLERY underneath;
- *   camera smoothly tilts (-12deg), shrinks, glides right onto the top-left of P, and softly
- *   dissolves seamlessly into the corner icon right before SEARCH EVENTS & photo cards enter.
+ * Coordinated ~7.32s Studio Camera Showcase -> Photo Gallery Corner Dock sequence:
+ * 0.00s - 1.00s (present): Camera + floor shadow settle with clean "Hold still." cue.
+ * 1.00s - 2.10s (focus): Fluted lens barrel rotates (+28deg); 8 iris blades constrict visibly.
+ * 2.10s - 2.90s (click): Red shutter button depresses deeply with click rings + 4-point star sparkle.
+ * 2.90s - 3.95s (shutter): Iris stops tight; dual matte shutter curtains snap closed then fly open.
+ * 3.95s - 5.20s (flash): Top Fresnel flash + lens ignite 16-ray starburst; text shifts cleanly to "Captured.".
+ * 5.20s - 5.45s (clear): "Captured." clears smoothly right before pastel backdrop opens.
+ * 5.35s - 7.32s (dock): Pastel stage dissolves revealing steady PHOTO GALLERY;
+ *   camera smoothly tilts (-12deg), shrinks, glides onto top-left of P, and crossfades into resting mark.
  */
 export function GalleryIntroOverlay({
   mobileCameraRef,
@@ -52,6 +52,7 @@ export function GalleryIntroOverlay({
 }: GalleryIntroOverlayProps) {
   const [stage, setStage] = useState<StudioCameraStage>('present');
   const [shutterClosed, setShutterClosed] = useState(false);
+  const [showCopy, setShowCopy] = useState(true);
   const [fadeBackdrop, setFadeBackdrop] = useState(false);
   const [dockTarget, setDockTarget] = useState<DockTarget | null>(null);
   const shouldReduceMotion = useReducedMotion();
@@ -105,12 +106,11 @@ export function GalleryIntroOverlay({
 
     const heroRect = heroEl.getBoundingClientRect();
     const targetRect = targetEl.getBoundingClientRect();
-
     const targetScale = targetEl.offsetWidth / heroEl.offsetWidth;
 
     return {
       deltaX: targetRect.left + targetRect.width / 2 - (heroRect.left + heroRect.width / 2),
-      // Offset ~3.5px up cleanly to align main camera body beneath studio top flash hood
+      // Offset ~3px up cleanly to align main camera body beneath studio top flash hood
       deltaY:
         targetRect.top +
         targetRect.height / 2 -
@@ -145,24 +145,27 @@ export function GalleryIntroOverlay({
         window.requestAnimationFrame(() => {
           if (cancelled) return;
 
-          schedule(() => setStage('focus'), 1750);
-          schedule(() => setStage('click'), 3450);
-          schedule(() => setStage('shutter'), 4650);
+          // Tightened opening cadence with aligned "Hold still." -> "Captured." + seamless dock handoff
+          schedule(() => setStage('focus'), 1000);
+          schedule(() => setStage('click'), 2100);
+          schedule(() => setStage('shutter'), 2900);
           // Mechanical leaf-shutter snap shut -> wide open
-          schedule(() => setShutterClosed(true), 5000);
-          schedule(() => setShutterClosed(false), 5580);
-          // Flash bloom right as shutter opens cleanly
-          schedule(() => setStage('flash'), 6050);
-          // Gently dissolve pastel studio backdrop first so PHOTO GALLERY emerges in place
-          schedule(() => setFadeBackdrop(true), 7050);
-          // Measure live corner target right before smooth 2.15s glide & shrink begins
+          schedule(() => setShutterClosed(true), 3150);
+          schedule(() => setShutterClosed(false), 3600);
+          // Flash bloom + clean "Captured." cue right as shutter opens
+          schedule(() => setStage('flash'), 3950);
+          // Keep "Captured." readable briefly on studio stage before backdrop opens
+          schedule(() => setShowCopy(false), 5200);
+          // Gently dissolve pastel studio backdrop so PHOTO GALLERY emerges cleanly behind docking camera
+          schedule(() => setFadeBackdrop(true), 5350);
+          // Measure live corner target right before smooth 1.85s glide & shrink begins
           schedule(() => {
             setDockTarget(measureDockTarget());
             setStage('exit');
-          }, 7250);
-          // Crossfade resting corner camera in smoothly over final ~450ms as studio camera fades out
-          schedule(notifyArrive, 8900);
-          schedule(finishIntro, 9450);
+          }, 5450);
+          // Sync 500ms corner camera fade-in (6.82s->7.32s) with final hero fade-out (6.82s->7.30s)
+          schedule(notifyArrive, 6820);
+          schedule(finishIntro, 7320);
         });
       });
     });
@@ -173,7 +176,7 @@ export function GalleryIntroOverlay({
     };
   }, [finishIntro, notifyArrive, measureDockTarget]);
 
-  // Keyboard Escape skip
+  // Keyboard Escape access remains intact even without visible skip UI
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') finishIntro();
@@ -182,11 +185,10 @@ export function GalleryIntroOverlay({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [finishIntro]);
 
-  const isFocusing = stage === 'focus';
   const isClicking = stage === 'click';
   const isFlashing = stage === 'flash';
   const isDocking = stage === 'exit';
-  const showReticle = stage === 'present' || stage === 'focus' || stage === 'click';
+  const hasCaptured = stage === 'flash' || stage === 'exit';
 
   return (
     <div
@@ -203,13 +205,26 @@ export function GalleryIntroOverlay({
         aria-hidden="true"
         initial={{ opacity: 1 }}
         animate={{ opacity: fadeBackdrop ? 0 : 1 }}
-        transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
         className="absolute inset-0"
         style={{
           background:
             'linear-gradient(135deg, #D8EEFA 0%, #EDF3EC 48%, #DEF4DF 100%)',
         }}
       >
+        {/* Whisper-soft studio backlight halo behind camera so brushed silver & grip pop cleanly */}
+        <motion.div
+          aria-hidden="true"
+          initial={{ opacity: 0.55 }}
+          animate={{ opacity: isFlashing ? 0.9 : 0.6 }}
+          transition={{ duration: 0.4 }}
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[380px] sm:w-[700px] sm:h-[480px]"
+          style={{
+            background:
+              'radial-gradient(ellipse at center, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.2) 48%, transparent 72%)',
+          }}
+        />
+
         {/* Subtle Ambient Corner Sparkle Echoing Studio Atmosphere */}
         <motion.svg
           viewBox="0 0 32 32"
@@ -225,21 +240,7 @@ export function GalleryIntroOverlay({
         </motion.svg>
       </motion.div>
 
-      {/* Non-blocking Skip Intro Control */}
-      <motion.button
-        type="button"
-        onClick={finishIntro}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: fadeBackdrop ? 0 : 1 }}
-        transition={{ duration: 0.35 }}
-        className={`absolute top-5 right-5 sm:top-7 sm:right-8 z-40 px-3.5 py-1.5 rounded-lg border border-[#050505]/20 bg-white/85 hover:bg-white hover:border-[#050505] font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] text-[#575550] hover:text-[#050505] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#050505] ${
-          fadeBackdrop ? 'pointer-events-none' : ''
-        }`}
-      >
-        Skip Intro
-      </motion.button>
-
-      {/* Soft Fullscreen Photographic Flash Exposure Wash */}
+      {/* Soft Fullscreen Photographic Flash Exposure Wash (softened when OS Reduced Motion is enabled) */}
       <motion.div
         aria-hidden="true"
         initial={{ opacity: 0 }}
@@ -248,7 +249,7 @@ export function GalleryIntroOverlay({
             ? { opacity: shouldReduceMotion ? [0, 0.28, 0.16, 0] : [0, 0.78, 0.45, 0] }
             : { opacity: 0 }
         }
-        transition={{ duration: 1.15, times: [0, 0.14, 0.42, 1], ease: 'easeOut' }}
+        transition={{ duration: 1.0, times: [0, 0.14, 0.42, 1], ease: 'easeOut' }}
         className="pointer-events-none fixed inset-0 z-30"
         style={{
           background:
@@ -258,24 +259,7 @@ export function GalleryIntroOverlay({
 
       {/* Centered Studio Camera Stage */}
       <div className="relative z-20 flex flex-col items-center justify-center px-6">
-        <div className="relative flex items-center justify-center p-7 sm:p-12">
-          {/* Minimalist Viewfinder Crop Corner Reticles */}
-          <motion.div
-            aria-hidden="true"
-            initial={{ opacity: 0, scale: 1.08 }}
-            animate={{
-              opacity: showReticle ? 1 : 0,
-              scale: isClicking ? 0.94 : isFocusing ? 0.97 : 1,
-            }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="pointer-events-none absolute inset-0"
-          >
-            <span className="absolute top-0 left-0 w-4 h-4 sm:w-6 sm:h-6 border-t-2 border-l-2 border-[#050505]/30" />
-            <span className="absolute top-0 right-0 w-4 h-4 sm:w-6 sm:h-6 border-t-2 border-r-2 border-[#050505]/30" />
-            <span className="absolute bottom-0 left-0 w-4 h-4 sm:w-6 sm:h-6 border-b-2 border-l-2 border-[#050505]/30" />
-            <span className="absolute bottom-0 right-0 w-4 h-4 sm:w-6 sm:h-6 border-b-2 border-r-2 border-[#050505]/30" />
-          </motion.div>
-
+        <div className="relative flex items-center justify-center py-6 px-4 sm:py-8 sm:px-6">
           {/* 16 Pure-White Radial Flash Beams Behind Camera */}
           {isFlashing && (
             <motion.svg
@@ -287,7 +271,7 @@ export function GalleryIntroOverlay({
                 scale: [0.52, 1.04, 1.24, 1.38],
               }}
               transition={{
-                duration: 1.15,
+                duration: 0.98,
                 times: [0, 0.16, 0.52, 1],
                 ease: 'easeOut',
               }}
@@ -300,6 +284,18 @@ export function GalleryIntroOverlay({
               </g>
             </motion.svg>
           )}
+
+          {/* Grounded Soft Studio Floor Shadow Beneath Camera (Tightens on click, fades at lift-off) */}
+          <motion.div
+            aria-hidden="true"
+            initial={{ opacity: 0, scaleX: 0.85 }}
+            animate={{
+              opacity: isDocking || fadeBackdrop ? 0 : isClicking ? 0.22 : 0.14,
+              scaleX: isClicking ? 0.94 : 1,
+            }}
+            transition={{ duration: 0.35, ease: 'easeOut' }}
+            className="pointer-events-none absolute bottom-3 sm:bottom-5 left-1/2 -translate-x-1/2 w-48 sm:w-72 h-4 sm:h-5 rounded-full bg-[#050505] blur-md"
+          />
 
           {/* Outer Hardware-Composited Dock Container: Tilts -12deg, Shrinks, Glides & Softly Dissolves Into Corner Icon */}
           <motion.div
@@ -317,24 +313,24 @@ export function GalleryIntroOverlay({
                 : { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 }
             }
             transition={{
-              duration: isDocking ? 2.15 : 0,
+              duration: isDocking ? 1.85 : 0,
               ease: [0.35, 0.04, 0.22, 1],
               opacity: isDocking
-                ? { duration: 2.15, times: [0, 0.76, 1], ease: 'easeOut' }
+                ? { duration: 1.85, times: [0, 0.74, 1], ease: 'easeOut' }
                 : undefined,
             }}
             className="relative z-20 w-[265px] h-[199px] sm:w-[350px] sm:h-[262px] md:w-[416px] md:h-[312px] will-change-transform"
           >
             {/* Inner Mechanical Recoil & Studio Entrance */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.92, y: 14 }}
+              initial={{ opacity: 0, scale: 0.92, y: 12 }}
               animate={{
                 opacity: 1,
                 scale: isClicking ? 0.96 : isFlashing ? 1.025 : 1,
                 y: isClicking ? 5 : 0,
               }}
               transition={{
-                duration: stage === 'present' ? 0.85 : 0.22,
+                duration: stage === 'present' ? 0.65 : 0.2,
                 ease: [0.16, 1, 0.3, 1],
               }}
               className="relative w-full h-full"
@@ -348,14 +344,14 @@ export function GalleryIntroOverlay({
                     aria-hidden="true"
                     initial={{ opacity: 0.85, scale: 0.35 }}
                     animate={{ opacity: 0, scale: 1.9 }}
-                    transition={{ duration: 0.72, ease: 'easeOut' }}
+                    transition={{ duration: 0.65, ease: 'easeOut' }}
                     className="pointer-events-none absolute left-[22.2%] top-[13.7%] -translate-x-1/2 -translate-y-1/2 w-12 h-12 sm:w-16 sm:h-16 rounded-full border-2 border-[#EA4335]/75"
                   />
                   <motion.span
                     aria-hidden="true"
                     initial={{ opacity: 0.7, scale: 0.3 }}
                     animate={{ opacity: 0, scale: 2.35 }}
-                    transition={{ duration: 0.85, delay: 0.08, ease: 'easeOut' }}
+                    transition={{ duration: 0.78, delay: 0.08, ease: 'easeOut' }}
                     className="pointer-events-none absolute left-[22.2%] top-[13.7%] -translate-x-1/2 -translate-y-1/2 w-12 h-12 sm:w-16 sm:h-16 rounded-full border border-[#050505]/40"
                   />
                   <motion.svg
@@ -363,7 +359,7 @@ export function GalleryIntroOverlay({
                     viewBox="0 0 64 64"
                     initial={{ opacity: 0, scale: 0.2, rotate: -15 }}
                     animate={{ opacity: [0, 1, 0.9, 0], scale: [0.2, 1.4, 1.1, 0.6], rotate: [0, 20, 35, 45] }}
-                    transition={{ duration: 0.75, ease: 'easeOut' }}
+                    transition={{ duration: 0.68, ease: 'easeOut' }}
                     className="pointer-events-none absolute left-[22.2%] top-[12.5%] -translate-x-1/2 -translate-y-1/2 w-14 h-14 sm:w-20 sm:h-20"
                   >
                     <path
@@ -384,7 +380,7 @@ export function GalleryIntroOverlay({
                     aria-hidden="true"
                     initial={{ opacity: 0, scale: 0.25 }}
                     animate={{ opacity: [0, 1, 0.75, 0], scale: [0.25, 1.6, 2.2, 2.6] }}
-                    transition={{ duration: 1.15, ease: 'easeOut' }}
+                    transition={{ duration: 0.98, ease: 'easeOut' }}
                     className="pointer-events-none absolute left-[76.7%] top-[15.5%] -translate-x-1/2 -translate-y-1/2 w-36 h-36 sm:w-52 sm:h-52 rounded-full"
                     style={{
                       background:
@@ -396,7 +392,7 @@ export function GalleryIntroOverlay({
                     viewBox="0 0 80 80"
                     initial={{ opacity: 0, scale: 0.2, rotate: -10 }}
                     animate={{ opacity: [0, 1, 0], scale: [0.2, 1.55, 0.85], rotate: [0, 18, 36] }}
-                    transition={{ duration: 0.95, ease: 'easeOut' }}
+                    transition={{ duration: 0.85, ease: 'easeOut' }}
                     className="pointer-events-none absolute left-[76.7%] top-[15.5%] -translate-x-1/2 -translate-y-1/2 w-24 h-24 sm:w-32 sm:h-32"
                   >
                     <path
@@ -412,6 +408,36 @@ export function GalleryIntroOverlay({
             </motion.div>
           </motion.div>
         </div>
+
+        {/* Single-Line Human Cue ("Hold still." -> "Captured.") Without Badges or Template Copy */}
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{
+            opacity: showCopy ? 1 : 0,
+            y: showCopy ? 0 : -6,
+          }}
+          transition={{
+            duration: showCopy ? 0.45 : 0.32,
+            delay: stage === 'present' && showCopy ? 0.16 : 0,
+            ease: [0.16, 1, 0.3, 1],
+          }}
+          className="mt-1 sm:mt-2 min-h-[2.25rem] flex items-center justify-center text-center"
+        >
+          <AnimatePresence mode="wait">
+            <motion.p
+              key={hasCaptured ? 'captured' : 'hold'}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className={`font-sans text-lg sm:text-xl md:text-2xl tracking-tight ${
+                hasCaptured ? 'font-bold text-[#050505]' : 'font-normal text-[#27272A]'
+              }`}
+            >
+              {hasCaptured ? 'Captured.' : 'Hold still.'}
+            </motion.p>
+          </AnimatePresence>
+        </motion.div>
       </div>
     </div>
   );

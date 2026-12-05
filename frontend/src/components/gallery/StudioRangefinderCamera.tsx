@@ -280,6 +280,82 @@ export function StudioRangefinderCamera({
       <line x1="36" y1="120.5" x2="324" y2="120.5" stroke="#FFFFFF" strokeOpacity="0.16" strokeWidth="1.5" />
       <line x1="54" y1="71" x2="306" y2="71" stroke="#FFFFFF" strokeOpacity="0.95" strokeWidth="2" strokeLinecap="round" />
 
+      {/* Precision Top-Deck Brand Nameplate: GDG < > Bracket Mark + Engraved "GDG OC FIEM" */}
+      <g aria-label="GDG OC FIEM camera brand nameplate">
+        {/* Authentic 4-Color GDG < > Emblem */}
+        <g transform="translate(135.5, 76.2)">
+          <rect
+            x="1.1"
+            y="5.6"
+            width="6.8"
+            height="3"
+            rx="1.5"
+            transform="rotate(33 4.5 7.1)"
+            fill="#4285F4"
+            stroke="#141416"
+            strokeWidth="0.95"
+          />
+          <rect
+            x="1.1"
+            y="2.4"
+            width="6.8"
+            height="3"
+            rx="1.5"
+            transform="rotate(-33 4.5 3.9)"
+            fill="#EA4335"
+            stroke="#141416"
+            strokeWidth="0.95"
+          />
+          <rect
+            x="10.1"
+            y="5.6"
+            width="6.8"
+            height="3"
+            rx="1.5"
+            transform="rotate(-33 13.5 7.1)"
+            fill="#F9AB00"
+            stroke="#141416"
+            strokeWidth="0.95"
+          />
+          <rect
+            x="10.1"
+            y="2.4"
+            width="6.8"
+            height="3"
+            rx="1.5"
+            transform="rotate(33 13.5 3.9)"
+            fill="#34A853"
+            stroke="#141416"
+            strokeWidth="0.95"
+          />
+        </g>
+
+        {/* Subtle Metal Engraving Micro-Highlight + Crisp Carbon Fill */}
+        <text
+          x="157"
+          y="85.85"
+          fill="#FFFFFF"
+          fillOpacity="0.82"
+          fontSize="10"
+          fontWeight="800"
+          letterSpacing="0.7"
+          style={{ fontFamily: "'Product Sans', 'Google Sans', system-ui, -apple-system, sans-serif" }}
+        >
+          GDG OC FIEM
+        </text>
+        <text
+          x="157"
+          y="85.3"
+          fill="#141416"
+          fontSize="10"
+          fontWeight="800"
+          letterSpacing="0.7"
+          style={{ fontFamily: "'Product Sans', 'Google Sans', system-ui, -apple-system, sans-serif" }}
+        >
+          GDG OC FIEM
+        </text>
+      </g>
+
       {/* Iconic Red Dot Brand Badge + Metering LED */}
       <circle cx="84" cy="92" r="9.5" fill="#EA4335" stroke="#141416" strokeWidth="2" />
       <circle cx="81" cy="89" r="2.2" fill="#FFFFFF" fillOpacity="0.85" />
