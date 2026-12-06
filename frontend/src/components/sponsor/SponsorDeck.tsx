@@ -1,8 +1,8 @@
 import { FormEvent, useEffect, useState } from "react"
 import Image from "next/image"
-import Link from "next/link"
 import { ArrowUpRight, Check } from "lucide-react"
 import { Navbar } from "@/components/navigation/Navbar"
+import { Footer } from "@/components/navigation/footer"
 
 const SPONSOR_STORIES = [
   {
@@ -45,14 +45,6 @@ const SPONSORS = [
   { name: "GitHub", image: "/sponsors/githublogo.svg" },
   { name: "Neo4j", image: "/sponsors/neo4jlogo.svg" },
 ]
-
-function BrandMark() {
-  return (
-    <span className="brand-mark">
-      <Image alt="" height={447} src="/gdg-mark.png" width={447} />
-    </span>
-  )
-}
 
 function KolkataHero() {
   return (
@@ -158,73 +150,6 @@ function SponsorStories() {
   )
 }
 
-function KolkataSkyline() {
-  return (
-    <div className="footer-city-drawing" data-colorized-skyline>
-      <style>{`
-        [data-colorized-skyline] {
-          background: #151719;
-        }
-
-        [data-colorized-skyline] .footer-city-art::after {
-          background: #151719;
-          box-shadow: 0 0 1.5rem 1rem #151719;
-        }
-      `}</style>
-      <div className="footer-city-art">
-        <Image
-          alt="Kolkata landmarks illustrated across the city skyline"
-          height={460}
-          src="/kolkata-footer-art-rygb.png"
-          width={1916}
-        />
-      </div>
-    </div>
-  )
-}
-
-function KolkataFooter() {
-  return (
-    <footer className="site-footer" data-theme-footer>
-      <style>{`
-        [data-theme-footer] {
-          background: #151719;
-        }
-
-        .theme-light [data-theme-footer] {
-          background: #151719;
-          color: #f7f8f8;
-        }
-
-        .theme-light [data-theme-footer] .footer-meta {
-          border-top-color: rgb(255 255 255 / 12%);
-        }
-
-        .theme-light [data-theme-footer] .footer-brand {
-          color: #ffffff;
-        }
-
-        .theme-light [data-theme-footer] .footer-brand small,
-        .theme-light [data-theme-footer] .footer-meta > p {
-          color: rgb(255 255 255 / 42%);
-        }
-      `}</style>
-      <KolkataSkyline />
-
-      <div className="footer-meta">
-        <Link className="footer-brand" href="/" aria-label="GDG OC FIEM home">
-          <BrandMark />
-          <span>
-            <strong>GDG on Campus</strong>
-            <small>Future Institute of Engineering and Management</small>
-          </span>
-        </Link>
-        <p>Developer community · Kolkata, India</p>
-      </div>
-    </footer>
-  )
-}
-
 function ContactForm() {
   const [submitted, setSubmitted] = useState(false)
 
@@ -313,7 +238,7 @@ export default function App() {
     }
 
     const revealTargets = document.querySelectorAll<HTMLElement>(
-      "#partners, #stories, #contact, .site-footer",
+      "#partners, #stories, #contact",
     )
 
     revealTargets.forEach((target) => {
@@ -402,7 +327,7 @@ export default function App() {
         </div>
       </section>
 
-      <KolkataFooter />
+      <Footer />
     </main>
   )
 }
