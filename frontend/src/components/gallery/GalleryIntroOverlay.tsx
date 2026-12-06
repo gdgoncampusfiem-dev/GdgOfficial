@@ -34,14 +34,14 @@ const FLASH_RAYS = Array.from({ length: 16 }, (_, idx) => {
 });
 
 /**
- * Coordinated ~7.32s Studio Camera Showcase -> Photo Gallery Corner Dock sequence:
- * 0.00s - 1.00s (present): Camera + floor shadow settle with clean "Hold still." cue.
- * 1.00s - 2.10s (focus): Fluted lens barrel rotates (+28deg); 8 iris blades constrict visibly.
- * 2.10s - 2.90s (click): Red shutter button depresses deeply with click rings + 4-point star sparkle.
- * 2.90s - 3.95s (shutter): Iris stops tight; dual matte shutter curtains snap closed then fly open.
- * 3.95s - 5.20s (flash): Top Fresnel flash + lens ignite 16-ray starburst; text shifts cleanly to "Captured.".
- * 5.20s - 5.45s (clear): "Captured." clears smoothly right before pastel backdrop opens.
- * 5.35s - 7.32s (dock): Pastel stage dissolves revealing steady PHOTO GALLERY;
+ * Coordinated ~4.90s Studio Camera Showcase -> Photo Gallery Corner Dock sequence:
+ * 0.00s - 0.68s (present): Camera + floor shadow settle with clean "Hold still." cue.
+ * 0.68s - 1.50s (focus): Fluted lens barrel rotates (+28deg); 8 iris blades constrict visibly.
+ * 1.50s - 2.12s (click): Red shutter button depresses deeply with click rings + 4-point star sparkle.
+ * 2.12s - 2.52s (shutter): Iris stops tight; dual matte shutter curtains snap closed then fly open.
+ * 2.52s - 3.32s (flash): Synced flash ignites right as curtains open; text shifts cleanly to "Captured.".
+ * 3.32s - 3.52s (clear): "Captured." clears smoothly right before pastel backdrop opens.
+ * 3.42s - 4.90s (dock): Pastel stage dissolves revealing steady PHOTO GALLERY;
  *   camera smoothly tilts (-12deg), shrinks, glides onto top-left of P, and crossfades into resting mark.
  */
 export function GalleryIntroOverlay({
@@ -146,26 +146,27 @@ export function GalleryIntroOverlay({
           if (cancelled) return;
 
           // Tightened opening cadence with aligned "Hold still." -> "Captured." + seamless dock handoff
-          schedule(() => setStage('focus'), 1000);
-          schedule(() => setStage('click'), 2100);
-          schedule(() => setStage('shutter'), 2900);
+          schedule(() => setStage('focus'), 680);
+          schedule(() => setStage('click'), 1500);
+          schedule(() => setStage('shutter'), 2120);
           // Mechanical leaf-shutter snap shut -> wide open
-          schedule(() => setShutterClosed(true), 3150);
-          schedule(() => setShutterClosed(false), 3600);
+          schedule(() => setShutterClosed(true), 2240);
+          schedule(() => setShutterClosed(false), 2440);
           // Flash bloom + clean "Captured." cue right as shutter opens
-          schedule(() => setStage('flash'), 3950);
+          schedule(() => setStage('flash'), 2520);
           // Keep "Captured." readable briefly on studio stage before backdrop opens
-          schedule(() => setShowCopy(false), 5200);
+          schedule(() => setShowCopy(false), 3320);
           // Gently dissolve pastel studio backdrop so PHOTO GALLERY emerges cleanly behind docking camera
-          schedule(() => setFadeBackdrop(true), 5350);
+          schedule(() => setDockTarget(measureDockTarget()), 3390);
+          schedule(() => setFadeBackdrop(true), 3420);
           // Measure live corner target right before smooth 1.85s glide & shrink begins
           schedule(() => {
-            setDockTarget(measureDockTarget());
+            setDockTarget((prev) => prev ?? measureDockTarget());
             setStage('exit');
-          }, 5450);
+          }, 3520);
           // Sync 500ms corner camera fade-in (6.82s->7.32s) with final hero fade-out (6.82s->7.30s)
-          schedule(notifyArrive, 6820);
-          schedule(finishIntro, 7320);
+          schedule(notifyArrive, 4520);
+          schedule(finishIntro, 4900);
         });
       });
     });
@@ -205,7 +206,7 @@ export function GalleryIntroOverlay({
         aria-hidden="true"
         initial={{ opacity: 1 }}
         animate={{ opacity: fadeBackdrop ? 0 : 1 }}
-        transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
         className="absolute inset-0"
         style={{
           background:
@@ -249,7 +250,7 @@ export function GalleryIntroOverlay({
             ? { opacity: shouldReduceMotion ? [0, 0.28, 0.16, 0] : [0, 0.78, 0.45, 0] }
             : { opacity: 0 }
         }
-        transition={{ duration: 1.0, times: [0, 0.14, 0.42, 1], ease: 'easeOut' }}
+        transition={{ duration: 0.78, times: [0, 0.09, 0.38, 1], ease: 'easeOut' }}
         className="pointer-events-none fixed inset-0 z-30"
         style={{
           background:
@@ -261,18 +262,18 @@ export function GalleryIntroOverlay({
       <div className="relative z-20 flex flex-col items-center justify-center px-6">
         <div className="relative flex items-center justify-center py-6 px-4 sm:py-8 sm:px-6">
           {/* 16 Pure-White Radial Flash Beams Behind Camera */}
-          {isFlashing && (
+          {(stage === 'shutter' || isFlashing) && (
             <motion.svg
               aria-hidden="true"
               viewBox="-380 -380 760 760"
               initial={{ opacity: 0, scale: 0.52 }}
               animate={{
-                opacity: [0, 0.98, 0.82, 0],
-                scale: [0.52, 1.04, 1.24, 1.38],
+                opacity: isFlashing ? [0, 0.98, 0.82, 0] : 0,
+                scale: isFlashing ? [0.52, 1.04, 1.24, 1.38] : 0.52,
               }}
               transition={{
-                duration: 0.98,
-                times: [0, 0.16, 0.52, 1],
+                duration: isFlashing ? 0.76 : 0.1,
+                times: isFlashing ? [0, 0.1, 0.46, 1] : undefined,
                 ease: 'easeOut',
               }}
               className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] sm:w-[760px] sm:h-[760px] md:w-[920px] md:h-[920px]"
@@ -313,10 +314,10 @@ export function GalleryIntroOverlay({
                 : { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 }
             }
             transition={{
-              duration: isDocking ? 1.85 : 0,
+              duration: isDocking ? 1.35 : 0,
               ease: [0.35, 0.04, 0.22, 1],
               opacity: isDocking
-                ? { duration: 1.85, times: [0, 0.74, 1], ease: 'easeOut' }
+                ? { duration: 1.35, times: [0, 0.74, 1], ease: 'easeOut' }
                 : undefined,
             }}
             className="relative z-20 w-[265px] h-[199px] sm:w-[350px] sm:h-[262px] md:w-[416px] md:h-[312px] will-change-transform"
@@ -330,7 +331,7 @@ export function GalleryIntroOverlay({
                 y: isClicking ? 5 : 0,
               }}
               transition={{
-                duration: stage === 'present' ? 0.65 : 0.2,
+                duration: stage === 'present' ? 0.52 : 0.16,
                 ease: [0.16, 1, 0.3, 1],
               }}
               className="relative w-full h-full"
@@ -344,14 +345,14 @@ export function GalleryIntroOverlay({
                     aria-hidden="true"
                     initial={{ opacity: 0.85, scale: 0.35 }}
                     animate={{ opacity: 0, scale: 1.9 }}
-                    transition={{ duration: 0.65, ease: 'easeOut' }}
+                    transition={{ duration: 0.5, ease: 'easeOut' }}
                     className="pointer-events-none absolute left-[22.2%] top-[13.7%] -translate-x-1/2 -translate-y-1/2 w-12 h-12 sm:w-16 sm:h-16 rounded-full border-2 border-[#EA4335]/75"
                   />
                   <motion.span
                     aria-hidden="true"
                     initial={{ opacity: 0.7, scale: 0.3 }}
                     animate={{ opacity: 0, scale: 2.35 }}
-                    transition={{ duration: 0.78, delay: 0.08, ease: 'easeOut' }}
+                    transition={{ duration: 0.56, delay: 0.06, ease: 'easeOut' }}
                     className="pointer-events-none absolute left-[22.2%] top-[13.7%] -translate-x-1/2 -translate-y-1/2 w-12 h-12 sm:w-16 sm:h-16 rounded-full border border-[#050505]/40"
                   />
                   <motion.svg
@@ -359,7 +360,7 @@ export function GalleryIntroOverlay({
                     viewBox="0 0 64 64"
                     initial={{ opacity: 0, scale: 0.2, rotate: -15 }}
                     animate={{ opacity: [0, 1, 0.9, 0], scale: [0.2, 1.4, 1.1, 0.6], rotate: [0, 20, 35, 45] }}
-                    transition={{ duration: 0.68, ease: 'easeOut' }}
+                    transition={{ duration: 0.52, ease: 'easeOut' }}
                     className="pointer-events-none absolute left-[22.2%] top-[12.5%] -translate-x-1/2 -translate-y-1/2 w-14 h-14 sm:w-20 sm:h-20"
                   >
                     <path
@@ -380,7 +381,7 @@ export function GalleryIntroOverlay({
                     aria-hidden="true"
                     initial={{ opacity: 0, scale: 0.25 }}
                     animate={{ opacity: [0, 1, 0.75, 0], scale: [0.25, 1.6, 2.2, 2.6] }}
-                    transition={{ duration: 0.98, ease: 'easeOut' }}
+                    transition={{ duration: 0.76, times: [0, 0.1, 0.45, 1], ease: 'easeOut' }}
                     className="pointer-events-none absolute left-[76.7%] top-[15.5%] -translate-x-1/2 -translate-y-1/2 w-36 h-36 sm:w-52 sm:h-52 rounded-full"
                     style={{
                       background:
@@ -392,7 +393,7 @@ export function GalleryIntroOverlay({
                     viewBox="0 0 80 80"
                     initial={{ opacity: 0, scale: 0.2, rotate: -10 }}
                     animate={{ opacity: [0, 1, 0], scale: [0.2, 1.55, 0.85], rotate: [0, 18, 36] }}
-                    transition={{ duration: 0.85, ease: 'easeOut' }}
+                    transition={{ duration: 0.68, ease: 'easeOut' }}
                     className="pointer-events-none absolute left-[76.7%] top-[15.5%] -translate-x-1/2 -translate-y-1/2 w-24 h-24 sm:w-32 sm:h-32"
                   >
                     <path
@@ -417,8 +418,8 @@ export function GalleryIntroOverlay({
             y: showCopy ? 0 : -6,
           }}
           transition={{
-            duration: showCopy ? 0.45 : 0.32,
-            delay: stage === 'present' && showCopy ? 0.16 : 0,
+            duration: showCopy ? 0.38 : 0.24,
+            delay: stage === 'present' && showCopy ? 0.1 : 0,
             ease: [0.16, 1, 0.3, 1],
           }}
           className="mt-1 sm:mt-2 min-h-[2.25rem] flex items-center justify-center text-center"
