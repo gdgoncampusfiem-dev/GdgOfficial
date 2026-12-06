@@ -106,8 +106,8 @@ export function StudioRangefinderCamera({
     stage === 'shutter' || stage === 'flash'
       ? 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1)'
       : stage === 'click'
-      ? 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)'
-      : 'transform 950ms cubic-bezier(0.25, 0.1, 0.25, 1)';
+      ? 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)'
+      : 'transform 720ms cubic-bezier(0.25, 0.1, 0.25, 1)';
 
   return (
     <svg
@@ -180,7 +180,7 @@ export function StudioRangefinderCamera({
           transform: `translateY(${isPressed ? '7.5px' : '0px'})`,
           transition: isPressed
             ? 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1)'
-            : 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
+            : 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
       >
         {/* Chrome button plunger stem */}
@@ -392,7 +392,7 @@ export function StudioRangefinderCamera({
           transformOrigin: `${CX}px ${CY}px`,
           transformBox: 'view-box',
           transform: `rotate(${focusRotationDeg}deg)`,
-          transition: 'transform 1050ms cubic-bezier(0.25, 0.1, 0.25, 1)',
+          transition: 'transform 760ms cubic-bezier(0.25, 0.1, 0.25, 1)',
         }}
       >
         {BARREL_FLUTES.map((tick) => (
@@ -451,7 +451,7 @@ export function StudioRangefinderCamera({
         <g
           style={{
             transform: `translateY(${shutterClosed ? '0px' : '-44px'})`,
-            transition: 'transform 115ms cubic-bezier(0.22, 1, 0.36, 1)',
+            transition: 'transform 120ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
         >
           <rect x="140" y="124" width="88" height="43" fill="#0B0D12" />
@@ -460,7 +460,7 @@ export function StudioRangefinderCamera({
         <g
           style={{
             transform: `translateY(${shutterClosed ? '0px' : '44px'})`,
-            transition: 'transform 115ms cubic-bezier(0.22, 1, 0.36, 1)',
+            transition: 'transform 120ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
         >
           <rect x="140" y="166" width="88" height="43" fill="#0D1017" />
