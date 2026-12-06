@@ -28,26 +28,96 @@ export const teacherMentor: TeamMember[] = [
   }
 ];
 
-export const organizers: TeamMember[] = Array.from({ length: 3 }).map((_, i) => ({
-  id: `org-${i}`,
-  name: `[Organizer ${i + 1}]`,
-  role: 'Organizer',
-  domain: 'Leadership',
-  imageUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=500&q=80',
-  linkedinUrl: '#',
-  githubUrl: '#',
-  intro: 'Leading by example and driving the GDG FIEM community forward through collaborative efforts.',
-  accentColor: getRandomColor(i + 1),
-}));
+export const organizers: TeamMember[] = [
+  {
+    id: 'org-0',
+    name: 'RISHITA KUNDU',
+    role: 'Organizer',
+    imageUrl: '/images/organizers/RishitaKundu.png',
+    linkedinUrl: '#',
+    githubUrl: '#',
+    intro: 'Leading by example and driving the GDG FIEM community forward through collaborative efforts.',
+    accentColor: 'red',
+  },
+  {
+    id: 'org-1',
+    name: 'ROHAN CHAKRABORTY',
+    role: 'Organizer',
+    imageUrl: '/images/organizers/RohanChakraborty.png',
+    linkedinUrl: '#',
+    githubUrl: '#',
+    intro: 'Leading by example and driving the GDG FIEM community forward through collaborative efforts.',
+    accentColor: 'yellow',
+  },
+  {
+    id: 'org-2',
+    name: 'SHUVRONIL MALLICK',
+    role: 'Organizer',
+    imageUrl: '/images/organizers/ShuvronilMallick.png',
+    linkedinUrl: '#',
+    githubUrl: '#',
+    intro: 'Leading by example and driving the GDG FIEM community forward through collaborative efforts.',
+    accentColor: 'green',
+  },
+];
 
-export const coreTeam: TeamMember[] = Array.from({ length: 25 }).map((_, i) => ({
-  id: `core-${i}`,
-  name: `[Core Member ${i + 1}]`,
-  role: 'Core Team',
-  domain: i % 3 === 0 ? 'Web Dev' : i % 3 === 1 ? 'AI/ML' : 'Design',
-  imageUrl: 'https://images.unsplash.com/photo-1531427186611-ecfd6d936c79?w=500&q=80',
-  linkedinUrl: '#',
-  githubUrl: '#',
-  intro: 'Passionate about building cool things, exploring new tech stacks, and helping others learn.',
-  accentColor: getRandomColor(i + 2),
-}));
+const makeDomainTeam = (
+  prefix: string,
+  role: string,
+  colorOffset: number,
+  members: { name: string; imageUrl: string }[]
+): TeamMember[] =>
+  members.map((member, i) => ({
+    id: `${prefix}-${i}`,
+    name: member.name,
+    role,
+    imageUrl: member.imageUrl,
+    linkedinUrl: '#',
+    githubUrl: '#',
+    intro: 'Passionate about building cool things, exploring new tech stacks, and helping others learn.',
+    accentColor: getRandomColor(i + colorOffset),
+  }));
+
+export const techTeam: TeamMember[] = makeDomainTeam('tech', 'Tech', 0, [
+  { name: 'ANANYA GHOSH', imageUrl: '/images/core-team/AnanyaGhosh.png' },
+  { name: 'ANKAN PATRA', imageUrl: '/images/core-team/AnkanPatra.png' },
+  { name: 'DEBOLINA SAHA', imageUrl: '/images/core-team/DebolinaSaha.png' },
+  { name: 'DYT', imageUrl: '/images/core-team/DYT.png' },
+  { name: 'KUNTAL BALL', imageUrl: '/images/core-team/KuntalBall.png' },
+  { name: 'SARTHAK KARMAKAR', imageUrl: '/images/core-team/SarthakKarmakar.png' },
+  { name: 'SHLOK BASAK', imageUrl: '/images/core-team/ShlokBasak.png' },
+  { name: 'SREJONI SAHA', imageUrl: '/images/core-team/SrejoniSaha.png' },
+  { name: 'TINA SAHA', imageUrl: '/images/core-team/TinaSaha.png' },
+]);
+
+export const graphicsTeam: TeamMember[] = makeDomainTeam('graphics', 'Graphics', 1, [
+  { name: 'ADITYA SARKAR', imageUrl: '/images/core-team/AdityaSarkar.png' },
+  { name: 'ANAMITRA CHOWDHURY', imageUrl: '/images/core-team/AnamitraChowdhury.png' },
+  { name: 'KINJAL SARKAR', imageUrl: '/images/core-team/KinjalSarkar.png' },
+  { name: 'MRITTIKA SARKAR', imageUrl: '/images/core-team/MrittikaSarkar.png' },
+  { name: 'SRIJA ROY', imageUrl: '/images/core-team/SrijaRoy.png' },
+  { name: 'SUMANA MONDAL', imageUrl: '/images/core-team/SumanaMondal.png' },
+]);
+
+export const prOutreachTeam: TeamMember[] = makeDomainTeam('pr', 'PR & Outreach', 3, [
+  { name: 'JITESH PRASAD', imageUrl: '/images/core-team/JiteshPrasad.png' },
+  { name: 'SOMDEEPA SARKAR', imageUrl: '/images/core-team/SomdeepaSarkar.png' },
+  { name: 'USHRITA PANDIT', imageUrl: '/images/core-team/UshritaPandit.png' },
+]);
+
+export const eventManagementTeam: TeamMember[] = makeDomainTeam('event', 'Event Management', 2, [
+  { name: 'AKASH ROY CHOWDHURY', imageUrl: '/images/core-team/AkashRoyChowdhury.png' },
+  { name: 'ANAMITRA MAJUMDER', imageUrl: '/images/core-team/AnamitraMajumder.png' },
+  { name: 'DEBATMA GANGULY', imageUrl: '/images/core-team/DebatmaGanguly.png' },
+  { name: 'DHIRAJ SINGH', imageUrl: '/images/core-team/DhirajSingh.png' },
+  { name: 'RISHIT SARKAR', imageUrl: '/images/core-team/RishitSarkar.png' },
+  { name: 'SUBHAYAN GAYEN', imageUrl: '/images/core-team/SubhayanGayen.png' },
+  { name: 'SUSHMITA JHA', imageUrl: '/images/core-team/SushmitaJha.png' },
+]);
+
+export const coreTeam: TeamMember[] = [
+  ...techTeam,
+  ...graphicsTeam,
+  ...prOutreachTeam,
+  ...eventManagementTeam,
+];

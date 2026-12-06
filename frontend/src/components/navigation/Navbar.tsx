@@ -31,7 +31,7 @@ export function Navbar({ theme = 'dark' }: NavbarProps = {}) {
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-50 flex justify-center px-4 pt-2.5 md:px-8 md:pt-2.5 pointer-events-none">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-transparent flex justify-center px-4 pt-2.5 md:px-8 md:pt-2.5 pointer-events-none">
         <nav
           className={cn(
             "relative pointer-events-auto w-full max-w-6xl rounded-full px-6 py-3.5 flex items-center justify-between transition-[background-color,border-color,color,box-shadow] duration-500 ease-out font-product",
@@ -43,8 +43,9 @@ export function Navbar({ theme = 'dark' }: NavbarProps = {}) {
           )}
           style={{
             fontFamily: "'Product Sans', 'Google Sans', system-ui, -apple-system, sans-serif",
-            backdropFilter: isScrolled || theme === 'light' ? 'blur(24px) saturate(160%)' : 'blur(12px) saturate(100%)',
-            WebkitBackdropFilter: isScrolled || theme === 'light' ? 'blur(24px) saturate(160%)' : 'blur(12px) saturate(100%)',
+            backdropFilter: 'blur(16px) saturate(150%)',
+            WebkitBackdropFilter: 'blur(16px) saturate(150%)',
+            transform: 'translateZ(0)',
           }}
         >
           {/* Logo */}

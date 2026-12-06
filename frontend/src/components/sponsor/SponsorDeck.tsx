@@ -1,6 +1,7 @@
-import { FormEvent, PointerEvent, useEffect, useRef, useState } from "react"
+import { FormEvent, useEffect, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
+import { ArrowUpRight, Check } from "lucide-react"
 import { Navbar } from "@/components/navigation/Navbar"
 
 const SPONSOR_STORIES = [
@@ -40,40 +41,10 @@ const SPONSOR_STORIES = [
 
 const SPONSORS = [
   { name: "Google for Developers", image: "/sponsors/gfdlogo.svg" },
-  { name: "AMD",                   image: "/sponsors/amdlogo.svg",  monochrome: true },
-  { name: "GitHub",                image: "/sponsors/githublogo.svg", monochrome: true },
-  { name: "Neo4j",                 image: "/sponsors/neo4jlogo.svg" },
+  { name: "AMD", image: "/sponsors/amdlogo.svg" },
+  { name: "GitHub", image: "/sponsors/githublogo.svg" },
+  { name: "Neo4j", image: "/sponsors/neo4jlogo.svg" },
 ]
-
-type IconName = "arrow" | "check"
-
-function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
-  const paths: Record<IconName, React.ReactNode> = {
-    arrow: (
-      <>
-        <path d="M5 12h14" />
-        <path d="m13 6 6 6-6 6" />
-      </>
-    ),
-    check: <path d="m5 12 4 4L19 6" />,
-  }
-
-  return (
-    <svg
-      aria-hidden="true"
-      fill="none"
-      height={size}
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="1.8"
-      viewBox="0 0 24 24"
-      width={size}
-    >
-      {paths[name]}
-    </svg>
-  )
-}
 
 function BrandMark() {
   return (
@@ -135,29 +106,19 @@ function PartnershipMarquee() {
           </h2>
         </div>
       </div>
-      <div className="marquee">
-        <div className="marquee-track">
-          {[...SPONSORS, ...SPONSORS].map(
-            ({ name, image, monochrome }, index) => {
-              const isDuplicate = index >= SPONSORS.length
-
-              return (
-                <div
-                  aria-hidden={isDuplicate}
-                  className="sponsor-logo"
-                  key={`${name}-${index}`}
-                >
-                  <Image
-                    alt={isDuplicate ? "" : `${name} logo`}
-                    className={`sponsor-image${monochrome ? " sponsor-image-white" : ""}`}
-                    height={140}
-                    src={image}
-                    width={500}
-                  />
-                </div>
-              )
-            },
-          )}
+      <div className="sponsor-grid-container">
+        <div className="sponsor-grid">
+          {SPONSORS.map(({ name, image }) => (
+            <div className="sponsor-logo" key={name}>
+              <Image
+                alt={`${name} logo`}
+                className="sponsor-image sponsor-image-white"
+                height={140}
+                src={image}
+                width={500}
+              />
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -165,91 +126,6 @@ function PartnershipMarquee() {
 }
 
 function SponsorStories() {
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [dragOffset, setDragOffset] = useState(0)
-  const [exitDirection, setExitDirection] = useState<-1 | 0 | 1>(0)
-  const [isDragging, setIsDragging] = useState(false)
-  const pointerStart = useRef<number | null>(null)
-  const advanceTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  useEffect(
-    () => () => {
-      if (advanceTimeout.current !== null) {
-        clearTimeout(advanceTimeout.current)
-      }
-    },
-    [],
-  )
-
-  function showPrevious() {
-    setActiveIndex((index) =>
-      index === 0 ? SPONSOR_STORIES.length - 1 : index - 1,
-    )
-  }
-
-  function showNext() {
-    setActiveIndex((index) =>
-      index === SPONSOR_STORIES.length - 1 ? 0 : index + 1,
-    )
-  }
-
-  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (exitDirection !== 0) return
-    if (event.pointerType === "mouse" && event.button !== 0) return
-
-    pointerStart.current = event.clientX
-    setIsDragging(true)
-    setDragOffset(0)
-    event.currentTarget.setPointerCapture(event.pointerId)
-  }
-
-  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
-    if (pointerStart.current !== null) {
-      setDragOffset(event.clientX - pointerStart.current)
-    }
-  }
-
-  function handlePointerCancel(event: PointerEvent<HTMLDivElement>) {
-    pointerStart.current = null
-    setIsDragging(false)
-    setDragOffset(0)
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId)
-    }
-  }
-
-  function handlePointerUp(event: PointerEvent<HTMLDivElement>) {
-    const startX = pointerStart.current
-    if (startX === null) return
-
-    pointerStart.current = null
-    setIsDragging(false)
-    const distance = event.clientX - startX
-    const direction: -1 | 0 | 1 = distance < -60 ? -1 : distance > 60 ? 1 : 0
-
-    if (direction === 0) {
-      setDragOffset(0)
-    } else {
-      setExitDirection(direction)
-      setDragOffset(direction * event.currentTarget.clientWidth * 1.08)
-      advanceTimeout.current = setTimeout(() => {
-        setActiveIndex((index) =>
-          direction < 0
-            ? (index + 1) % SPONSOR_STORIES.length
-            : index === 0
-              ? SPONSOR_STORIES.length - 1
-              : index - 1,
-        )
-        setExitDirection(0)
-        setDragOffset(0)
-      }, 720)
-    }
-
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId)
-    }
-  }
-
   return (
     <section className="stories-section" id="stories">
       <div className="section-heading">
@@ -260,96 +136,23 @@ function SponsorStories() {
             <span className="subheading-last font-bold">like.</span>
           </h2>
         </div>
-        <div aria-hidden="true" className="story-swipe-hint">
-          <span />
-          Swipe or drag to turn the page
-        </div>
       </div>
-      <div
-        aria-label="Draggable sponsor story gallery"
-        className={`story-window${isDragging ? " is-dragging" : ""}`}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowLeft") {
-            event.preventDefault()
-            showPrevious()
-          }
-          if (event.key === "ArrowRight") {
-            event.preventDefault()
-            showNext()
-          }
-        }}
-        onPointerCancel={handlePointerCancel}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        role="region"
-        tabIndex={0}
-      >
-        <div className="story-track">
-          {SPONSOR_STORIES.map((story, index) => {
-            const relativeIndex =
-              (index - activeIndex + SPONSOR_STORIES.length) %
-              SPONSOR_STORIES.length
-            const isActive = relativeIndex === 0
-            const isPast = relativeIndex === SPONSOR_STORIES.length - 1
-            const stackDepth = Math.min(Math.max(relativeIndex, 0), 3)
-            const activeOffset =
-              exitDirection === 0
-                ? `${dragOffset}px`
-                : `${exitDirection * 108}%`
-            const transform = isActive
-              ? `translate3d(${activeOffset}, 0, 0) rotateZ(${dragOffset / 140}deg)`
-              : isPast
-                ? "translate3d(-108%, 0, 0) rotateZ(-4deg)"
-                : `translate3d(${stackDepth * 10}px, ${stackDepth * 10}px, ${-stackDepth * 18}px) scale(${1 - stackDepth * 0.018})`
-
-            return (
-              <article
-                aria-hidden={!isActive}
-                className={`story-slide${isActive ? ` is-active-story${exitDirection === 0 ? "" : " is-exiting-story"}` : isPast ? " is-past-story" : " is-stacked-story"}`}
-                key={story.color}
-                style={{
-                  opacity: isPast ? 0 : 1,
-                  pointerEvents: isActive ? "auto" : "none",
-                  transform,
-                  transformOrigin: isActive && dragOffset > 0 ? "right center" : "left center",
-                  zIndex: isActive
-                    ? SPONSOR_STORIES.length + 2
-                    : SPONSOR_STORIES.length - relativeIndex,
-                }}
-              >
-                <div className={`story-card story-${story.color}`}>
-                  <span aria-hidden="true" className="quote-mark">
-                    “
-                  </span>
-                  <blockquote>{story.quote}</blockquote>
-                  <div className="story-person">
-                    <span aria-hidden="true">ID</span>
-                    <div>
-                      <strong>{story.name}</strong>
-                      <small>{story.role}</small>
-                    </div>
-                  </div>
-                  <p className="story-company">{story.company}</p>
+      <div className="stories-grid">
+        {SPONSOR_STORIES.map((story) => (
+          <article className={`story-card story-${story.color}`} key={story.color}>
+            <blockquote>{story.quote}</blockquote>
+            <div className="story-footer">
+              <div className="story-person">
+                <span aria-hidden="true">ID</span>
+                <div>
+                  <strong>{story.name}</strong>
+                  <small>{story.role}</small>
                 </div>
-              </article>
-            )
-          })}
-        </div>
-      </div>
-      <div
-        aria-label="Sponsor story progress"
-        aria-valuemax={SPONSOR_STORIES.length}
-        aria-valuemin={1}
-        aria-valuenow={activeIndex + 1}
-        className="story-progress"
-        role="progressbar"
-      >
-        <span
-          style={{
-            width: `${((activeIndex + 1) / SPONSOR_STORIES.length) * 100}%`,
-          }}
-        />
+              </div>
+              <p className="story-company">{story.company}</p>
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   )
@@ -434,7 +237,7 @@ function ContactForm() {
     return (
       <div className="contact-success" aria-live="polite">
         <span>
-          <Icon name="check" size={26} />
+          <Check size={26} strokeWidth={2} />
         </span>
         <p className="contact-success-title">No message sent.</p>
         <p>
@@ -495,11 +298,9 @@ function ContactForm() {
           />
         </label>
       </div>
-      <button
-        className="submit-button"
-        type="submit"
-      >
-        Contact us <Icon name="arrow" size={18} />
+      <button className="submit-button" type="submit">
+        <span>Contact us</span>
+        <ArrowUpRight size={17} strokeWidth={2} />
       </button>
     </form>
   )
