@@ -1,5 +1,6 @@
 import Head from 'next/head';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { useRouter } from 'next/router';
 import { Navbar } from '@/components/navigation/Navbar';
 import { motion } from 'framer-motion';
 
@@ -159,7 +160,7 @@ const DomainRow = ({
             initial="hidden"
             animate={isTech ? (isSlidUp ? 'show' : 'hidden') : undefined}
             whileInView={!isTech ? 'show' : undefined}
-            viewport={{ once: true, amount: 0.4 }}
+            viewport={{ once: true, amount: 0.2 }}
           >
             {/* Title */}
             <motion.h2
@@ -324,7 +325,25 @@ const TypewriterHero = ({ onSlidUp }: { onSlidUp?: () => void }) => {
   const [slideUp, setSlideUp] = useState(false);
   const [isDone, setIsDone] = useState(false);
 
+  const handleFinish = useCallback(() => {
+    setIsDone(true);
+    onSlidUp?.();
+  }, [onSlidUp]);
+
   useEffect(() => {
+    const hasDomainHash =
+      typeof window !== 'undefined' && window.location.hash.startsWith('#domain-');
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (hasDomainHash || reducedMotion) {
+      const rafId = window.requestAnimationFrame(() => {
+        handleFinish();
+      });
+      return () => window.cancelAnimationFrame(rafId);
+    }
+
     let index = 0;
     let slideTimer: NodeJS.Timeout;
 
@@ -352,12 +371,7 @@ const TypewriterHero = ({ onSlidUp }: { onSlidUp?: () => void }) => {
       clearInterval(cursorInterval);
       if (slideTimer) clearTimeout(slideTimer);
     };
-  }, []);
-
-  const handleFinish = () => {
-    setIsDone(true);
-    onSlidUp?.();
-  };
+  }, [handleFinish]);
 
   useEffect(() => {
     if (slideUp) {
@@ -367,7 +381,7 @@ const TypewriterHero = ({ onSlidUp }: { onSlidUp?: () => void }) => {
       }, 1050);
       return () => clearTimeout(timer);
     }
-  }, [slideUp]);
+  }, [slideUp, handleFinish]);
 
   if (isDone) return null;
 
@@ -418,7 +432,11 @@ const TypewriterHero = ({ onSlidUp }: { onSlidUp?: () => void }) => {
 // --- Page Component ---
 
 export default function Domains() {
+  const router = useRouter();
+  const hasDomainHash = router.asPath.includes('#domain-');
   const [isSlidUp, setIsSlidUp] = useState(false);
+  const handleSlidUp = useCallback(() => setIsSlidUp(true), []);
+  const effectiveSlidUp = isSlidUp || hasDomainHash;
 
   return (
     <>
@@ -431,7 +449,7 @@ export default function Domains() {
 
         <Navbar theme="light" />
 
-        <TypewriterHero onSlidUp={() => setIsSlidUp(true)} />
+        {!hasDomainHash && <TypewriterHero onSlidUp={handleSlidUp} />}
 
         {/* Alternating Domain Sections (Pre-rendered under curtain to eliminate mount jank) */}
         <div className="w-full">
@@ -440,7 +458,7 @@ export default function Domains() {
               key={domain.id}
               domain={domain}
               isEven={idx % 2 === 0}
-              isSlidUp={isSlidUp}
+              isSlidUp={effectiveSlidUp}
             />
           ))}
         </div>
