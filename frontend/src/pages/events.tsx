@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Head from 'next/head';
 import { Navbar } from '@/components/navigation/Navbar';
+import { Footer } from '@/components/navigation/footer';
 
 // Deterministic date formatter – no hydration mismatch
 const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -208,13 +209,13 @@ export default function EventsPage() {
         <meta name="description" content="Upcoming and past events by GDG on Campus FIEM, Kolkata." />
       </Head>
 
-      <main className="min-h-screen bg-[#F3F0E8] font-sans selection:bg-[#050505] selection:text-[#F3F0E8]">
+      <main className="min-h-screen flex flex-col bg-[#F3F0E8] font-sans selection:bg-[#050505] selection:text-[#F3F0E8]">
         <Navbar theme="light" />
 
         {/* Spacer for fixed navbar */}
         <div className="pt-20" />
 
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           {/* ── Add Event URL box ── */}
           <section className="mb-10">
             <AddEventBox onAdd={handleAddEvent} />
@@ -254,6 +255,7 @@ export default function EventsPage() {
             </div>
           )}
         </div>
+        <Footer />
       </main>
     </>
   );

@@ -1,6 +1,7 @@
 import Head from 'next/head';
 import Image from 'next/image';
 import { Navbar } from '@/components/navigation/Navbar';
+import { Footer } from '@/components/navigation/footer';
 import {
   teacherMentor,
   organizers,
@@ -237,6 +238,7 @@ export default function Teams() {
             </section>
           ))}
         </div>
+        <Footer />
       </main>
     </>
   );

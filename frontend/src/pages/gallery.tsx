@@ -4,6 +4,7 @@ import { useState, useRef, useCallback } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { Navbar } from '@/components/navigation/Navbar';
+import { Footer } from '@/components/navigation/footer';
 import { GalleryMasonry } from '@/components/gallery/GalleryMasonry';
 import { GalleryLightbox } from '@/components/gallery/GalleryLightbox';
 import { GalleryIntroOverlay } from '@/components/gallery/GalleryIntroOverlay';
@@ -152,6 +153,7 @@ export default function GalleryPage() {
             </div>
           </section>
         </div>
+        <Footer />
       </main>
     </>
   );

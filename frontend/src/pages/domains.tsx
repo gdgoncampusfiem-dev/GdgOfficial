@@ -2,6 +2,7 @@ import Head from 'next/head';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/router';
 import { Navbar } from '@/components/navigation/Navbar';
+import { Footer } from '@/components/navigation/footer';
 import { motion } from 'framer-motion';
 
 import { TechVisual } from '@/components/domains/TechDomain';
@@ -495,6 +496,7 @@ export default function Domains() {
             </motion.button>
           </div>
         </section>
+        <Footer />
       </main>
     </>
   );

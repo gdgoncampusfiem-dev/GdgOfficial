@@ -4,16 +4,10 @@ import { useEffect, useRef, type MouseEvent } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/router';
+import type Lenis from 'lenis';
 import { useLenis } from 'lenis/react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { cn } from '@/utils/cn';
-import {
-  normalizeRoutePath,
-  prefersReducedMotion,
-  smoothScrollTo,
-  splitHref,
-} from '@/lib/smoothScroll';
-import { getTransitionMeta, usePageTransition } from './PageTransitionProvider';
 
 interface FooterLink {
   label: string;
@@ -107,9 +101,9 @@ const FOOTER_COLUMNS: FooterColumn[] = [
   {
     heading: 'Sponsors',
     links: [
-      { label: 'Sponsor Us', href: '/sponsors' },
       { label: 'Meet Our Sponsors', href: '/sponsors#partners' },
       { label: 'Sponsor Stories', href: '/sponsors#stories' },
+      { label: 'Sponsor Us', href: '/sponsors#contact' },
     ],
   },
   {
@@ -120,6 +114,80 @@ const FOOTER_COLUMNS: FooterColumn[] = [
     ],
   },
 ];
+
+function normalizeRoutePath(pathname: string): string {
+  const clean = pathname.split('?')[0].split('#')[0] || '/';
+  if (clean === '/sponsor' || clean === '/sponsor-us' || clean === '/sponsors') {
+    return '/sponsors';
+  }
+  return clean;
+}
+
+function splitHref(href: string): { path: string; hash: string } {
+  const hashIndex = href.indexOf('#');
+  if (hashIndex === -1) {
+    return { path: href || '/', hash: '' };
+  }
+  return {
+    path: href.slice(0, hashIndex) || '/',
+    hash: href.slice(hashIndex),
+  };
+}
+
+function checkReducedMotion(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function scrollToTarget(
+  lenis: Lenis | undefined,
+  target: string | number,
+  options: { duration?: number; lock?: boolean; onComplete?: () => void } = {}
+) {
+  if (typeof window === 'undefined') return;
+
+  const immediate = checkReducedMotion();
+  const durationSec = immediate ? 0 : (options.duration ?? 1.0);
+  const resolvedTarget =
+    typeof target === 'string'
+      ? document.getElementById(target.startsWith('#') ? target.slice(1) : target)
+      : target;
+
+  if (resolvedTarget === null) return;
+
+  let finished = false;
+  const finishOnce = () => {
+    if (finished) return;
+    finished = true;
+    options.onComplete?.();
+  };
+
+  if (lenis) {
+    lenis.resize();
+    lenis.scrollTo(resolvedTarget, {
+      immediate,
+      lock: options.lock ?? false,
+      duration: durationSec,
+      easing: (t) => 1 - Math.pow(1 - t, 3),
+      onComplete: finishOnce,
+    });
+    return;
+  }
+
+  const destTop =
+    typeof resolvedTarget === 'number'
+      ? resolvedTarget
+      : resolvedTarget.getBoundingClientRect().top + window.scrollY;
+
+  if (immediate || Math.abs(window.scrollY - destTop) < 2) {
+    window.scrollTo({ top: destTop, behavior: 'auto' });
+    finishOnce();
+    return;
+  }
+
+  window.scrollTo({ top: destTop, behavior: 'smooth' });
+  window.setTimeout(finishOnce, Math.round(durationSec * 1000));
+}
 
 /**
  * Animated Kolkata skyline & bridge illustration that rises from the bottom
@@ -178,14 +246,16 @@ function FooterSkyline() {
           style={{ transformOrigin: 'bottom center' }}
           className="relative will-change-[transform,opacity]"
         >
-          {/* Masks the top-left corner artifact on the skyline artwork */}
+          {/* Masks the top-left corner artifact and right edge on the skyline artwork */}
           <span className="pointer-events-none absolute top-[2%] left-[4.5%] w-[22%] h-[24%] bg-[#151719] shadow-[0_0_1.5rem_1rem_#151719] z-[1]" />
+          <span className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-[#151719] via-[#151719]/85 to-transparent z-[1]" />
           <Image
             src="/kolkata-footer-art-rygb.png"
             alt="Kolkata landmarks and bridges illustrated across the city skyline"
             width={1916}
             height={460}
             loading="eager"
+            unoptimized
             className="block w-full h-auto"
           />
         </motion.div>
@@ -200,13 +270,12 @@ interface FooterProps {
 }
 
 /**
- * Editorial multi-column Mega Sitemap Footer for GDG on Campus FIEM
- * with verified Sponsor partners and an animated Kolkata skyline.
+ * Self-contained Mega Sitemap Footer for GDG on Campus FIEM
+ * with social links, 4 navigation columns, and an animated Kolkata skyline.
  */
 export function Footer({ className, showSkyline = true }: FooterProps) {
   const router = useRouter();
   const lenis = useLenis();
-  const { startPageTransition } = usePageTransition();
   const navTokenRef = useRef(0);
   const fallbackTimerRef = useRef<number>(0);
 
@@ -219,8 +288,7 @@ export function Footer({ className, showSkyline = true }: FooterProps) {
 
   const handleInternalLinkClick = (
     event: MouseEvent<HTMLAnchorElement>,
-    href: string,
-    label?: string
+    href: string
   ) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
       return;
@@ -238,16 +306,14 @@ export function Footer({ className, showSkyline = true }: FooterProps) {
 
       if (hash) {
         window.history.pushState(null, '', `${router.pathname}${hash}`);
-        smoothScrollTo(lenis, hash, { duration: 1.0 });
+        scrollToTarget(lenis, hash, { duration: 1.0 });
       } else {
         window.history.pushState(null, '', router.pathname);
-        smoothScrollTo(lenis, 0, { duration: 0.75 });
+        scrollToTarget(lenis, 0, { duration: 0.75 });
       }
       return;
     }
 
-    // Cross-page navigation: prefetch destination while smoothly scrolling
-    // the current page back up to the top, then trigger page transition curtain.
     const token = ++navTokenRef.current;
     void router.prefetch(path);
 
@@ -255,20 +321,19 @@ export function Footer({ className, showSkyline = true }: FooterProps) {
       if (navTokenRef.current !== token) return;
       navTokenRef.current += 1;
       window.clearTimeout(fallbackTimerRef.current);
-      startPageTransition(href, getTransitionMeta(href, label));
+      void router.push(href);
     };
 
-    if (prefersReducedMotion() || window.scrollY < 10) {
+    if (checkReducedMotion() || window.scrollY < 10) {
       navigate();
       return;
     }
 
-    const scrollDurationSec = 0.75;
     window.clearTimeout(fallbackTimerRef.current);
     fallbackTimerRef.current = window.setTimeout(navigate, 950);
 
-    smoothScrollTo(lenis, 0, {
-      duration: scrollDurationSec,
+    scrollToTarget(lenis, 0, {
+      duration: 0.75,
       lock: true,
       onComplete: navigate,
     });
@@ -288,7 +353,7 @@ export function Footer({ className, showSkyline = true }: FooterProps) {
           <div className="lg:col-span-4 flex flex-col items-start">
             <Link
               href="/"
-              onClick={(e) => handleInternalLinkClick(e, '/', 'HOME')}
+              onClick={(e) => handleInternalLinkClick(e, '/')}
               className="inline-flex items-center gap-3 text-white hover:opacity-85 transition-opacity"
               aria-label="GDG on Campus FIEM home"
             >
@@ -360,7 +425,7 @@ export function Footer({ className, showSkyline = true }: FooterProps) {
                         <Link
                           href={link.href}
                           scroll={!link.href.includes('#')}
-                          onClick={(e) => handleInternalLinkClick(e, link.href, link.label)}
+                          onClick={(e) => handleInternalLinkClick(e, link.href)}
                           className="text-sm text-white/60 hover:text-white transition-colors font-light"
                         >
                           {link.label}

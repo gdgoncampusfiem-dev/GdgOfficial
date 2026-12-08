@@ -1,6 +1,7 @@
 import Head from 'next/head';
 
 import { Navbar } from '@/components/navigation/Navbar';
+import { Footer } from '@/components/navigation/footer';
 import { Hero } from '@/components/hero/Hero';
 import { AboutPreview } from '@/components/AboutPreview';
 
@@ -19,9 +20,7 @@ export default function Home() {
         <Navbar />
         <Hero />
         <AboutPreview />
-
-        {/* Placeholder for the rest of the site to allow scrolling past About Preview */}
-        <div className="h-[20vh] bg-[#F3F0E8]" />
+        <Footer />
       </main>
     </>
   );
