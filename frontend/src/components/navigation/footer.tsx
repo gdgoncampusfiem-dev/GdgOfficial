@@ -142,18 +142,18 @@ function checkReducedMotion(): boolean {
 function scrollToTarget(
   lenis: Lenis | undefined,
   target: string | number,
-  options: { duration?: number; lock?: boolean; onComplete?: () => void } = {}
-) {
-  if (typeof window === 'undefined') return;
+  options: { duration?: number; lock?: boolean; immediate?: boolean; onComplete?: () => void } = {}
+): boolean {
+  if (typeof window === 'undefined') return false;
 
-  const immediate = checkReducedMotion();
+  const immediate = Boolean(options.immediate || checkReducedMotion());
   const durationSec = immediate ? 0 : (options.duration ?? 1.0);
   const resolvedTarget =
     typeof target === 'string'
       ? document.getElementById(target.startsWith('#') ? target.slice(1) : target)
       : target;
 
-  if (resolvedTarget === null) return;
+  if (resolvedTarget === null) return false;
 
   let finished = false;
   const finishOnce = () => {
@@ -168,10 +168,10 @@ function scrollToTarget(
       immediate,
       lock: options.lock ?? false,
       duration: durationSec,
-      easing: (t) => 1 - Math.pow(1 - t, 3),
+      easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
       onComplete: finishOnce,
     });
-    return;
+    return true;
   }
 
   const destTop =
@@ -182,12 +182,15 @@ function scrollToTarget(
   if (immediate || Math.abs(window.scrollY - destTop) < 2) {
     window.scrollTo({ top: destTop, behavior: 'auto' });
     finishOnce();
-    return;
+    return true;
   }
 
   window.scrollTo({ top: destTop, behavior: 'smooth' });
   window.setTimeout(finishOnce, Math.round(durationSec * 1000));
+  return true;
 }
+
+let pendingFooterNav: { targetPath: string; hash: string } | null = null;
 
 /**
  * Animated Kolkata skyline & bridge illustration that rises from the bottom
@@ -286,6 +289,42 @@ export function Footer({ className, showSkyline = true }: FooterProps) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!pendingFooterNav) return;
+
+    const currentPath = normalizeRoutePath(router.pathname);
+    if (currentPath !== pendingFooterNav.targetPath) return;
+
+    const { hash } = pendingFooterNav;
+    pendingFooterNav = null;
+
+    if (!hash) {
+      const rafId = window.requestAnimationFrame(() => {
+        scrollToTarget(lenis, 0, { immediate: true });
+      });
+      return () => window.cancelAnimationFrame(rafId);
+    }
+
+    let timeoutId = 0;
+    let attempts = 0;
+    const tryScroll = () => {
+      const ok = scrollToTarget(lenis, hash, { duration: 1.5 });
+      if (!ok && attempts < 10) {
+        attempts += 1;
+        timeoutId = window.setTimeout(tryScroll, 60);
+      }
+    };
+
+    const rafId = window.requestAnimationFrame(() => {
+      timeoutId = window.setTimeout(tryScroll, 260);
+    });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timeoutId);
+    };
+  }, [lenis, router.pathname, router.asPath]);
+
   const handleInternalLinkClick = (
     event: MouseEvent<HTMLAnchorElement>,
     href: string
@@ -306,10 +345,10 @@ export function Footer({ className, showSkyline = true }: FooterProps) {
 
       if (hash) {
         window.history.pushState(null, '', `${router.pathname}${hash}`);
-        scrollToTarget(lenis, hash, { duration: 1.0 });
+        scrollToTarget(lenis, hash, { duration: 1.35 });
       } else {
         window.history.pushState(null, '', router.pathname);
-        scrollToTarget(lenis, 0, { duration: 0.75 });
+        scrollToTarget(lenis, 0, { duration: 1.05 });
       }
       return;
     }
@@ -321,7 +360,8 @@ export function Footer({ className, showSkyline = true }: FooterProps) {
       if (navTokenRef.current !== token) return;
       navTokenRef.current += 1;
       window.clearTimeout(fallbackTimerRef.current);
-      void router.push(href);
+      pendingFooterNav = { targetPath, hash };
+      void router.push(href, undefined, { scroll: !hash });
     };
 
     if (checkReducedMotion() || window.scrollY < 10) {
@@ -330,10 +370,10 @@ export function Footer({ className, showSkyline = true }: FooterProps) {
     }
 
     window.clearTimeout(fallbackTimerRef.current);
-    fallbackTimerRef.current = window.setTimeout(navigate, 950);
+    fallbackTimerRef.current = window.setTimeout(navigate, 1150);
 
     scrollToTarget(lenis, 0, {
-      duration: 0.75,
+      duration: 0.95,
       lock: true,
       onComplete: navigate,
     });
