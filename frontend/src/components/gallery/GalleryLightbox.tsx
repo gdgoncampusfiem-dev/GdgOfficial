@@ -150,10 +150,10 @@ export function GalleryLightbox({
               <Image
                 src={item.imageUrl}
                 alt={item.title}
-                width={1600}
-                height={1200}
+                width={2400}
+                height={1800}
                 priority
-                quality={90}
+                quality={95}
                 sizes="(max-width: 768px) 84vw, 78vw"
                 style={{ width: 'auto', height: 'auto' }}
                 className="max-h-[64vh] sm:max-h-[68vh] max-w-full object-contain rounded-lg pointer-events-none"

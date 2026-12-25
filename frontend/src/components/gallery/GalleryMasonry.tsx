@@ -605,9 +605,9 @@ export function GalleryMasonry({
         onHoverStart={handleHoverStart}
         onHoverEnd={handleHoverEnd}
         onOpenLightbox={handleOpenLightboxFromCard}
-        sizes="48vw"
+        sizes="(max-width: 640px) 60vw, 48vw"
         priority={priority}
-        quality={85}
+        quality={95}
         cardRoundedClass="rounded-xl"
         aspectClass={frameClass}
         className={growLast ? 'grow' : ''}
@@ -649,7 +649,7 @@ export function GalleryMasonry({
         onHoverEnd={handleHoverEnd}
         onOpenLightbox={handleOpenLightboxFromCard}
         sizes={sizes}
-        quality={85}
+        quality={95}
         className={className}
         aspectClass={aspectClass}
         waitForIntro={waitingForIntro}
@@ -1165,9 +1165,9 @@ export function GalleryMasonry({
                     onHoverStart={handleHoverStart}
                     onHoverEnd={handleHoverEnd}
                     onOpenLightbox={handleOpenLightboxFromCard}
-                    sizes="(min-width: 1280px) 28vw, 35vw"
+                    sizes="(min-width: 1280px) 38vw, 48vw"
                     priority={cfg.priority}
-                    quality={85}
+                    quality={95}
                     className="h-full"
                     aspectClass="h-full"
                     waitForIntro={waitingForIntro}
@@ -1209,8 +1209,8 @@ export function GalleryMasonry({
                             onHoverStart={handleHoverStart}
                             onHoverEnd={handleHoverEnd}
                             onOpenLightbox={handleOpenLightboxFromCard}
-                            sizes="(min-width: 1280px) 24vw, 32vw"
-                            quality={85}
+                            sizes="(min-width: 1280px) 32vw, 42vw"
+                            quality={95}
                             aspectClass={aspectClass}
                             className={isLastInCol ? 'grow' : ''}
                             waitForIntro={waitingForIntro}

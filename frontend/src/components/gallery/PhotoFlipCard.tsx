@@ -299,7 +299,7 @@ function PhotoFlipCardBase({
             aria-hidden={isFlipped}
             initial={{ x: 0, y: 0, scale: 1, rotate: 0.8, zIndex: 20 }}
             animate={photoControls}
-            className={`group absolute inset-[2px] flex flex-col will-change-transform ${cardRoundedClass} bg-white border-[#050505] ${
+            className={`group absolute inset-[2px] flex flex-col ${cardRoundedClass} bg-white border-[#050505] ${
               compact
                 ? 'border-[1.8px] px-[5px] pt-[5px] pb-0'
                 : 'border-[2.15px] px-[7px] pt-[7px] pb-0'
@@ -338,7 +338,7 @@ function PhotoFlipCardBase({
                   priority={priority}
                   quality={quality}
                   sizes={sizes}
-                  className="object-cover saturate-[1.06] contrast-[1.02] transition-transform duration-700 ease-out group-hover:scale-[1.035]"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
                 />
 
                 {/* Subtle Top-Left Glossy Emulsion Reflection Triangle */}
@@ -426,7 +426,7 @@ function PhotoFlipCardBase({
                 onFlipBack(item.id);
               }
             }}
-            className={`absolute inset-[2px] overflow-hidden will-change-transform ${cardRoundedClass} border-2 border-[#050505] bg-[#0B0A0E] text-white flex flex-col justify-between ${
+            className={`absolute inset-[2px] overflow-hidden ${cardRoundedClass} border-2 border-[#050505] bg-[#0B0A0E] text-white flex flex-col justify-between ${
               isFlipped
                 ? 'pointer-events-auto shadow-[0_20px_44px_-10px_rgba(5,5,5,0.5)]'
                 : 'pointer-events-none shadow-[2px_3px_0px_rgba(5,5,5,0.14)]'

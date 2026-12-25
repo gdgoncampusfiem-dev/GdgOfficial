@@ -37,7 +37,7 @@ const flagshipEvents: FlagshipEventItem[] = [
     date: 'October 24, 2026',
     venue: 'Biswa Bangla Convention Centre',
     status: 'Open',
-    posterUrl: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=80&w=800&auto=format&fit=crop',
+    posterUrl: '/images/gallery/amd-drone.jpg',
     pastelBg: 'bg-[#E8F0FE]',
     pastelBorder: 'border-[#CCE0FD]',
     accentColor: '#4285F4',
@@ -49,7 +49,7 @@ const flagshipEvents: FlagshipEventItem[] = [
     date: 'March 15, 2026',
     venue: 'FIEM Innovation Center & Labs',
     status: 'Open',
-    posterUrl: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?q=80&w=800&auto=format&fit=crop',
+    posterUrl: '/images/gallery/studyjams-mentor.jpg',
     pastelBg: 'bg-[#E9F9EE]',
     pastelBorder: 'border-[#C8E8D2]',
     accentColor: '#34A853',
@@ -61,7 +61,7 @@ const flagshipEvents: FlagshipEventItem[] = [
     date: 'June 28, 2026',
     venue: 'Kolkata Town Hall',
     status: 'Open',
-    posterUrl: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?q=80&w=800&auto=format&fit=crop',
+    posterUrl: '/images/gallery/amd-desk.jpg',
     pastelBg: 'bg-[#FFF7E0]',
     pastelBorder: 'border-[#F7E5B5]',
     accentColor: '#FBBC04',
@@ -85,6 +85,7 @@ function FlagshipCardBody({ event }: { event: FlagshipEventItem }) {
             src={event.posterUrl}
             alt={`${event.title} poster`}
             fill
+            quality={90}
             sizes="(max-width: 768px) 80vw, (max-width: 1024px) 50vw, 33vw"
             className="object-cover filter contrast-[1.05] transition-transform duration-700 group-hover:scale-105"
           />

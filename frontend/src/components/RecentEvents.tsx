@@ -37,7 +37,7 @@ const recentEvents: EventItem[] = [
     date: 'April 18, 2026',
     venue: 'Kolkata Town Hall',
     status: 'Open',
-    posterUrl: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=80&w=800&auto=format&fit=crop',
+    posterUrl: '/images/gallery/cloudcraft-team.jpg',
     pastelBg: 'bg-[#E9F9EE]',
     pastelBorder: 'border-[#C8E8D2]',
     accentColor: '#34A853',
@@ -49,7 +49,7 @@ const recentEvents: EventItem[] = [
     date: 'May 02, 2026',
     venue: 'FIEM Campus, Lab 4',
     status: 'Open',
-    posterUrl: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?q=80&w=800&auto=format&fit=crop',
+    posterUrl: '/images/gallery/hacktohire-collab.jpg',
     pastelBg: 'bg-[#FFF7E0]',
     pastelBorder: 'border-[#F7E5B5]',
     accentColor: '#FBBC04',
@@ -61,7 +61,7 @@ const recentEvents: EventItem[] = [
     date: 'February 28, 2026',
     venue: 'Biswa Bangla Convention Centre',
     status: 'Closed',
-    posterUrl: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=800&auto=format&fit=crop',
+    posterUrl: '/images/gallery/cloudcraft-agenda.jpg',
     pastelBg: 'bg-[#E8F0FE]',
     pastelBorder: 'border-[#CCE0FD]',
     accentColor: '#4285F4',
@@ -85,6 +85,7 @@ function EventCardBody({ event }: { event: EventItem }) {
             src={event.posterUrl}
             alt={`${event.title} poster`}
             fill
+            quality={90}
             sizes="(max-width: 768px) 80vw, (max-width: 1024px) 50vw, 33vw"
             className="object-cover filter contrast-[1.05] transition-transform duration-700 group-hover:scale-105"
           />
