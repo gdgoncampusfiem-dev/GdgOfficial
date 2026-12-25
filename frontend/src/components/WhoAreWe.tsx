@@ -81,9 +81,10 @@ export function WhoAreWe() {
               className="col-span-2 aspect-[21/9] sm:aspect-[2/1] relative overflow-hidden rounded-xl bg-black/5 shadow-xs"
             >
               <Image
-                src="https://images.unsplash.com/photo-1540317580384-e5d43616b9aa?q=80&w=800&auto=format&fit=crop"
+                src="/images/community/team-stage.jpg"
                 alt="Community Event"
                 fill
+                quality={90}
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover transition-transform duration-700 hover:scale-105"
               />
@@ -94,9 +95,10 @@ export function WhoAreWe() {
               className="col-span-1 aspect-square sm:aspect-[4/3] relative overflow-hidden rounded-xl bg-black/5 shadow-xs"
             >
               <Image
-                src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=800&auto=format&fit=crop"
+                src="/images/community/team-shirts.jpg"
                 alt="Collaboration and discussion"
                 fill
+                quality={90}
                 sizes="(max-width: 1024px) 50vw, 25vw"
                 className="object-cover transition-transform duration-700 hover:scale-105"
               />
@@ -107,9 +109,10 @@ export function WhoAreWe() {
               className="col-span-1 aspect-square sm:aspect-[4/3] relative overflow-hidden rounded-xl bg-black/5 shadow-xs"
             >
               <Image
-                src="https://images.unsplash.com/photo-1515187029135-18ee286d815b?q=80&w=800&auto=format&fit=crop"
+                src="/images/community/team-hall.jpg"
                 alt="Technical Workshop Session"
                 fill
+                quality={90}
                 sizes="(max-width: 1024px) 50vw, 25vw"
                 className="object-cover transition-transform duration-700 hover:scale-105"
               />
