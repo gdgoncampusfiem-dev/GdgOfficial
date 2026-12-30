@@ -1,90 +1,61 @@
-import {
-  CSSProperties,
-  FormEvent,
-  PointerEvent,
-  useEffect,
-  useRef,
-  useState,
-} from "react"
+'use client';
+
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
+import { motion, MotionConfig, useMotionValue, useTransform } from "framer-motion"
+import { useLenis } from "lenis/react"
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react"
 import { Navbar } from "@/components/navigation/Navbar"
 
-const SPONSOR_STORIES = [
+const CONTRIBUTION_HIGHLIGHTS = [
   {
+    index: "01",
+    tag: "Workshops & Study Jams",
     quote:
-      "[ Verified sponsor story will appear here after review and approval by the GDG OC FIEM team. ]",
-    name: "[ Sponsor representative ]",
-    role: "[ Role · Organization ]",
-    company: "[ Partner name ]",
+      "Your support funds hands-on labs where students move beyond slides and ship real applications with Cloud, Web, and AI tools.",
+    detail: "Hands-on Labs · FIEM Campus",
     color: "blue",
   },
   {
+    index: "02",
+    tag: "Hackathons & Build Sprints",
     quote:
-      "[ Add an approved quote about supporting student developers, community learning or technical collaboration. ]",
-    name: "[ Sponsor representative ]",
-    role: "[ Role · Organization ]",
-    company: "[ Partner name ]",
+      "Sponsors help power campus hackathons, mentor reviews, and project tracks that turn weekend prototypes into lasting portfolios.",
+    detail: "Build Sprints · Demo Day",
     color: "green",
   },
   {
+    index: "03",
+    tag: "Mentorship & Tech Talks",
     quote:
-      "[ Add an approved reflection on the partnership experience and its verified community impact. ]",
-    name: "[ Sponsor representative ]",
-    role: "[ Role · Organization ]",
-    company: "[ Partner name ]",
+      "Partner engineers share architecture reviews, career guidance, and real-world engineering standards directly with student builders.",
+    detail: "Speaker Sessions · Code Reviews",
     color: "red",
   },
   {
+    index: "04",
+    tag: "Accessible Community",
     quote:
-      "[ Add an approved sponsor story here. Keep the final quote concise, specific and attributable. ]",
-    name: "[ Sponsor representative ]",
-    role: "[ Role · Organization ]",
-    company: "[ Partner name ]",
+      "Contributions keep every workshop, showcase, and developer meetup free and open for hundreds of curious students across Kolkata.",
+    detail: "Open Access · Student Community",
     color: "yellow",
   },
 ]
 
 const SPONSORS = [
-  { name: "Google", image: "/sponsors/google.png" },
-  { name: "AMD", image: "/sponsors/amd.png", monochrome: true },
-  { name: "GitHub", image: "/sponsors/github.png", monochrome: true },
-  { name: "Neo4j", image: "/sponsors/neo4j.png" },
-  {
-    name: "Google for Developers",
-    image: "/sponsors/google-for-developers.png",
-  },
+  { name: "Google for Developers", image: "/sponsors/gfdlogo.svg", width: 1323, height: 151, displayHeight: 44 },
+  { name: "AMD", image: "/sponsors/amdlogo.svg", width: 1223, height: 300, displayHeight: 38 },
+  { name: "GitHub", image: "/sponsors/githublogo.svg", width: 1180, height: 278, displayHeight: 42 },
+  { name: "Neo4j", image: "/sponsors/neo4jlogo.svg", width: 1216, height: 404, displayHeight: 37 },
 ]
 
-type IconName = "arrow" | "check"
-
-function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
-  const paths: Record<IconName, React.ReactNode> = {
-    arrow: (
-      <>
-        <path d="M5 12h14" />
-        <path d="m13 6 6 6-6 6" />
-      </>
-    ),
-    check: <path d="m5 12 4 4L19 6" />,
-  }
-
-  return (
-    <svg
-      aria-hidden="true"
-      fill="none"
-      height={size}
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="1.8"
-      viewBox="0 0 24 24"
-      width={size}
-    >
-      {paths[name]}
-    </svg>
-  )
-}
+const HERO_LINE_1 = "Back the People Building"
+const HERO_LINE_2 = "What's Next."
+const TOTAL_HERO_CHARS = HERO_LINE_1.length + HERO_LINE_2.length
+const CHAR_INTERVAL_MS = 58
+const INITIAL_DELAY_MS = 180
+const EDITORIAL_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1]
 
 function BrandMark() {
   return (
@@ -94,358 +65,331 @@ function BrandMark() {
   )
 }
 
-function KolkataHero() {
+function KolkataHero({
+  heroTyped,
+  onTypingComplete,
+}: {
+  heroTyped: boolean
+  onTypingComplete: () => void
+}) {
+  const lenis = useLenis()
+  const [typedCount, setTypedCount] = useState(0)
+  const [cursorVisible, setCursorVisible] = useState(true)
+  const isComplete = typedCount >= TOTAL_HERO_CHARS
+
+  useEffect(() => {
+    const cursorTimer = setInterval(() => {
+      setCursorVisible((v) => !v)
+    }, 480)
+
+    let intervalId: ReturnType<typeof setInterval> | null = null
+    const startTimer = setTimeout(() => {
+      let current = 0
+      intervalId = setInterval(() => {
+        current += 1
+        setTypedCount(current)
+        if (current >= TOTAL_HERO_CHARS) {
+          if (intervalId) clearInterval(intervalId)
+          clearInterval(cursorTimer)
+          setCursorVisible(false)
+          onTypingComplete()
+        }
+      }, CHAR_INTERVAL_MS)
+    }, INITIAL_DELAY_MS)
+
+    return () => {
+      clearTimeout(startTimer)
+      clearInterval(cursorTimer)
+      if (intervalId) clearInterval(intervalId)
+    }
+  }, [onTypingComplete])
+
+  function scrollToContact() {
+    if (lenis) {
+      lenis.scrollTo("#contact", { duration: 1.1 })
+      return
+    }
+    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })
+  }
+
+  const line1Typed = HERO_LINE_1.slice(0, Math.min(typedCount, HERO_LINE_1.length))
+  const line2Count = Math.max(0, typedCount - HERO_LINE_1.length)
+  const line2Typed = HERO_LINE_2.slice(0, line2Count)
+  const onSecondLine = typedCount > HERO_LINE_1.length
+
   return (
     <section className="hero" data-compact-hero>
-      <style>{`
-        [data-compact-hero] {
-          min-height: 32rem;
-        }
-
-        [data-compact-hero] .hero-content {
-          padding-bottom: 3rem;
-        }
-
-        @media (max-width: 767px) {
-          [data-compact-hero] {
-            min-height: 25rem;
-          }
-
-          [data-compact-hero] .hero-content {
-            padding-bottom: 2.5rem;
-          }
-        }
-      `}</style>
       <div className="hero-grid" />
       <div className="hero-content">
-        <h1 className="sponsor-hero-title">
-          <span className="hero-heading-primary">Back the people building</span>
+        <h1
+          aria-label="Back the People Building What's Next."
+          className="sponsor-hero-title"
+        >
+          <span aria-hidden="true" className="hero-heading-primary subheading-words">
+            {line1Typed}
+            {!onSecondLine && !isComplete && (
+              <span
+                className="inline-block w-[0.06em] h-[0.85em] ml-1 align-middle bg-[#050505]"
+                style={{ opacity: cursorVisible ? 1 : 0 }}
+              />
+            )}
+          </span>
           <br />
-          <em>what’s next.</em>
+          <span aria-hidden="true" className="hero-heading-bold subheading-last">
+            {line2Typed || "\u200B"}
+            {onSecondLine && !isComplete && (
+              <span
+                className="inline-block w-[0.06em] h-[0.85em] ml-1 align-middle bg-[#050505]"
+                style={{ opacity: cursorVisible ? 1 : 0 }}
+              />
+            )}
+          </span>
         </h1>
+
+        <motion.div
+          animate={{ opacity: heroTyped ? 1 : 0, y: heroTyped ? 0 : 12 }}
+          className="hero-cta-row"
+          initial={{ opacity: 0, y: 12 }}
+          transition={{ duration: 0.65, ease: EDITORIAL_EASE }}
+        >
+          <p className="hero-pitch">
+            Partner with student engineers, designers, and organizers at GDG on Campus FIEM.
+          </p>
+          <button
+            className="hero-cta-button group"
+            onClick={scrollToContact}
+            type="button"
+          >
+            <span>Become a Sponsor</span>
+            <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </button>
+        </motion.div>
       </div>
     </section>
   )
 }
 
-function PartnershipMarquee() {
+function PartnershipMarquee({ visible }: { visible: boolean }) {
   return (
     <section
       aria-labelledby="sponsor-marquee-heading"
-      className="marquee-section"
+      className="marquee-section relative"
       id="partners"
     >
-      <div className="section-heading section-heading-on-dark">
-        <div>
-          <h2 id="sponsor-marquee-heading">
-            <span className="marquee-heading-primary">Meet our </span>
-            <strong>sponsors.</strong>
+      {/* Smooth left-to-right fading wipe curtain */}
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-[-25%] right-0 z-20"
+        style={{
+          background:
+            "linear-gradient(to right, transparent 0%, #f3f0e8 22%, #f3f0e8 100%)",
+          willChange: "transform",
+        }}
+        initial={{ x: "0%" }}
+        animate={{ x: visible ? "100%" : "0%" }}
+        transition={{ duration: 1.2, ease: EDITORIAL_EASE }}
+      />
+
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: visible ? 1 : 0 }}
+        transition={{ duration: 0.95, ease: EDITORIAL_EASE }}
+      >
+        <div className="marquee-subheader-wrap">
+          <h2 id="sponsor-marquee-heading" className="marquee-subheader">
+            <span className="subheading-words font-light">Meet Our </span>
+            <span className="subheading-last font-bold">Sponsors</span>
           </h2>
         </div>
-      </div>
-      <div className="marquee">
-        <div className="marquee-track">
-          {[...SPONSORS, ...SPONSORS].map(
-            ({ name, image, monochrome }, index) => {
-              const isDuplicate = index >= SPONSORS.length
+        <div className="marquee">
+          <div className="marquee-track">
+            {[...SPONSORS, ...SPONSORS, ...SPONSORS, ...SPONSORS].map(
+              ({ name, image, width, height, displayHeight }, index) => {
+                const isDuplicate = index >= SPONSORS.length
 
-              return (
-                <div
-                  aria-hidden={isDuplicate}
-                  className="sponsor-logo"
-                  key={`${name}-${index}`}
-                >
-                  <Image
-                    alt={isDuplicate ? "" : `${name} logo`}
-                    className={`sponsor-image${monochrome ? " sponsor-image-white" : ""}`}
-                    height={120}
-                    src={image}
-                    width={460}
-                  />
-                </div>
-              )
-            },
-          )}
+                return (
+                  <div
+                    aria-hidden={isDuplicate}
+                    className="sponsor-logo"
+                    key={`${name}-${index}`}
+                  >
+                    <Image
+                      alt={isDuplicate ? "" : `${name} logo`}
+                      className="sponsor-image sponsor-image-white"
+                      height={height}
+                      src={image}
+                      style={{ height: `${displayHeight}px`, width: "auto" }}
+                      width={width}
+                    />
+                  </div>
+                )
+              },
+            )}
+          </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   )
 }
 
 function SponsorStories() {
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [dragOffset, setDragOffset] = useState(0)
-  const [exitDirection, setExitDirection] = useState<-1 | 0 | 1>(0)
-  const [exitSide, setExitSide] = useState<-1 | 0 | 1>(0)
-  const [isDragging, setIsDragging] = useState(false)
-  const [isReordering, setIsReordering] = useState(false)
-  const pointerStart = useRef<number | null>(null)
-  const isFinishingTurn = useRef(false)
-  const storyWindow = useRef<HTMLDivElement | null>(null)
-  const advanceTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const reorderFrame = useRef<number | null>(null)
-
-  useEffect(
-    () => () => {
-      if (advanceTimeout.current !== null) {
-        clearTimeout(advanceTimeout.current)
-      }
-      if (reorderFrame.current !== null) {
-        cancelAnimationFrame(reorderFrame.current)
-      }
-    },
-    [],
+  const total = CONTRIBUTION_HIGHLIGHTS.length
+  const [order, setOrder] = useState<number[]>(() =>
+    CONTRIBUTION_HIGHLIGHTS.map((_, i) => i),
   )
+  const [exitingCard, setExitingCard] = useState<{
+    idx: number
+    dir: 1 | -1
+  } | null>(null)
+  const dragX = useMotionValue(0)
+  const dragRotate = useTransform(dragX, [-260, 0, 260], [-10, 0, 10])
+  const dragLiftY = useTransform(dragX, [-220, 0, 220], [-14, 0, -14])
+  const exitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  function finishTurn(direction: -1 | 1) {
-    if (isFinishingTurn.current) return
-
-    isFinishingTurn.current = true
-    if (advanceTimeout.current !== null) {
-      clearTimeout(advanceTimeout.current)
-      advanceTimeout.current = null
+  useEffect(() => {
+    return () => {
+      if (exitTimerRef.current) clearTimeout(exitTimerRef.current)
     }
+  }, [])
 
-    setIsReordering(true)
-    setActiveIndex(
-      (index) =>
-        (index + direction + SPONSOR_STORIES.length) %
-        SPONSOR_STORIES.length,
-    )
-    setExitDirection(0)
-    setExitSide(0)
-    setDragOffset(0)
-    reorderFrame.current = requestAnimationFrame(() => {
-      reorderFrame.current = requestAnimationFrame(() => {
-        setIsReordering(false)
-        isFinishingTurn.current = false
-        reorderFrame.current = null
-      })
-    })
-  }
+  const triggerAdvance = useCallback(
+    (dir: 1 | -1 = -1) => {
+      if (exitingCard !== null) return
+      const frontIdx = order[0]
+      setExitingCard({ idx: frontIdx, dir })
 
-  function navigateStories(
-    direction: -1 | 1,
-    side: -1 | 1 = direction === 1 ? -1 : 1,
-  ) {
-    if (exitDirection !== 0) return
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setActiveIndex(
-        (index) =>
-          (index + direction + SPONSOR_STORIES.length) %
-          SPONSOR_STORIES.length,
-      )
-      setDragOffset(0)
-      setExitDirection(0)
-      setExitSide(0)
-      return
-    }
-
-    isFinishingTurn.current = false
-    setExitDirection(direction)
-    setExitSide(side)
-    setDragOffset(-side * (storyWindow.current?.clientWidth ?? 0) * 1.08)
-    const fallbackDuration = window.matchMedia(
-      "(hover: hover) and (min-width: 48rem)",
-    ).matches
-      ? 380
-      : 500
-    advanceTimeout.current = setTimeout(
-      () => finishTurn(direction),
-      fallbackDuration,
-    )
-  }
-
-  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (exitDirection !== 0) return
-    if (event.pointerType === "mouse" && event.button !== 0) return
-    if (
-      event.target instanceof Element &&
-      event.target.closest(".story-navigation-button")
-    ) {
-      return
-    }
-
-    pointerStart.current = event.clientX
-    setIsDragging(true)
-    setDragOffset(0)
-    event.currentTarget.setPointerCapture(event.pointerId)
-  }
-
-  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
-    if (pointerStart.current !== null) {
-      setDragOffset(event.clientX - pointerStart.current)
-    }
-  }
-
-  function handlePointerCancel(event: PointerEvent<HTMLDivElement>) {
-    pointerStart.current = null
-    setIsDragging(false)
-    setDragOffset(0)
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId)
-    }
-  }
-
-  function handlePointerUp(event: PointerEvent<HTMLDivElement>) {
-    const startX = pointerStart.current
-    if (startX === null) return
-
-    pointerStart.current = null
-    setIsDragging(false)
-    const distance = event.clientX - startX
-    const direction: -1 | 0 | 1 = distance < -60 || distance > 60 ? 1 : 0
-
-    if (direction === 0) {
-      setDragOffset(0)
-    } else {
-      navigateStories(direction, distance < 0 ? 1 : -1)
-    }
-
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId)
-    }
-  }
+      exitTimerRef.current = setTimeout(() => {
+        setOrder((prev) => [...prev.slice(1), prev[0]])
+        setExitingCard(null)
+        dragX.set(0)
+      }, 270)
+    },
+    [dragX, exitingCard, order],
+  )
 
   return (
     <section className="stories-section" id="stories">
-      <div className="section-heading">
-        <div>
-          <p className="eyebrow">Sponsor stories</p>
-          <h2 className="stories-heading">
-            What contribution feels <strong>like.</strong>
-          </h2>
-        </div>
-        <div aria-hidden="true" className="story-swipe-hint">
-          Swipe or drag to turn the page
-        </div>
+      <div className="stories-header">
+        <h2 className="stories-heading font-bold">
+          What Contribution Feels Like
+        </h2>
+        <p className="stories-subtitle">
+          How partners and mentors directly strengthen student engineering at FIEM Kolkata
+        </p>
       </div>
-      <div
-        aria-label="Endless sponsor story book"
-        aria-live="polite"
-        className={`story-window${isDragging ? " is-dragging" : ""}${exitDirection === 1 ? " is-advancing" : exitDirection === -1 ? " is-retreating" : ""}${exitSide === 1 ? " is-turning-forward" : exitSide === -1 ? " is-turning-backward" : ""}${isReordering ? " is-reordering" : ""}`}
-        ref={storyWindow}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowLeft") {
-            event.preventDefault()
-            navigateStories(-1)
-          }
-          if (event.key === "ArrowRight") {
-            event.preventDefault()
-            navigateStories(1)
-          }
-        }}
-        onPointerCancel={handlePointerCancel}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        role="region"
-        tabIndex={0}
-      >
-        <div className="story-track">
-          {SPONSOR_STORIES.map((story, index) => {
-            const relativeIndex =
-              (index - activeIndex + SPONSOR_STORIES.length) %
-              SPONSOR_STORIES.length
-            const isActive = relativeIndex === 0
-            const isNext = relativeIndex === 1
-            const isPrevious = relativeIndex === SPONSOR_STORIES.length - 1
-            const stackDepth = isPrevious ? 1 : relativeIndex
-            const stackOffsetX = isPrevious ? -stackDepth * 10 : stackDepth * 10
-            const activeOffset =
-              exitDirection === 0
-                ? `${dragOffset}px`
-                : `${-exitSide * 108}%`
-            const turnAngle =
-              exitDirection === 0
-                ? Math.max(-18, Math.min(18, -dragOffset / 18))
-                : exitSide * 72
-            const tiltAngle = Math.max(-3, Math.min(3, dragOffset / 140))
-            const transform = isActive
-              ? `translate3d(${activeOffset}, 0, 0) rotateY(var(--story-y-rotation, 0deg)) rotateZ(var(--story-z-rotation, 0deg))`
-              : exitDirection === 1 && isNext
-                ? "translate3d(0, 0, 16px) rotateY(0deg) scale(1)"
-                : exitDirection === -1 && isPrevious
-                  ? "translate3d(0, 0, 16px) rotateY(0deg) scale(1)"
-                  : `translate3d(${stackOffsetX}px, ${stackDepth * 10}px, ${-stackDepth * 18}px) scale(${1 - stackDepth * 0.018})`
+
+      <div className="stories-stack-shell">
+        <div
+          aria-label="Contribution highlights card stack"
+          className="stories-stack"
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") {
+              e.preventDefault()
+              triggerAdvance(-1)
+            }
+          }}
+          role="region"
+          tabIndex={0}
+        >
+          {CONTRIBUTION_HIGHLIGHTS.map((item, idx) => {
+            const rawPos = order.indexOf(idx)
+            const isExiting = exitingCard?.idx === idx
+            const visualPos = exitingCard
+              ? isExiting
+                ? -1
+                : Math.max(0, rawPos - 1)
+              : rawPos
+            const isFront = visualPos === 0 && !isExiting
+            const isDraggable = rawPos === 0 && !exitingCard
+
+            const animateTarget = isExiting
+              ? {
+                  x: (exitingCard?.dir ?? -1) * 340,
+                  y: -26,
+                  rotate: (exitingCard?.dir ?? -1) * 13,
+                  scale: 0.94,
+                  opacity: 0,
+                }
+              : {
+                  x: visualPos * 14,
+                  y: visualPos * 11,
+                  rotate: visualPos * 1.45,
+                  scale: 1 - visualPos * 0.032,
+                  opacity:
+                    visualPos === 0 ? 1 : Math.max(0.78, 1 - visualPos * 0.07),
+                }
+
+            const zIndex = isExiting ? total + 5 : total - visualPos
 
             return (
-              <article
-                aria-hidden={!isActive}
-                className={`story-slide${isActive ? ` is-active-story${exitDirection === 0 ? "" : " is-exiting-story"}` : isNext ? " is-next-story" : isPrevious ? " is-previous-story" : " is-stacked-story"}`}
-                key={story.color}
-                onTransitionEnd={(event) => {
+              <motion.article
+                key={item.index}
+                aria-hidden={!isFront}
+                animate={animateTarget}
+                className={`story-card story-stack-card story-${item.color}${isFront ? " is-front" : ""}`}
+                drag={isDraggable ? "x" : false}
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.52}
+                dragTransition={{ bounceStiffness: 340, bounceDamping: 26 }}
+                initial={false}
+                onDragEnd={(_, info) => {
                   if (
-                    event.target === event.currentTarget &&
-                    event.propertyName === "transform" &&
-                    isActive &&
-                    exitDirection !== 0
+                    Math.abs(info.offset.x) > 75 ||
+                    Math.abs(info.velocity.x) > 380
                   ) {
-                    finishTurn(exitDirection)
+                    const throwDir: 1 | -1 =
+                      info.offset.x + info.velocity.x * 0.1 >= 0 ? 1 : -1
+                    triggerAdvance(throwDir)
                   }
                 }}
                 style={{
-                  "--story-y-rotation": isActive ? `${turnAngle}deg` : "0deg",
-                  "--story-z-rotation": isActive ? `${tiltAngle}deg` : "0deg",
-                  pointerEvents: isActive ? "auto" : "none",
-                  transform,
-                  transformOrigin:
-                    isActive
-                      ? dragOffset < 0 || exitSide === 1
-                        ? "right center"
-                        : "left center"
-                      : exitDirection === -1 && isPrevious
-                        ? "right center"
-                        : "left center",
-                  zIndex: isActive
-                    ? SPONSOR_STORIES.length + 2
-                    : (exitDirection === 1 && isNext) ||
-                        (exitDirection === -1 && isPrevious)
-                      ? SPONSOR_STORIES.length + 1
-                      : SPONSOR_STORIES.length - relativeIndex,
-                } as CSSProperties}
+                  zIndex,
+                  pointerEvents: isFront ? "auto" : "none",
+                  x: isDraggable ? dragX : undefined,
+                  y: isDraggable ? dragLiftY : undefined,
+                  rotate: isDraggable ? dragRotate : undefined,
+                  touchAction: "pan-y",
+                  cursor: isDraggable ? "grab" : undefined,
+                }}
+                transition={
+                  isExiting
+                    ? { duration: 0.27, ease: [0.32, 0, 0.67, 0] }
+                    : { type: "spring", stiffness: 270, damping: 28, mass: 0.85 }
+                }
+                whileDrag={{ scale: 1.015, cursor: "grabbing" }}
               >
-                <div className={`story-card story-${story.color}`}>
-                  <span aria-hidden="true" className="quote-mark">
-                    “
+                <div>
+                  <span className="story-index">
+                    {item.index} · {item.tag}
                   </span>
-                  <blockquote>{story.quote}</blockquote>
-                  <div className="story-person">
-                    <span aria-hidden="true">ID</span>
-                    <div>
-                      <strong>{story.name}</strong>
-                      <small>{story.role}</small>
-                    </div>
-                  </div>
-                  <p className="story-company">{story.company}</p>
+                  <blockquote>{item.quote}</blockquote>
                 </div>
-              </article>
+
+                <div className="story-footer">
+                  <span className="story-detail">{item.detail}</span>
+
+                  {isFront && (
+                    <div className="story-stack-controls">
+                      <span className="story-counter font-mono">
+                        {item.index} / {String(total).padStart(2, "0")}
+                      </span>
+                      <button
+                        aria-label="Next highlight card"
+                        className="story-next-btn group"
+                        disabled={exitingCard !== null}
+                        onClick={() => triggerAdvance(-1)}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        type="button"
+                      >
+                        <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </motion.article>
             )
           })}
         </div>
-        <button
-          aria-label="Previous sponsor story"
-          className="story-navigation-button story-navigation-previous"
-          disabled={exitDirection !== 0}
-          onClick={() => navigateStories(-1)}
-          type="button"
-        >
-          <span className="story-navigation-arrow story-navigation-arrow-previous">
-            <Icon name="arrow" size={20} />
-          </span>
-        </button>
-        <button
-          aria-label="Next sponsor story"
-          className="story-navigation-button story-navigation-next"
-          disabled={exitDirection !== 0}
-          onClick={() => navigateStories(1)}
-          type="button"
-        >
-          <span className="story-navigation-arrow">
-            <Icon name="arrow" size={20} />
-          </span>
-        </button>
       </div>
     </section>
   )
@@ -530,15 +474,15 @@ function ContactForm() {
     return (
       <div className="contact-success" aria-live="polite">
         <span>
-          <Icon name="check" size={26} />
+          <Check size={24} strokeWidth={2} />
         </span>
-        <p className="contact-success-title">No message sent.</p>
+        <p className="contact-success-title">Preview only — inquiry not sent.</p>
         <p>
-          This preview is not connected to an inquiry service, so no message was
-          sent or stored.
+          This preview form is not yet connected to a backend inquiry service,
+          so no message was sent or stored.
         </p>
         <button onClick={() => setSubmitted(false)} type="button">
-          Return to form preview
+          Return to form
         </button>
       </div>
     )
@@ -587,24 +531,21 @@ function ContactForm() {
           />
         </label>
       </div>
-      <button
-        className="submit-button"
-        type="submit"
-      >
-        Contact us <Icon name="arrow" size={18} />
+      <button className="submit-button" type="submit">
+        <span>Contact us</span>
+        <ArrowUpRight size={17} strokeWidth={2} />
       </button>
     </form>
   )
 }
 
 export default function App() {
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return
-    }
+  const [heroTyped, setHeroTyped] = useState(false)
+  const handleTypingComplete = useCallback(() => setHeroTyped(true), [])
 
+  useEffect(() => {
     const revealTargets = document.querySelectorAll<HTMLElement>(
-      "#partners, #stories, #contact, .site-footer",
+      "#stories, #contact, .site-footer",
     )
 
     revealTargets.forEach((target) => {
@@ -632,58 +573,50 @@ export default function App() {
   }, [])
 
   return (
-    <main className="app-shell theme-light" id="top">
-      <Navbar theme="light" />
+    <MotionConfig reducedMotion="never">
+      <main className="app-shell theme-light" id="top">
+        <Navbar theme="light" />
 
-      <KolkataHero />
-      <PartnershipMarquee />
-      <SponsorStories />
+        <KolkataHero
+          heroTyped={heroTyped}
+          onTypingComplete={handleTypingComplete}
+        />
+        <PartnershipMarquee visible={heroTyped} />
+        <SponsorStories />
 
-      <section className="contact-section" id="contact">
-        <div className="contact-layout">
-          <div>
-            <p className="eyebrow">Contact us</p>
-            <h2 className="contact-heading" data-typing-heading>
-              <span className="typing-intro">Let’s start with a</span>
-              <br />
-              <span className="typing-hello">hello.</span>
-              <style>{`
-                [data-typing-heading] .typing-intro {
-                  white-space: nowrap;
-                }
-
-                [data-typing-heading] .typing-hello {
-                  display: inline-block;
-                  border-right: 0.08em solid currentColor;
-                  vertical-align: bottom;
-                  white-space: nowrap;
-                  animation: blink-hello 700ms step-end infinite;
-                }
-
-                @keyframes blink-hello {
-                  0%, 48% { border-color: currentColor; }
-                  49%, 100% { border-color: transparent; }
-                }
-
-                @media (prefers-reduced-motion: reduce) {
+        <section className="contact-section" id="contact">
+          <div className="contact-layout">
+            <div>
+              <p className="eyebrow">Contact us</p>
+              <h2 className="contact-heading" data-typing-heading>
+                <span className="subheading-words font-light">Let’s start with a </span>
+                <span className="subheading-last font-bold typing-hello">hello.</span>
+                <style>{`
                   [data-typing-heading] .typing-hello {
-                    width: auto;
-                    border-right: 0;
-                    animation: none;
+                    display: inline-block;
+                    border-right: 0.08em solid currentColor;
+                    vertical-align: bottom;
+                    white-space: nowrap;
+                    animation: blink-hello 700ms step-end infinite;
                   }
-                }
-              `}</style>
-            </h2>
-            <p className="contact-copy">
-              Share your organization details and our community team will reach
-              out to explore what we can build together.
-            </p>
-          </div>
-          <ContactForm />
-        </div>
-      </section>
 
-      <KolkataFooter />
-    </main>
+                  @keyframes blink-hello {
+                    0%, 48% { border-color: currentColor; }
+                    49%, 100% { border-color: transparent; }
+                  }
+                `}</style>
+              </h2>
+              <p className="contact-copy">
+                Share your organization details and our community team will reach
+                out to explore what we can build together.
+              </p>
+            </div>
+            <ContactForm />
+          </div>
+        </section>
+
+        <KolkataFooter />
+      </main>
+    </MotionConfig>
   )
 }
