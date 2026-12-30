@@ -19,10 +19,9 @@ const getRandomColor = (index: number) => colors[index % colors.length];
 export const teacherMentor: TeamMember[] = [
   {
     id: 'tm-1',
-    name: '[Faculty Name]',
+    name: 'Sahitya Mondal',
     role: 'Faculty Coordinator',
-    imageUrl: 'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=500&q=80',
-    linkedinUrl: '#',
+    imageUrl: '/images/faculty/SahityaMondal.webp',
     intro: 'Guiding the community with experience and vision, enabling students to explore beyond the curriculum.',
     accentColor: 'blue',
   }
@@ -33,7 +32,7 @@ export const organizers: TeamMember[] = [
     id: 'org-0',
     name: 'RISHITA KUNDU',
     role: 'Organizer',
-    imageUrl: '/images/organizers/RishitaKundu.png',
+    imageUrl: '/images/organizers/RishitaKundu.webp',
     linkedinUrl: '#',
     githubUrl: '#',
     intro: 'Leading by example and driving the GDG FIEM community forward through collaborative efforts.',
@@ -43,7 +42,7 @@ export const organizers: TeamMember[] = [
     id: 'org-1',
     name: 'ROHAN CHAKRABORTY',
     role: 'Organizer',
-    imageUrl: '/images/organizers/RohanChakraborty.png',
+    imageUrl: '/images/organizers/RohanChakraborty.webp',
     linkedinUrl: '#',
     githubUrl: '#',
     intro: 'Leading by example and driving the GDG FIEM community forward through collaborative efforts.',
@@ -53,7 +52,7 @@ export const organizers: TeamMember[] = [
     id: 'org-2',
     name: 'SHUVRONIL MALLICK',
     role: 'Organizer',
-    imageUrl: '/images/organizers/ShuvronilMallick.png',
+    imageUrl: '/images/organizers/ShuvronilMallick.webp',
     linkedinUrl: '#',
     githubUrl: '#',
     intro: 'Leading by example and driving the GDG FIEM community forward through collaborative efforts.',
@@ -79,40 +78,40 @@ const makeDomainTeam = (
   }));
 
 export const techTeam: TeamMember[] = makeDomainTeam('tech', 'Tech', 0, [
-  { name: 'ANANYA GHOSH', imageUrl: '/images/core-team/AnanyaGhosh.png' },
-  { name: 'ANKAN PATRA', imageUrl: '/images/core-team/AnkanPatra.png' },
-  { name: 'DEBOLINA SAHA', imageUrl: '/images/core-team/DebolinaSaha.png' },
-  { name: 'DYT', imageUrl: '/images/core-team/DYT.png' },
-  { name: 'KUNTAL BALL', imageUrl: '/images/core-team/KuntalBall.png' },
-  { name: 'SARTHAK KARMAKAR', imageUrl: '/images/core-team/SarthakKarmakar.png' },
-  { name: 'SHLOK BASAK', imageUrl: '/images/core-team/ShlokBasak.png' },
-  { name: 'SREJONI SAHA', imageUrl: '/images/core-team/SrejoniSaha.png' },
-  { name: 'TINA SAHA', imageUrl: '/images/core-team/TinaSaha.png' },
+  { name: 'ANANYA GHOSH', imageUrl: '/images/core-team/AnanyaGhosh.webp' },
+  { name: 'ANKAN PATRA', imageUrl: '/images/core-team/AnkanPatra.webp' },
+  { name: 'DEBOLINA SAHA', imageUrl: '/images/core-team/DebolinaSaha.webp' },
+  { name: 'DYT', imageUrl: '/images/core-team/DYT.webp' },
+  { name: 'KUNTAL BALL', imageUrl: '/images/core-team/KuntalBall.webp' },
+  { name: 'SARTHAK KARMAKAR', imageUrl: '/images/core-team/SarthakKarmakar.webp' },
+  { name: 'SHLOK BASAK', imageUrl: '/images/core-team/ShlokBasak.webp' },
+  { name: 'SREJONI SAHA', imageUrl: '/images/core-team/SrejoniSaha.webp' },
+  { name: 'TINA SAHA', imageUrl: '/images/core-team/TinaSaha.webp' },
 ]);
 
 export const graphicsTeam: TeamMember[] = makeDomainTeam('graphics', 'Graphics', 1, [
-  { name: 'ADITYA SARKAR', imageUrl: '/images/core-team/AdityaSarkar.png' },
-  { name: 'ANAMITRA CHOWDHURY', imageUrl: '/images/core-team/AnamitraChowdhury.png' },
-  { name: 'KINJAL SARKAR', imageUrl: '/images/core-team/KinjalSarkar.png' },
-  { name: 'MRITTIKA SARKAR', imageUrl: '/images/core-team/MrittikaSarkar.png' },
-  { name: 'SRIJA ROY', imageUrl: '/images/core-team/SrijaRoy.png' },
-  { name: 'SUMANA MONDAL', imageUrl: '/images/core-team/SumanaMondal.png' },
+  { name: 'ADITYA SARKAR', imageUrl: '/images/core-team/AdityaSarkar.webp' },
+  { name: 'ANAMITRA CHOWDHURY', imageUrl: '/images/core-team/AnamitraChowdhury.webp' },
+  { name: 'KINJAL SARKAR', imageUrl: '/images/core-team/KinjalSarkar.webp' },
+  { name: 'MRITTIKA SARKAR', imageUrl: '/images/core-team/MrittikaSarkar.webp' },
+  { name: 'SRIJA ROY', imageUrl: '/images/core-team/SrijaRoy.webp' },
+  { name: 'SUMANA MONDAL', imageUrl: '/images/core-team/SumanaMondal.webp' },
 ]);
 
 export const prOutreachTeam: TeamMember[] = makeDomainTeam('pr', 'PR & Outreach', 3, [
-  { name: 'JITESH PRASAD', imageUrl: '/images/core-team/JiteshPrasad.png' },
-  { name: 'SOMDEEPA SARKAR', imageUrl: '/images/core-team/SomdeepaSarkar.png' },
-  { name: 'USHRITA PANDIT', imageUrl: '/images/core-team/UshritaPandit.png' },
+  { name: 'JITESH PRASAD', imageUrl: '/images/core-team/JiteshPrasad.webp' },
+  { name: 'SOMDEEPA SARKAR', imageUrl: '/images/core-team/SomdeepaSarkar.webp' },
+  { name: 'USHRITA PANDIT', imageUrl: '/images/core-team/UshritaPandit.webp' },
 ]);
 
 export const eventManagementTeam: TeamMember[] = makeDomainTeam('event', 'Event Management', 2, [
-  { name: 'AKASH ROY CHOWDHURY', imageUrl: '/images/core-team/AkashRoyChowdhury.png' },
-  { name: 'ANAMITRA MAJUMDER', imageUrl: '/images/core-team/AnamitraMajumder.png' },
-  { name: 'DEBATMA GANGULY', imageUrl: '/images/core-team/DebatmaGanguly.png' },
-  { name: 'DHIRAJ SINGH', imageUrl: '/images/core-team/DhirajSingh.png' },
-  { name: 'RISHIT SARKAR', imageUrl: '/images/core-team/RishitSarkar.png' },
-  { name: 'SUBHAYAN GAYEN', imageUrl: '/images/core-team/SubhayanGayen.png' },
-  { name: 'SUSHMITA JHA', imageUrl: '/images/core-team/SushmitaJha.png' },
+  { name: 'AKASH ROY CHOWDHURY', imageUrl: '/images/core-team/AkashRoyChowdhury.webp' },
+  { name: 'ANAMITRA MAJUMDER', imageUrl: '/images/core-team/AnamitraMajumder.webp' },
+  { name: 'DEBATMA GANGULY', imageUrl: '/images/core-team/DebatmaGanguly.webp' },
+  { name: 'DHIRAJ SINGH', imageUrl: '/images/core-team/DhirajSingh.webp' },
+  { name: 'RISHIT SARKAR', imageUrl: '/images/core-team/RishitSarkar.webp' },
+  { name: 'SUBHAYAN GAYEN', imageUrl: '/images/core-team/SubhayanGayen.webp' },
+  { name: 'SUSHMITA JHA', imageUrl: '/images/core-team/SushmitaJha.webp' },
 ]);
 
 export const coreTeam: TeamMember[] = [

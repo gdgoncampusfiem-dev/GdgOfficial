@@ -81,7 +81,7 @@ export function WhoAreWe() {
               className="col-span-2 aspect-[21/9] sm:aspect-[2/1] relative overflow-hidden rounded-xl bg-black/5 shadow-xs"
             >
               <Image
-                src="/images/community/team-stage.jpg"
+                src="/images/community/team-stage.webp"
                 alt="Community Event"
                 fill
                 quality={90}
@@ -95,7 +95,7 @@ export function WhoAreWe() {
               className="col-span-1 aspect-square sm:aspect-[4/3] relative overflow-hidden rounded-xl bg-black/5 shadow-xs"
             >
               <Image
-                src="/images/community/team-shirts.jpg"
+                src="/images/community/team-shirts.webp"
                 alt="Collaboration and discussion"
                 fill
                 quality={90}
@@ -109,7 +109,7 @@ export function WhoAreWe() {
               className="col-span-1 aspect-square sm:aspect-[4/3] relative overflow-hidden rounded-xl bg-black/5 shadow-xs"
             >
               <Image
-                src="/images/community/team-hall.jpg"
+                src="/images/community/team-hall.webp"
                 alt="Technical Workshop Session"
                 fill
                 quality={90}

@@ -444,39 +444,6 @@ export default function Domains() {
             />
           ))}
         </div>
-
-        {/* Bottom Call to Action */}
-        <section className="relative w-full py-24 md:py-32 border-t-[3px] border-[#050505] bg-white">
-          <div className="max-w-4xl mx-auto px-6 text-center">
-            <motion.h2
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-4xl md:text-6xl font-black text-[#050505] uppercase tracking-tighter mb-6"
-            >
-              Meet the Team
-            </motion.h2>
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-              className="text-lg md:text-xl font-bold text-[#575550] mb-12"
-            >
-              The builders, creators, and organizers behind the community.
-            </motion.p>
-            <motion.button
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-              className="px-8 py-4 bg-[#050505] text-[#F3F0E8] font-black uppercase tracking-widest text-sm shadow-[6px_6px_0px_#4285F4] hover:shadow-[2px_2px_0px_#4285F4] hover:translate-x-1 hover:translate-y-1 transition-all border-[2px] border-[#050505]"
-              onClick={() => window.location.href = '/teams'}
-            >
-              Explore Teams
-            </motion.button>
-          </div>
-        </section>
       </main>
     </>
   );

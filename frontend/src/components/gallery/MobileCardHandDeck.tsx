@@ -185,9 +185,9 @@ export function MobileCardHandDeck({
                   alt={item.title}
                   fill
                   sizes="(max-width: 640px) 160px, 190px"
-                  quality={80}
+                  quality={90}
                   draggable={false}
-                  className="object-cover pointer-events-none select-none saturate-[1.06] contrast-[1.02]"
+                  className="object-cover pointer-events-none select-none"
                 />
               </div>
 
