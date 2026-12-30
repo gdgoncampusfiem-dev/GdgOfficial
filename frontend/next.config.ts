@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
     },
   },
   reactStrictMode: true,
+  experimental: {
+    agentUpgrade: "security",
+  },
   images: {
     qualities: [75, 85, 90, 95],
     remotePatterns: [
