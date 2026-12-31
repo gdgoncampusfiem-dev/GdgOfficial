@@ -255,10 +255,11 @@ const isValidHttpUrl = (value: string): boolean => {
 
 // ── Routes ───────────────────────────────────────────────────────────────────
 
-app.get('/', (_req: Request, res: Response) => {
+app.get(['/', '/api/health'], (_req: Request, res: Response) => {
   res.json({
     status: 'ok',
     message: 'GDG FIEM API is running',
+    database: 'mongodb',
     dbConnected: mongoose.connection.readyState === 1,
   });
 });

@@ -27,7 +27,7 @@ const col1: Testimonial[] = [
   },
   {
     quote:
-      "DevFest was my first proper tech event. The talks on Gemini and Flutter were dense but practical — I shipped a project two weeks later.",
+      "AMD × GDG Slingshot was my first proper campus tech event. The talks on Gemini and Flutter were dense but practical — I shipped a project two weeks later.",
     name: "Rounak Ghosh",
     role: "4th Year, CSE",
     initials: "RG",

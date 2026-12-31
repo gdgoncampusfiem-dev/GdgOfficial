@@ -15,9 +15,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/navigation/Navbar";
 
-const API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"
-).replace(/\/$/, "");
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 
 const TOKEN_STORAGE_KEY = "gdg_fiem_core_token";
 const FALLBACK_IMG = "/placeholder-event.svg";

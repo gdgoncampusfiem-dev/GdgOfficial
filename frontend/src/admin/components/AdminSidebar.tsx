@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useAdmin } from '../AdminContext';
 import { AdminTab } from '../types';
+import { ChapterLogo } from '@/components/ui/ChapterLogo';
 import { cn } from '@/utils/cn';
 
 interface NavGroup {
@@ -74,18 +75,11 @@ export function AdminSidebar() {
     <aside className="w-60 flex-shrink-0 bg-white border-r border-gray-200 flex flex-col justify-between h-screen sticky top-0 z-30 select-none">
       <div>
         {/* Header / Brand */}
-        <div className="px-5 py-4 border-b border-gray-150 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-black text-white flex items-center justify-center font-bold text-xs">
-              G
-            </div>
-            <div>
-              <h2 className="font-bold text-xs tracking-tight text-gray-900 leading-none">
-                GDG FIEM
-              </h2>
-              <span className="text-[10px] text-gray-400 font-medium">Chapter Admin</span>
-            </div>
-          </div>
+        <div className="px-4 py-3.5 border-b border-gray-150 flex flex-col gap-1">
+          <ChapterLogo variant="light" className="h-9 w-auto" />
+          <span className="px-1 text-[10px] text-gray-400 font-medium uppercase tracking-wider">
+            Chapter Admin
+          </span>
         </div>
 
         {/* Navigation Sections */}
@@ -154,10 +148,10 @@ export function AdminSidebar() {
 
         <div className="pt-2 flex items-center gap-2 px-2">
           <div className="w-7 h-7 rounded-full bg-gray-200 flex items-center justify-center text-xs font-semibold text-gray-700">
-            KL
+            FI
           </div>
           <div className="text-left overflow-hidden">
-            <p className="text-xs font-semibold text-gray-900 truncate leading-none">Kolkata Lead</p>
+            <p className="text-xs font-semibold text-gray-900 truncate leading-none">FIEM Lead</p>
             <p className="text-[10px] text-gray-400 truncate mt-0.5">super_admin</p>
           </div>
         </div>

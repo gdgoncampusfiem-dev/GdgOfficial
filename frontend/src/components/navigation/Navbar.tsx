@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Menu, X } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { ChapterLogo } from '@/components/ui/ChapterLogo';
 
 const NAV_LINKS = [
   { label: 'Events', href: '/events' },
@@ -29,12 +29,14 @@ export function Navbar({ theme = 'dark' }: NavbarProps = {}) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const isLightSurface = isScrolled || theme === 'light';
+
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 bg-transparent flex justify-center px-4 pt-2.5 md:px-8 md:pt-2.5 pointer-events-none">
         <nav
           className={cn(
-            "relative pointer-events-auto w-full max-w-6xl rounded-full px-6 py-3.5 flex items-center justify-between transition-[background-color,border-color,color,box-shadow] duration-500 ease-out font-product",
+            "relative pointer-events-auto w-full max-w-6xl rounded-full px-4 sm:px-6 py-2.5 md:py-3 flex items-center justify-between transition-[background-color,border-color,color,box-shadow] duration-500 ease-out font-product",
             isScrolled
               ? "bg-white/60 border border-black/10 shadow-[inset_0_0_0_1px_rgba(255,255,255,1),0_10px_34px_-12px_rgba(16,24,40,0.2)] text-black"
               : theme === 'dark'
@@ -51,21 +53,18 @@ export function Navbar({ theme = 'dark' }: NavbarProps = {}) {
           {/* Logo */}
           <Link 
             href="/" 
-            className="relative z-10 flex items-center gap-2.5 font-black tracking-tight text-lg transition-opacity hover:opacity-80 font-product"
+            className="relative z-10 flex items-center transition-opacity hover:opacity-85 shrink-0"
+            aria-label="GDG on Campus FIEM home"
           >
-            <Image
-              src="/favicon.png"
-              alt="GDG Logo"
-              width={26}
-              height={26}
-              className="w-6 h-6 md:w-7 md:h-7 object-contain"
+            <ChapterLogo
+              variant={isLightSurface ? 'light' : 'dark'}
               priority
+              className="h-8 sm:h-9 md:h-10 max-w-[62vw] sm:max-w-none"
             />
-            <span>GDG OC FIEM</span>
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex relative z-10 items-center gap-8 lg:gap-12 text-[18px] font-bold tracking-normal capitalize font-product">
+          <div className="hidden md:flex relative z-10 items-center gap-6 lg:gap-10 text-[17px] lg:text-[18px] font-bold tracking-normal capitalize font-product">
             {NAV_LINKS.map((link) => (
               <Link 
                 key={link.label} 

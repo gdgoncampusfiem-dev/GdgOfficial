@@ -275,8 +275,8 @@ to match a proposed architecture.
 
 ## 8. Backend and Data Rules
 
-The intended backend direction is Express with TypeScript, Prisma, and
-Neon PostgreSQL.
+The backend direction is Express + TypeScript (and Next.js API routes) with Mongoose and
+MongoDB Atlas.
 
 Follow existing conventions first. Where no convention exists:
 

@@ -13,79 +13,79 @@ import {
 import { GALLERY_ITEMS, GalleryItem } from '@/data/gallery';
 import { teacherMentor, organizers, coreTeam, TeamMember, GoogleColor } from '@/data/team';
 
-// Initial Mock Data
+// Initial Mock Data (GDG on Campus FIEM)
 const INITIAL_EVENTS: AdminEvent[] = [
   {
     id: 'evt-1',
-    slug: 'devfest-kolkata-2025',
-    title: 'DevFest Kolkata 2025',
-    tagline: 'The premier annual developer conference of Eastern India.',
+    slug: 'amd-gdg-slingshot-fiem',
+    title: 'AMD × GDG Slingshot',
+    tagline: 'Campus AI & hardware innovation showcase at FIEM.',
     category: 'devfest',
     status: 'Scheduled',
-    date: '2025-10-25',
+    date: '2026-02-20',
     time: '09:30 AM - 05:30 PM',
-    location: 'Biswa Bangla Mela Prangan, Kolkata',
+    location: 'FIEM Auditorium, Sonarpur',
     locationType: 'In-Person',
-    registrationUrl: 'https://gdg.community.dev/events/details/google-gdg-kolkata-devfest-2025',
-    capacity: 650,
+    registrationUrl: 'https://gdg.community.dev/gdg-on-campus-future-institute-of-engineering-management-kolkata-india/',
+    capacity: 400,
     accentColor: 'blue',
     isFeatured: true,
-    coverImageUrl: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=90&w=2400&auto=format&fit=crop',
-    description: 'DevFest Kolkata brings together hundreds of developers, designers, and tech leaders for a full day of keynotes, multi-track deep dives into AI, Cloud, Android, and Web, plus interactive code labs and networking.'
+    coverImageUrl: '/images/gallery/amd-drone.webp',
+    description: 'AMD × GDG Slingshot brings student builders together at FIEM for keynotes, project demos, and hands-on AI/cloud engineering sessions.'
   },
   {
     id: 'evt-2',
-    slug: 'cloud-community-day-2025',
-    title: 'Cloud Community Day Kolkata',
-    tagline: 'Scaling distributed infrastructure and generative workloads on GCP.',
+    slug: 'cloudcraft-fiem',
+    title: 'CloudCraft FIEM',
+    tagline: 'Scaling cloud-native apps and generative workflows on GCP.',
     category: 'workshops',
     status: 'Completed',
-    date: '2025-08-16',
+    date: '2026-01-16',
     time: '10:00 AM - 04:00 PM',
-    location: 'ITC Sonar, Kolkata',
+    location: 'FIEM Campus Labs, Sonarpur',
     locationType: 'In-Person',
-    registrationUrl: 'https://gdg.community.dev/events/details/google-gdg-kolkata-ccd-2025',
-    capacity: 400,
+    registrationUrl: 'https://gdg.community.dev/gdg-on-campus-future-institute-of-engineering-management-kolkata-india/',
+    capacity: 250,
     accentColor: 'yellow',
     isFeatured: false,
-    coverImageUrl: 'https://images.unsplash.com/photo-1511578314322-379afb476865?q=90&w=2400&auto=format&fit=crop',
-    description: 'A focused summit exploring cloud-native architectures, Kubernetes in production, BigQuery data pipelines, and Vertex AI integrations.'
+    coverImageUrl: '/images/gallery/cloudcraft-team.webp',
+    description: 'A hands-on campus workshop exploring cloud architecture, Kubernetes workflows, and practical Gemini API integrations.'
   },
   {
     id: 'evt-3',
-    slug: 'build-with-ai-hackathon',
-    title: 'Build with AI Hackathon 2025',
-    tagline: '48 hours of rapid prototyping with Gemini and open-source models.',
+    slug: 'hack-to-hire-ideathon',
+    title: 'Hack-To-Hire Ideathon',
+    tagline: 'Rapid product prototyping and pitch sprint on campus.',
     category: 'hackathons',
     status: 'Scheduled',
-    date: '2025-11-22',
+    date: '2026-03-22',
     time: '09:00 AM - 06:00 PM',
     location: 'FIEM Tech Innovation Hub',
     locationType: 'Hybrid',
-    registrationUrl: 'https://gdg.community.dev/events/details/build-with-ai-fiem',
+    registrationUrl: 'https://gdg.community.dev/gdg-on-campus-future-institute-of-engineering-management-kolkata-india/',
     capacity: 250,
     accentColor: 'green',
     isFeatured: true,
-    coverImageUrl: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=90&w=2400&auto=format&fit=crop',
-    description: 'Join developers across colleges to build real-world intelligent applications utilizing Google Gemini APIs, multimodality, and agentic workflows.'
+    coverImageUrl: '/images/gallery/hacktohire-stage.webp',
+    description: 'Student teams across FIEM collaborate to pitch and build functional prototypes reviewed by industry mentors.'
   },
   {
     id: 'evt-4',
-    slug: 'intro-to-web-architecture',
-    title: 'Modern Web Architecture with Next.js',
-    tagline: 'Hands-on deep dive into SSR, Edge runtimes, and React Server Components.',
+    slug: 'google-cloud-study-jams-fiem',
+    title: 'Google Cloud Study Jams',
+    tagline: 'Guided cloud labs and Arcade milestones for FIEM students.',
     category: 'workshops',
     status: 'Completed',
-    date: '2025-03-10',
+    date: '2025-11-10',
     time: '02:00 PM - 05:00 PM',
-    location: 'Online Stream',
+    location: 'Online & FIEM Labs',
     locationType: 'Virtual',
-    registrationUrl: 'https://gdg.community.dev/events/details/web-arch-workshop',
-    capacity: 350,
+    registrationUrl: 'https://gdg.community.dev/gdg-on-campus-future-institute-of-engineering-management-kolkata-india/',
+    capacity: 300,
     accentColor: 'red',
     isFeatured: false,
-    coverImageUrl: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=90&w=2400&auto=format&fit=crop',
-    description: 'An architectural exploration of modern web development, performance optimization, and Next.js full-stack deployments.'
+    coverImageUrl: '/images/gallery/studyjams-mentor.webp',
+    description: 'Hands-on peer-mentored sessions covering Google Cloud fundamentals, Generative AI labs, and deployment workflows.'
   }
 ];
 
@@ -156,7 +156,7 @@ const INITIAL_INQUIRIES: AdminInquiry[] = [
     phone: '+91 98301 23456',
     tierInterest: 'Cloud & Venue Sponsor',
     budgetRange: '₹1,50,000+',
-    message: 'We would love to sponsor DevFest Kolkata 2025 by offering free cloud credits to all attendees, mentoring sessions, and providing GCP swag kits.',
+    message: 'We would love to sponsor AMD × GDG Slingshot at FIEM by offering cloud credits, mentoring sessions, and developer swag kits.',
     status: 'UNDER_REVIEW',
     internalNote: 'Lead organizer reached out via email on Oct 14. Setting up a call for next Tuesday.',
     date: '2025-10-14'
@@ -175,13 +175,13 @@ const INITIAL_INQUIRIES: AdminInquiry[] = [
   },
   {
     id: 'inq-3',
-    companyName: 'Kolkata Tech Hub',
+    companyName: 'Campus Tech Partner',
     contactName: 'Rohan Sen',
     email: 'rohan.sen@example.com',
     phone: '+91 98310 98765',
     tierInterest: 'Community Partner',
     budgetRange: '₹35,000',
-    message: 'Interested in partnering for student outreach and co-hosting an AI workshop in Sector V.',
+    message: 'Interested in partnering for student outreach and co-hosting an AI workshop at FIEM Campus.',
     status: 'NEW',
     internalNote: 'Reviewing proposal alignment with chapter policies.',
     date: '2025-10-18'
@@ -194,34 +194,34 @@ const INITIAL_STATS: AdminStat[] = [
     key: 'members',
     label: 'Community Members',
     value: '2,500+',
-    verificationNote: 'Verified from official Bevy chapter dashboard active subscriber count.'
+    verificationNote: 'Verified from GDG on Campus FIEM chapter dashboard member count.'
   },
   {
     id: 'stat-2',
     key: 'events',
     label: 'Events Hosted',
     value: '35+',
-    verificationNote: 'Counted from completed chapter events over the past two academic cycles.'
+    verificationNote: 'Counted from completed FIEM campus chapter events over the past two academic cycles.'
   },
   {
     id: 'stat-3',
     key: 'speakers',
     label: 'Industry Speakers',
     value: '50+',
-    verificationNote: 'Includes Google Developer Experts, engineers, and faculty mentors hosted.'
+    verificationNote: 'Includes Google Developer Experts, engineers, and faculty mentors hosted on campus.'
   },
   {
     id: 'stat-4',
     key: 'attendees',
     label: 'Developers Reached',
     value: '10,000+',
-    verificationNote: 'Aggregated attendance from DevFest, Study Jams, and workshop registrations.'
+    verificationNote: 'Aggregated attendance from Study Jams, workshops, and FIEM hackathons.'
   }
 ];
 
 const INITIAL_ANNOUNCEMENT: AdminAnnouncement = {
   isActive: true,
-  message: 'DevFest Kolkata 2025 tickets will go live soon! Join the waitlist now.',
+  message: 'Registrations for upcoming GDG on Campus FIEM sessions are opening soon!',
   ctaText: 'View Details ↗',
   ctaUrl: '/events',
   type: 'highlight',
@@ -229,8 +229,8 @@ const INITIAL_ANNOUNCEMENT: AdminAnnouncement = {
 };
 
 const INITIAL_ACTIVITY: ActivityItem[] = [
-  { id: 'act-1', action: 'update', entity: 'Event', title: 'DevFest Kolkata 2025 capacity updated to 650', timestamp: '10 mins ago' },
-  { id: 'act-2', action: 'create', entity: 'Photo', title: 'Added 4 new high-res photos to DevFest album', timestamp: '1 hour ago' },
+  { id: 'act-1', action: 'update', entity: 'Event', title: 'AMD × GDG Slingshot capacity updated to 400', timestamp: '10 mins ago' },
+  { id: 'act-2', action: 'create', entity: 'Photo', title: 'Added 4 new high-res photos to CloudCraft gallery', timestamp: '1 hour ago' },
   { id: 'act-3', action: 'update', entity: 'Inquiry', title: 'JetBrains partnership status moved to CONFIRMED', timestamp: '3 hours ago' },
   { id: 'act-4', action: 'publish', entity: 'Announcement', title: 'Updated homepage alert marquee banner', timestamp: '1 day ago' },
 ];

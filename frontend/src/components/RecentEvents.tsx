@@ -4,9 +4,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Calendar, MapPin, ArrowUpRight } from 'lucide-react';
 
-const API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080'
-).replace(/\/$/, '');
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
 
 const FALLBACK_IMG = '/placeholder-event.svg';
 

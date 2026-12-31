@@ -37,7 +37,7 @@ const CONTRIBUTION_HIGHLIGHTS = [
     tag: "Seminars & Speaker Sessions",
     quote:
       "Contributions bring industry engineers and developer advocates on stage to share deep technical insights with students across FIEM.",
-    events: "AMD × GDG Slingshot · DevFest Kolkata",
+    events: "AMD × GDG Slingshot · Tech Seminars",
     color: "yellow",
   },
 ]
