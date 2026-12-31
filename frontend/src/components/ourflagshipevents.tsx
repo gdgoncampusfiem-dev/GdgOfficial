@@ -31,11 +31,11 @@ export const OUR_FLAGSHIP_EVENTS_LETTER_SPACING = '0em';
 
 const flagshipEvents: FlagshipEventItem[] = [
   {
-    id: 'devfest-kolkata-2026',
-    title: 'DevFest Kolkata 2026',
-    category: 'Flagship Annual Conference',
-    date: 'October 24, 2026',
-    venue: 'Biswa Bangla Convention Centre',
+    id: 'amd-slingshot-fiem',
+    title: 'AMD × GDG Slingshot',
+    category: 'Flagship Innovation Showcase',
+    date: 'February 2026',
+    venue: 'FIEM Campus, Sonarpur',
     status: 'Open',
     posterUrl: '/images/gallery/amd-drone.webp',
     pastelBg: 'bg-[#E8F0FE]',
@@ -43,25 +43,25 @@ const flagshipEvents: FlagshipEventItem[] = [
     accentColor: '#4285F4',
   },
   {
-    id: 'solution-challenge-2026',
-    title: "Google Solution Challenge '26",
-    category: 'Global Hackathon & Demo Day',
-    date: 'March 15, 2026',
-    venue: 'FIEM Innovation Center & Labs',
+    id: 'hack-to-hire-fiem',
+    title: 'Hack-To-Hire Ideathon',
+    category: 'Campus Hackathon & Pitch',
+    date: 'March 2026',
+    venue: 'FIEM Auditorium & Labs',
     status: 'Open',
-    posterUrl: '/images/gallery/studyjams-mentor.webp',
+    posterUrl: '/images/gallery/hacktohire-stage.webp',
     pastelBg: 'bg-[#E9F9EE]',
     pastelBorder: 'border-[#C8E8D2]',
     accentColor: '#34A853',
   },
   {
-    id: 'io-extended-kolkata-2026',
-    title: 'Google I/O Extended Kolkata',
-    category: 'Flagship Developer Summit',
-    date: 'June 28, 2026',
-    venue: 'Kolkata Town Hall',
+    id: 'cloud-study-jams-fiem',
+    title: 'Google Cloud Study Jams',
+    category: 'Hands-On Cloud Track',
+    date: 'January 2026',
+    venue: 'FIEM Innovation Center & Labs',
     status: 'Open',
-    posterUrl: '/images/gallery/amd-desk.webp',
+    posterUrl: '/images/gallery/studyjams-mentor.webp',
     pastelBg: 'bg-[#FFF7E0]',
     pastelBorder: 'border-[#F7E5B5]',
     accentColor: '#FBBC04',
@@ -157,7 +157,7 @@ export function OurFlagshipEvents() {
             letterSpacing: OUR_FLAGSHIP_EVENTS_LETTER_SPACING,
             fontFamily: "'Product Sans', 'Google Sans', system-ui, -apple-system, sans-serif",
           }}
-          className="text-2xl sm:text-3xl md:text-[48px] whitespace-nowrap text-[#050505] leading-tight"
+          className="text-2xl sm:text-3xl md:text-[48px] sm:whitespace-nowrap text-[#050505] leading-tight"
         >
           <span className="subheading-words font-light">Our Flagship </span>
           <span className="subheading-last font-bold">Events</span>

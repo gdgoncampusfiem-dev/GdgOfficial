@@ -46,10 +46,10 @@ const COMMUNITY_SERIES = [
   { month: "Nov '24", label: 'Chapter Reboot', count: 1200, note: 'New core team established' },
   { month: "Jan '25", label: 'Winter Tech Series', count: 1450, note: 'Web & Android kickoffs' },
   { month: "Mar '25", label: 'Study Jams', count: 1720, note: 'Gemini & Cloud track launches' },
-  { month: "May '25", label: 'I/O Extended', count: 1980, note: 'Record in-person attendance' },
-  { month: "Jul '25", label: 'Cloud Summit', count: 2210, note: 'Enterprise & startup tracks' },
-  { month: "Sep '25", label: 'DevFest Waitlist', count: 2420, note: 'Pre-registration surge' },
-  { month: "Oct '25", label: 'Current Roster', count: 2580, note: 'Verified Bevy Chapter members' },
+  { month: "May '25", label: 'Campus Sprint', count: 1980, note: 'Record in-person attendance' },
+  { month: "Jul '25", label: 'CloudCraft', count: 2210, note: 'Cloud & practical AI tracks' },
+  { month: "Sep '25", label: 'Hack-To-Hire', count: 2420, note: 'Pre-registration surge' },
+  { month: "Oct '25", label: 'Current Roster', count: 2580, note: 'Verified GDG on Campus FIEM members' },
 ];
 
 export function DashboardTab({
@@ -150,9 +150,9 @@ export function DashboardTab({
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-gray-200/80 pb-6">
         <div>
           <div className="flex items-center gap-2 mb-1 text-xs text-gray-500 font-sans tracking-wide">
-            <span>Eastern India Chapter #1</span>
+            <span>GDG on Campus FIEM</span>
             <span className="text-gray-300">·</span>
-            <span>Telemetry Verified</span>
+            <span>Chapter Overview</span>
           </div>
           <h1 
             className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 font-sans"
@@ -161,7 +161,7 @@ export function DashboardTab({
             Chapter Dashboard
           </h1>
           <p className="text-xs md:text-sm text-gray-500 mt-1 max-w-2xl font-sans leading-relaxed">
-            Real-time analytics, verified member telemetry, event orchestration, and official community assets for Google Developer Group Kolkata.
+            Real-time analytics, member telemetry, event orchestration, and community assets for Google Developer Group on Campus FIEM.
           </p>
         </div>
 

@@ -100,7 +100,7 @@ export function InquiriesTab() {
                   </select>
 
                   <a
-                    href={`mailto:${inq.email}?subject=GDG Kolkata Partnership — ${inq.companyName}`}
+                    href={`mailto:${inq.email}?subject=GDG on Campus FIEM Partnership — ${inq.companyName}`}
                     className="p-1.5 text-gray-500 hover:text-black rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors"
                     title="Send Email"
                   >

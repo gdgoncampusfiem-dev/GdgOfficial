@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: gdg-fiem-backend
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_DB_NAME
+        value: gdg_fiem
+      - key: MONGODB_URI
+        sync: false
+      - key: EMAIL
+        sync: false
+      - key: EVENT_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false

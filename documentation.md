@@ -221,7 +221,7 @@ Use dedicated components for: navigation, hero, Kolkata illustration, about, sta
 
 ## DATA:
 Keep event, team, gallery, domain and partner content separate from presentation logic.
-Use local data initially but structure everything so PostgreSQL/Prisma/Neon can be integrated later.
+Use local data where static and connect dynamic event management to MongoDB Atlas with Mongoose.
 
 ## RESPONSIVENESS:
 Desktop must use asymmetric editorial layouts and sophisticated interactions.

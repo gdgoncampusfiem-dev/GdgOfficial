@@ -27,7 +27,7 @@ const col1: Testimonial[] = [
   },
   {
     quote:
-      "DevFest was my first proper tech event. The talks on Gemini and Flutter were dense but practical — I shipped a project two weeks later.",
+      "AMD × GDG Slingshot was my first proper campus tech event. The talks on Gemini and Flutter were dense but practical — I shipped a project two weeks later.",
     name: "Rounak Ghosh",
     role: "4th Year, CSE",
     initials: "RG",
@@ -104,7 +104,7 @@ function TestimonialCard({ item, idx }: { item: Testimonial; idx: number }) {
   return (
     <div
       key={idx}
-      className={`rounded-3xl p-6 border ${item.tint}`}
+      className={`rounded-2xl p-6 border ${item.tint}`}
     >
       <p className="text-sm md:text-base leading-relaxed">
         &ldquo;{item.quote}&rdquo;
@@ -154,7 +154,7 @@ export function Testimonials() {
         {/* Heading */}
         <div className="w-full flex flex-col items-center text-center mb-10 md:mb-14">
           <motion.h2
-            className="text-2xl sm:text-3xl md:text-[48px] whitespace-nowrap text-[#050505] leading-tight"
+            className="text-2xl sm:text-3xl md:text-[48px] sm:whitespace-nowrap text-[#050505] leading-tight"
             style={{ fontFamily: "'Product Sans', 'Google Sans', system-ui, -apple-system, sans-serif" }}
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}

@@ -58,6 +58,15 @@ function getDesktopServerSnapshot(): 3 | 4 {
   return 4;
 }
 
+function getIsDesktopSnapshot(): boolean {
+  if (typeof window === 'undefined') return true;
+  return window.innerWidth >= 1024;
+}
+
+function getIsDesktopServerSnapshot(): boolean {
+  return true;
+}
+
 /**
  * Editorial Date Formatter
  * Formats dates like "OCT 18, 2025" -> "18 OCT 25" for clean, minimalist presentation
@@ -128,6 +137,13 @@ export function GalleryMasonry({
     getDesktopColSnapshot,
     getDesktopServerSnapshot
   );
+  const isDesktopView = useSyncExternalStore(
+    subscribeResize,
+    getIsDesktopSnapshot,
+    getIsDesktopServerSnapshot
+  );
+  const MobileHeadingTag = isDesktopView ? 'p' : 'h1';
+  const DesktopHeadingTag = isDesktopView ? 'h1' : 'p';
 
   // Subtle Multi-Plane Scroll Parallax
   const { scrollYProgress } = useScroll({
@@ -831,7 +847,10 @@ export function GalleryMasonry({
           className={`text-center px-1 flex flex-col items-center ${!matchedEvent && !hasNoMatches && !committedTrimmedQuery ? 'pt-9 sm:pt-10 pb-6' : 'pt-2 pb-6'}`}
         >
 
-          <h1 className="text-[2rem] sm:text-4xl font-black text-[#050505] tracking-tight uppercase leading-[1.08] font-sans">
+          <MobileHeadingTag
+            aria-hidden={isDesktopView ? true : undefined}
+            className="text-[2rem] sm:text-4xl font-black text-[#050505] tracking-tight uppercase leading-[1.08] font-sans"
+          >
             {matchedEvent ? (
               renderEditorialSplitTitle(matchedEvent.name)
             ) : hasNoMatches ? (
@@ -850,7 +869,7 @@ export function GalleryMasonry({
                 />
               </span>
             )}
-          </h1>
+          </MobileHeadingTag>
           {(matchedEvent || hasNoMatches || committedTrimmedQuery) && (
             <>
               {!matchedEvent && (
@@ -885,10 +904,10 @@ export function GalleryMasonry({
                   duration: waitingForIntro ? 0 : 0.48,
                   ease: [0.19, 1, 0.22, 1],
                 }}
-                className="mt-3.5 px-4 py-2 rounded-xl border-2 border-[#050505] bg-white text-[#050505] shadow-[2.5px_2.5px_0px_#050505] active:translate-y-0.5 flex items-center gap-2 cursor-pointer transition-[box-shadow,background-color]"
+                className="mt-3.5 px-4 py-2 rounded-full border-[1.5px] border-[#050505] bg-white text-[#050505] shadow-[3px_3px_0px_#050505] hover:bg-[#050505] hover:text-[#F3F0E8] hover:shadow-[4px_4px_0px_#4285F4] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#050505] flex items-center gap-2 cursor-pointer transition-all"
                 aria-label="Open search"
               >
-                <Search className="w-3.5 h-3.5 text-[#050505]" />
+                <Search className="w-3.5 h-3.5" />
                 <span className="font-mono text-xs font-bold uppercase tracking-wider">
                   Search Events
                 </span>
@@ -1031,7 +1050,8 @@ export function GalleryMasonry({
                 >
 
                   {/* Heading - Larger editorial display scale when placed at top; compact inside jigsaw center */}
-                  <h1
+                  <DesktopHeadingTag
+                    aria-hidden={!isDesktopView ? true : undefined}
                     className={`text-[#050505] leading-[1.08] tracking-tight font-black uppercase mx-auto font-sans ${
                       desktopLayoutMode === 'jigsaw' ? 'max-w-lg' : 'max-w-4xl'
                     }`}
@@ -1062,7 +1082,7 @@ export function GalleryMasonry({
                         />
                       </span>
                     )}
-                  </h1>
+                  </DesktopHeadingTag>
                   {(matchedEvent || hasNoMatches || committedTrimmedQuery) && (
                     <>
                       {!matchedEvent && (
@@ -1100,14 +1120,14 @@ export function GalleryMasonry({
                       duration: waitingForIntro ? 0 : 0.48,
                       ease: [0.19, 1, 0.22, 1],
                     }}
-                    whileHover={{ y: -2, boxShadow: '4px 4px 0px #050505' }}
-                    whileTap={{ y: 0, boxShadow: '2px 2px 0px #050505' }}
-                    className="mt-3.5 px-4 py-2 rounded-xl border-2 border-[#050505] bg-white text-[#050505] shadow-[3px_3px_0px_#050505] flex items-center justify-center gap-2.5 group cursor-pointer transition-[box-shadow,background-color]"
+                    whileHover={{ y: -1, x: -1, boxShadow: '4px 4px 0px #4285F4' }}
+                    whileTap={{ y: 1, x: 1, boxShadow: '1px 1px 0px #050505' }}
+                    className="mt-3.5 px-5 py-2.5 rounded-full border-[1.5px] border-[#050505] bg-white text-[#050505] shadow-[3px_3px_0px_#050505] hover:bg-[#050505] hover:text-[#F3F0E8] flex items-center justify-center gap-2.5 group cursor-pointer transition-colors"
                     aria-label="Open event search"
                     title="Click to search events"
                   >
-                    <Search className="w-3.5 h-3.5 text-[#050505] group-hover:scale-110 transition-transform" />
-                    <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#050505]">
+                    <Search className="w-3.5 h-3.5 group-hover:scale-110 transition-transform" />
+                    <span className="font-mono text-xs font-bold uppercase tracking-wider">
                       Search Events
                     </span>
                   </motion.button>
@@ -1230,7 +1250,7 @@ export function GalleryMasonry({
                       <button
                         type="button"
                         onClick={() => setDesktopPagesShown((prev) => prev + 1)}
-                        className="px-5 py-2.5 rounded-xl border-2 border-[#050505] bg-white text-[#050505] font-mono text-xs font-bold uppercase tracking-wider shadow-[3px_3px_0px_#050505] hover:shadow-[1.5px_1.5px_0px_#050505] hover:translate-x-0.5 hover:translate-y-0.5 transition-all cursor-pointer inline-flex items-center gap-2"
+                        className="px-5 py-2.5 rounded-full border-[1.5px] border-[#050505] bg-white text-[#050505] font-mono text-xs font-bold uppercase tracking-wider shadow-[3px_3px_0px_#050505] hover:bg-[#050505] hover:text-[#F3F0E8] hover:shadow-[4px_4px_0px_#4285F4] hover:-translate-x-[1px] hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#050505] transition-all cursor-pointer inline-flex items-center gap-2"
                       >
                         <span>View More</span>
                         <ChevronDown className="w-3.5 h-3.5" />
@@ -1242,7 +1262,7 @@ export function GalleryMasonry({
                           setDesktopPagesShown(1);
                           desktopGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                         }}
-                        className="px-5 py-2.5 rounded-xl border-2 border-[#050505] bg-white text-[#050505] font-mono text-xs font-bold uppercase tracking-wider shadow-[3px_3px_0px_#050505] hover:shadow-[1.5px_1.5px_0px_#050505] hover:translate-x-0.5 hover:translate-y-0.5 transition-all cursor-pointer inline-flex items-center gap-2"
+                        className="px-5 py-2.5 rounded-full border-[1.5px] border-[#050505] bg-white text-[#050505] font-mono text-xs font-bold uppercase tracking-wider shadow-[3px_3px_0px_#050505] hover:bg-[#050505] hover:text-[#F3F0E8] hover:shadow-[4px_4px_0px_#4285F4] hover:-translate-x-[1px] hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#050505] transition-all cursor-pointer inline-flex items-center gap-2"
                       >
                         <span>Show Less</span>
                         <ChevronUp className="w-3.5 h-3.5" />

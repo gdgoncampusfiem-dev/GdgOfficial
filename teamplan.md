@@ -186,7 +186,7 @@ To save you hours of confusion, here is the honest current status of the project
 | 🚨 **1** | **Mobile "Under Development" Blocker** | `frontend/src/pages/_app.tsx` (Lines 28-34) | A full-screen black overlay blocks all mobile phone screens saying "Under Development". Needs responsive cleanup so mobile users can view the site! |
 | 🚨 **2** | **Dedicated `/events` Page Missing** | `frontend/src/pages/` | The Navbar links to `/events`, but there is currently no `events.tsx` page file. Clicking "Events" results in a 404. |
 | 🚨 **3** | **Homepage Dark Footer Missing** | `frontend/src/pages/index.tsx` (Line 25) | Currently has a placeholder blank `div` instead of the dark architectural footer using `kolkata-footer-art-rygb.png`. |
-| 🚨 **4** | **Backend Database Not Connected** | `backend/src/index.ts` | The backend only returns `"GDG Kolkata API is running"`. The Admin panel currently saves only to your browser's `localStorage`. Needs PostgreSQL + Prisma ORM to save data permanently. |
+| ✅ **4** | **Backend Database Connected (MongoDB Atlas)** | `backend/src/index.ts`, `frontend/src/lib/mongodb.ts` | Events CRUD + Core Team auth are wired to MongoDB Atlas via Mongoose (`backend/` Express server and Next.js `/api/*` routes). |
 | 🚨 **5** | **Next.js Security Upgrade** | `frontend/package.json` | Next.js 16.4.0 triggers an advisory recommendation during production builds. Running `next upgrade` will align this to the latest patch. |
 
 ---
@@ -580,7 +580,7 @@ The backend can be hosted for free/low cost on:
 > ```
 
 #### Q: "Where is the database stored right now?"
-> **Answer**: Right now, changes made in the `/admin` dashboard are saved in your browser's `localStorage`. Connecting Neon PostgreSQL + Prisma is on the roadmap (Phase 3).
+> **Answer**: Published/draft events and Core Team auth are stored permanently in **MongoDB Atlas** (`gdg_fiem`) via Mongoose in both `backend/` and Next.js `/api/*` routes. Legacy `/admin` prototype state still uses `localStorage`.
 
 ---
 
@@ -601,7 +601,7 @@ Here is our prioritized task list divided into actionable phases:
 - [ ] **Task 2.4**: Replace placeholder sponsor stories in `SponsorDeck.tsx` with authentic chapter testimonials.
 
 ### Phase 3: Backend & Database Connection (Week 3)
-- [ ] **Task 3.1**: Initialize **Prisma ORM** with Neon PostgreSQL in `backend/`.
+- [x] **Task 3.1**: Connect **Mongoose** with **MongoDB Atlas** (`gdg_fiem`) in `backend/` and Next.js `/api/*` routes.
 - [ ] **Task 3.2**: Create schemas for `Event`, `TeamMember`, `GalleryPhoto`, and `Inquiry`.
 - [ ] **Task 3.3**: Build CRUD endpoints in `backend/src/index.ts`.
 - [ ] **Task 3.4**: Connect `AdminContext.tsx` to read and write from the backend API instead of `localStorage`.

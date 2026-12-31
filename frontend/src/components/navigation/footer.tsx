@@ -4,6 +4,7 @@ import { useEffect, useRef, type MouseEvent } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/router';
+import { ChapterLogo } from '@/components/ui/ChapterLogo';
 import type Lenis from 'lenis';
 import { useLenis } from 'lenis/react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
@@ -394,26 +395,10 @@ export function Footer({ className, showSkyline = true }: FooterProps) {
             <Link
               href="/"
               onClick={(e) => handleInternalLinkClick(e, '/')}
-              className="inline-flex items-center gap-3 text-white hover:opacity-85 transition-opacity"
+              className="inline-flex items-center hover:opacity-85 transition-opacity"
               aria-label="GDG on Campus FIEM home"
             >
-              <span className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white p-1.5 shrink-0">
-                <Image
-                  src="/gdg-mark.png"
-                  alt="GDG on Campus FIEM logo"
-                  width={447}
-                  height={447}
-                  className="w-full h-full object-contain"
-                />
-              </span>
-              <span className="flex flex-col leading-tight">
-                <span className="text-base font-bold tracking-tight text-white">
-                  GDG on Campus
-                </span>
-                <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-white/50">
-                  Future Institute of Engineering &amp; Management
-                </span>
-              </span>
+              <ChapterLogo variant="dark" className="h-11 sm:h-12 w-auto" />
             </Link>
 
             <p className="mt-4 text-[15px] leading-relaxed text-white/60 max-w-[300px] font-light">

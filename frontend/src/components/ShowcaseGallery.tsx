@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import { useRef, useState } from 'react';
+import { memo, useRef, useState } from 'react';
 
 // Bigger, tighter cluster — exaggerated angles, varied sizes, no uniform grid
 const scatteredImages = [
@@ -83,7 +83,7 @@ const floatVariants = (delay: number) => ({
   },
 });
 
-function Img({ img, index }: { img: typeof scatteredImages[0]; index: number }) {
+const Img = memo(function Img({ img, index }: { img: typeof scatteredImages[0]; index: number }) {
   const revealVariants = {
     hidden: { opacity: 0, scale: 0.8, rotate: img.rotate - 10 },
     visible: { 
@@ -114,13 +114,14 @@ function Img({ img, index }: { img: typeof scatteredImages[0]; index: number }) 
           src={img.src}
           alt="Community event showcase"
           fill
+          quality={75}
           sizes="(max-width: 768px) 30vw, 20vw"
           className="object-cover filter contrast-105 transition-transform duration-700 group-hover:scale-110"
         />
       </motion.div>
     </motion.div>
   );
-}
+});
 
 export function ShowcaseGallery() {
   const containerRef = useRef<HTMLDivElement>(null);

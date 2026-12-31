@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 
 export const CreativesVisual = () => (
-  <div className="relative w-full aspect-square md:aspect-[4/3] bg-[#F8F9FA] overflow-hidden flex items-center justify-center group border-[3px] border-[#050505] shadow-[6px_6px_0px_#050505]">
+  <div className="relative w-full aspect-square md:aspect-[4/3] rounded-2xl bg-[#F8F9FA] overflow-hidden flex items-center justify-center group border-[1.5px] border-[#050505] shadow-[4px_4px_0px_#050505]">
     {/* Design Canvas Grid */}
     <div 
       className="absolute inset-0 opacity-20"
@@ -16,7 +16,7 @@ export const CreativesVisual = () => (
       transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
       className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-20"
     >
-      <div className="w-10 md:w-12 bg-white border-[3px] border-[#050505] shadow-[4px_4px_0px_#050505] rounded-full py-4 flex flex-col gap-3 items-center group-hover:-translate-y-6 transition-transform duration-500">
+      <div className="w-10 md:w-12 bg-white border-[1.5px] border-[#050505] shadow-[3px_3px_0px_#050505] rounded-full py-4 flex flex-col gap-3 items-center group-hover:-translate-y-6 transition-transform duration-500">
         <div className="w-5 h-5 rounded-full border-[2px] border-[#050505] bg-[#050505]" />
         <div className="w-5 h-5 border-[2px] border-[#050505] hover:bg-[#EA4335] transition-colors cursor-pointer" />
         <div className="w-5 h-5 rounded-full border-[2px] border-[#050505] hover:bg-[#4285F4] transition-colors cursor-pointer" />
@@ -33,7 +33,7 @@ export const CreativesVisual = () => (
       transition={{ type: "spring", stiffness: 100, delay: 0.4 }}
       className="relative z-10"
     >
-      <div className="w-32 h-32 md:w-48 md:h-48 bg-[#EA4335] border-[3px] border-[#050505] group-hover:rotate-[15deg] group-hover:scale-110 transition-transform duration-700 ease-out relative">
+      <div className="w-32 h-32 md:w-48 md:h-48 rounded-2xl bg-[#EA4335] border-[1.5px] border-[#050505] group-hover:rotate-[15deg] group-hover:scale-110 transition-transform duration-700 ease-out relative">
         {/* Transform Handles */}
         <div className="absolute -top-2 -left-2 w-4 h-4 bg-white border-[2px] border-[#4285F4] z-20" />
         <div className="absolute -top-2 -right-2 w-4 h-4 bg-white border-[2px] border-[#4285F4] z-20" />
@@ -80,11 +80,11 @@ export const CreativesVisual = () => (
       transition={{ duration: 0.6, delay: 0.6, ease: "easeOut" }}
       className="absolute bottom-6 md:bottom-8 right-6 md:right-8 z-20"
     >
-      <div className="bg-white border-[3px] border-[#050505] shadow-[6px_6px_0px_#050505] p-2 flex gap-2 group-hover:shadow-[2px_2px_0px_#050505] group-hover:translate-x-1 group-hover:translate-y-1 transition-all">
-        <div className="w-6 h-6 md:w-8 md:h-8 bg-[#EA4335] border-[2px] border-[#050505]" />
-        <div className="w-6 h-6 md:w-8 md:h-8 bg-[#FBBC04] border-[2px] border-[#050505]" />
-        <div className="w-6 h-6 md:w-8 md:h-8 bg-[#34A853] border-[2px] border-[#050505]" />
-        <div className="w-6 h-6 md:w-8 md:h-8 bg-[#4285F4] border-[2px] border-[#050505] relative after:content-[''] after:absolute after:inset-0 after:m-auto after:w-2 after:h-2 after:bg-white after:rounded-full" />
+      <div className="bg-white rounded-xl border-[1.5px] border-[#050505] shadow-[4px_4px_0px_#050505] p-2 flex gap-2 group-hover:shadow-[2px_2px_0px_#050505] group-hover:translate-x-1 group-hover:translate-y-1 transition-all">
+        <div className="w-6 h-6 md:w-8 md:h-8 rounded-lg bg-[#EA4335] border-[1.5px] border-[#050505]" />
+        <div className="w-6 h-6 md:w-8 md:h-8 rounded-lg bg-[#FBBC04] border-[1.5px] border-[#050505]" />
+        <div className="w-6 h-6 md:w-8 md:h-8 rounded-lg bg-[#34A853] border-[1.5px] border-[#050505]" />
+        <div className="w-6 h-6 md:w-8 md:h-8 rounded-lg bg-[#4285F4] border-[1.5px] border-[#050505] relative after:content-[''] after:absolute after:inset-0 after:m-auto after:w-2 after:h-2 after:bg-white after:rounded-full" />
       </div>
     </motion.div>
   </div>

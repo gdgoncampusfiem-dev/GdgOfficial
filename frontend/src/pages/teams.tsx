@@ -1,8 +1,17 @@
-import Head from 'next/head';
-import Image from 'next/image';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AlertCircle, X } from 'lucide-react';
 import { Navbar } from '@/components/navigation/Navbar';
+import { SeoHead } from '@/components/seo/SeoHead';
+import {
+  absoluteUrl,
+  buildBreadcrumbSchema,
+  ORGANIZATION_ID,
+  WEBSITE_ID,
+} from '@/lib/seo';
 import { FacultySpotlight } from '@/components/team/FacultySpotlight';
 import { DomainWaveConveyor } from '@/components/team/DomainWaveConveyor';
+import { SocialPlatform, TeamCard } from '@/components/team/TeamCard';
 import {
   teacherMentor,
   organizers,
@@ -20,6 +29,19 @@ interface DomainSectionConfig {
   layout: 'grid' | 'wave';
   speedPxPerSec?: number;
 }
+
+interface LinkErrorToast {
+  id: number;
+  message: string;
+}
+
+const HERO_LINE_1 = 'Meet Our';
+const HERO_LINE_2 = 'Team.';
+const TOTAL_HERO_CHARS = HERO_LINE_1.length + HERO_LINE_2.length;
+const CHAR_INTERVAL_MS = 78;
+const INITIAL_DELAY_MS = 280;
+const REVEAL_PAUSE_MS = 140;
+const EDITORIAL_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 const DOMAIN_SECTIONS: DomainSectionConfig[] = [
   {
@@ -67,31 +89,276 @@ const DOMAIN_SECTIONS: DomainSectionConfig[] = [
   },
 ];
 
+const TEAMS_SCHEMAS = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: 'Team | GDG on Campus FIEM',
+    description:
+      'Meet the Faculty Coordinator, Organizers, and domain teams powering GDG on Campus FIEM.',
+    url: absoluteUrl('/teams'),
+    isPartOf: { '@id': WEBSITE_ID },
+    mainEntity: { '@id': ORGANIZATION_ID },
+    mentions: [...teacherMentor, ...organizers].map((member) => ({
+      '@type': 'Person',
+      name: member.name,
+      jobTitle: member.role,
+      affiliation: { '@id': ORGANIZATION_ID },
+    })),
+  },
+  buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Team', path: '/teams' },
+  ]),
+];
+
 export default function Teams() {
+  const [pinnedFlipKey, setPinnedFlipKey] = useState<string | null>(null);
+  const [hoverFlipKey, setHoverFlipKey] = useState<string | null>(null);
+  const [autoResumeNonce, setAutoResumeNonce] = useState(0);
+  const [typedCount, setTypedCount] = useState(0);
+  const [cursorVisible, setCursorVisible] = useState(true);
+  const [heroTyped, setHeroTyped] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
+  const [toast, setToast] = useState<LinkErrorToast | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Typewriter hero intro matching the Sponsors page
+  useEffect(() => {
+    if (shouldReduceMotion) {
+      const immediateTimer = window.setTimeout(() => {
+        setTypedCount(TOTAL_HERO_CHARS);
+        setCursorVisible(false);
+        setHeroTyped(true);
+      }, 0);
+      return () => window.clearTimeout(immediateTimer);
+    }
+
+    const cursorTimer = window.setInterval(() => {
+      setCursorVisible((v) => !v);
+    }, 480);
+
+    let intervalId: number | null = null;
+    let revealTimer: number | null = null;
+    const startTimer = window.setTimeout(() => {
+      let current = 0;
+      intervalId = window.setInterval(() => {
+        current += 1;
+        setTypedCount(current);
+        if (current >= TOTAL_HERO_CHARS) {
+          if (intervalId) window.clearInterval(intervalId);
+          window.clearInterval(cursorTimer);
+          setCursorVisible(false);
+          revealTimer = window.setTimeout(() => {
+            setHeroTyped(true);
+          }, REVEAL_PAUSE_MS);
+        }
+      }, CHAR_INTERVAL_MS);
+    }, INITIAL_DELAY_MS);
+
+    return () => {
+      window.clearTimeout(startTimer);
+      window.clearInterval(cursorTimer);
+      if (intervalId) window.clearInterval(intervalId);
+      if (revealTimer) window.clearTimeout(revealTimer);
+    };
+  }, [shouldReduceMotion]);
+
+  const isTypingComplete = typedCount >= TOTAL_HERO_CHARS;
+  const line1Typed = HERO_LINE_1.slice(0, Math.min(typedCount, HERO_LINE_1.length));
+  const line2Count = Math.max(0, typedCount - HERO_LINE_1.length);
+  const line2Typed = HERO_LINE_2.slice(0, line2Count);
+  const onSecondLine = typedCount > HERO_LINE_1.length;
+  const cursorColor = ['#4285F4', '#EA4335', '#F9AB00', '#34A853'][
+    Math.floor(typedCount / 3) % 4
+  ];
+
+  const activeFlippedKey = pinnedFlipKey ?? hoverFlipKey;
+
+  const dismissToast = useCallback(() => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setToast(null);
+  }, []);
+
+  const handleMissingLink = useCallback((memberName: string, platform: SocialPlatform) => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    setToast({
+      id: Date.now(),
+      message: `${platform} link is not available for ${memberName}.`,
+    });
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, 3500);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handlePinOpen = useCallback((key: string) => {
+    setPinnedFlipKey((prev) => (prev === key ? null : key));
+  }, []);
+
+  const handleFlipBack = useCallback((key: string) => {
+    setPinnedFlipKey((prev) => (prev === key ? null : prev));
+    setHoverFlipKey((prev) => (prev === key ? null : prev));
+  }, []);
+
+  const handleHoverStart = useCallback((key: string) => {
+    setHoverFlipKey(key);
+  }, []);
+
+  const handleHoverEnd = useCallback((key: string) => {
+    setHoverFlipKey((prev) => (prev === key ? null : prev));
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setPinnedFlipKey(null);
+        setHoverFlipKey(null);
+        dismissToast();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [dismissToast]);
+
+  // Flip any open card back and resume the marquee when clicking outside all cards
+  useEffect(() => {
+    if (!activeFlippedKey) return;
+
+    const handlePointerDownOutside = (e: PointerEvent) => {
+      const target = e.target as Element | null;
+      if (target?.closest('[data-team-card]') || target?.closest('[data-team-toast]')) {
+        return;
+      }
+      setPinnedFlipKey(null);
+      setHoverFlipKey(null);
+      setAutoResumeNonce((prev) => prev + 1);
+    };
+
+    document.addEventListener('pointerdown', handlePointerDownOutside);
+    return () => document.removeEventListener('pointerdown', handlePointerDownOutside);
+  }, [activeFlippedKey]);
+
   return (
     <>
-      <Head>
-        <title>Team | GDGoc FIEM</title>
-        <meta
-          name="description"
-          content="Meet the Faculty Coordinator, Organizers, and domain teams powering Google Developer Group on Campus FIEM, Kolkata."
-        />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-      </Head>
+      <SeoHead
+        title="Team | GDG on Campus FIEM"
+        description="Meet the Faculty Coordinator, Organizers, and Tech, Graphics, PR & Outreach, and Event Management leads powering GDG on Campus FIEM."
+        canonicalPath="/teams"
+        themeColor="#FAF8F4"
+        structuredData={TEAMS_SCHEMAS}
+      />
 
       <main className="relative min-h-screen bg-[#FAF8F4] font-sans selection:bg-[#050505] selection:text-[#F3F0E8] overflow-x-clip">
         <Navbar theme="light" />
 
+        {/* Subtle Architectural Grid + Soft Ambient Glow behind the Hero */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[30rem] opacity-30"
+          style={{
+            backgroundImage:
+              'linear-gradient(rgba(5,5,5,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(5,5,5,0.12) 1px, transparent 1px)',
+            backgroundSize: '4rem 4rem',
+            maskImage: 'linear-gradient(to bottom, black, transparent 92%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, black, transparent 92%)',
+          }}
+        />
+        <motion.div
+          aria-hidden="true"
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: heroTyped ? 1 : 0.4, scale: heroTyped ? 1 : 0.94 }}
+          transition={{ duration: 1.1, ease: EDITORIAL_EASE }}
+          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[36rem] sm:w-[54rem] h-[24rem] rounded-full blur-3xl"
+          style={{
+            background:
+              'radial-gradient(circle at 35% 45%, rgba(66,133,244,0.10), rgba(249,171,0,0.07) 45%, transparent 72%)',
+          }}
+        />
+
         <div className="relative z-10 pt-28 md:pt-36 pb-20">
-          {/* Clean Editorial Hero */}
+          {/* Clean Editorial Hero with Sponsors-style Typewriter Intro */}
           <header className="max-w-[1360px] mx-auto px-4 sm:px-6 md:px-12 mb-14 md:mb-20 mt-4">
-            <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black text-[#050505] tracking-tighter mb-4 uppercase leading-[0.92]">
-              Meet Our Team.
-            </h1>
-            <p className="text-base sm:text-lg md:text-xl text-[#575550] max-w-xl font-normal leading-relaxed">
+            <motion.h1
+              aria-label="Meet Our Team."
+              initial={{ opacity: 0.92 }}
+              animate={{ scale: isTypingComplete ? 1 : 0.992, opacity: 1 }}
+              transition={{ duration: 0.5, ease: EDITORIAL_EASE }}
+              style={{ transformOrigin: 'left center' }}
+              className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl text-[#050505] tracking-tighter mb-5 uppercase leading-[0.94]"
+            >
+              <span aria-hidden="true" className="font-light subheading-words">
+                {line1Typed}
+                {!onSecondLine && !isTypingComplete && (
+                  <span
+                    className="inline-block w-[0.065em] h-[0.82em] ml-1.5 align-middle rounded-full transition-opacity duration-150"
+                    style={{
+                      backgroundColor: cursorColor,
+                      opacity: cursorVisible ? 1 : 0,
+                    }}
+                  />
+                )}
+              </span>
+              <br />
+              <span aria-hidden="true" className="font-black subheading-last">
+                {line2Typed || '\u200B'}
+                {onSecondLine && !isTypingComplete && (
+                  <span
+                    className="inline-block w-[0.065em] h-[0.82em] ml-1.5 align-middle rounded-full transition-opacity duration-150"
+                    style={{
+                      backgroundColor: cursorColor,
+                      opacity: cursorVisible ? 1 : 0,
+                    }}
+                  />
+                )}
+              </span>
+            </motion.h1>
+
+            {/* Google 4-color accent rule sweeping across as typing finishes */}
+            <motion.div
+              aria-hidden="true"
+              initial={{ scaleX: 0, opacity: 0 }}
+              animate={{
+                scaleX: isTypingComplete ? 1 : 0,
+                opacity: isTypingComplete ? 1 : 0,
+              }}
+              transition={{ duration: 0.72, ease: EDITORIAL_EASE }}
+              style={{
+                transformOrigin: 'left center',
+                background:
+                  'linear-gradient(90deg, #4285F4 0%, #EA4335 33%, #F9AB00 66%, #34A853 100%)',
+              }}
+              className="h-[3.5px] w-32 sm:w-48 rounded-full mb-5"
+            />
+
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: heroTyped ? 1 : 0, y: heroTyped ? 0 : 16 }}
+              transition={{ duration: 0.82, ease: EDITORIAL_EASE }}
+              className="text-base sm:text-lg md:text-xl text-[#575550] max-w-xl font-normal leading-relaxed"
+            >
               The builders, designers, and organizers behind GDG on Campus FIEM.
-            </p>
+            </motion.p>
           </header>
+
+          <motion.div
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: heroTyped ? 1 : 0, y: heroTyped ? 0 : 22 }}
+            transition={{ duration: 0.9, delay: heroTyped ? 0.14 : 0, ease: EDITORIAL_EASE }}
+          >
 
           {/* Faculty Coordinator */}
           <section
@@ -105,9 +372,22 @@ export default function Teams() {
               <span className="font-light text-[#050505]">Faculty </span>
               <span className="font-black text-[#4285F4]">Coordinator</span>
             </h2>
-            {teacherMentor.map((member) => (
-              <FacultySpotlight key={member.id} member={member} />
-            ))}
+            {teacherMentor.map((member) => {
+              const cardKey = `faculty-${member.id}`;
+              return (
+                <FacultySpotlight
+                  key={cardKey}
+                  member={member}
+                  cardKey={cardKey}
+                  isFlipped={activeFlippedKey === cardKey}
+                  onPinOpen={handlePinOpen}
+                  onFlipBack={handleFlipBack}
+                  onHoverStart={handleHoverStart}
+                  onHoverEnd={handleHoverEnd}
+                  onMissingLink={handleMissingLink}
+                />
+              );
+            })}
           </section>
 
           {/* Organizers & Domain Sections */}
@@ -124,32 +404,93 @@ export default function Teams() {
                 {section.layout === 'wave' ? (
                   <DomainWaveConveyor
                     members={section.members}
+                    instancePrefix={section.id}
                     speedPxPerSec={section.speedPxPerSec}
+                    activeFlippedKey={activeFlippedKey}
+                    autoResumeNonce={autoResumeNonce}
+                    onPinOpen={handlePinOpen}
+                    onFlipBack={handleFlipBack}
+                    onHoverStart={handleHoverStart}
+                    onHoverEnd={handleHoverEnd}
+                    onMissingLink={handleMissingLink}
                   />
                 ) : (
-                  <div className="max-w-4xl mx-auto px-4 sm:px-6 grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-6 lg:gap-7">
-                    {section.members.map((member, idx) => (
-                      <div
-                        key={member.id}
-                        className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-white border border-black/10 shadow-[0_4px_16px_rgba(0,0,0,0.05)] hover:-translate-y-1 transition-transform duration-200"
-                      >
-                        <Image
-                          src={member.imageUrl}
-                          alt={`${member.name} — ${member.role}`}
-                          fill
-                          priority={section.id === 'organizers' && idx < 3}
-                          quality={90}
-                          sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 270px"
-                          className="object-cover"
-                        />
-                      </div>
-                    ))}
-                  </div>
+                  <>
+                    {/* Mobile (< 640px): Moving wave marquee */}
+                    <div className="sm:hidden">
+                      <DomainWaveConveyor
+                        members={section.members}
+                        instancePrefix={`${section.id}-mobile`}
+                        speedPxPerSec={46}
+                        activeFlippedKey={activeFlippedKey}
+                        autoResumeNonce={autoResumeNonce}
+                        onPinOpen={handlePinOpen}
+                        onFlipBack={handleFlipBack}
+                        onHoverStart={handleHoverStart}
+                        onHoverEnd={handleHoverEnd}
+                        onMissingLink={handleMissingLink}
+                      />
+                    </div>
+
+                    {/* Tablet / Desktop (>= 640px): Clean 3-column grid */}
+                    <div className="hidden sm:grid max-w-4xl mx-auto px-4 sm:px-6 py-3 sm:grid-cols-3 gap-4 sm:gap-7 lg:gap-8">
+                      {section.members.map((member, idx) => {
+                        const cardKey = `${section.id}-${member.id}`;
+                        return (
+                          <TeamCard
+                            key={cardKey}
+                            member={member}
+                            cardKey={cardKey}
+                            isFlipped={activeFlippedKey === cardKey}
+                            onPinOpen={handlePinOpen}
+                            onFlipBack={handleFlipBack}
+                            onHoverStart={handleHoverStart}
+                            onHoverEnd={handleHoverEnd}
+                            onMissingLink={handleMissingLink}
+                            priority={section.id === 'organizers' && idx < 3}
+                            sizes="(max-width: 1024px) 30vw, 270px"
+                            aspectClass="aspect-[4/5]"
+                          />
+                        );
+                      })}
+                    </div>
+                  </>
                 )}
               </section>
             ))}
           </div>
+          </motion.div>
         </div>
+
+        {/* Missing Social Link Error Toast */}
+        <AnimatePresence>
+          {toast && (
+            <motion.div
+              key={toast.id}
+              data-team-toast=""
+              role="alert"
+              aria-live="polite"
+              initial={{ opacity: 0, y: 20, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.96 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[100] w-auto max-w-[calc(100vw-2rem)] sm:max-w-md flex items-center gap-3 px-4 py-3 rounded-xl bg-[#0B0A0E] text-white border-2 border-[#050505] shadow-[4px_4px_0px_#EA4335]"
+            >
+              <AlertCircle className="w-4 h-4 text-[#EA4335] shrink-0" aria-hidden="true" />
+              <p className="font-mono text-xs sm:text-[13px] font-medium leading-snug">
+                {toast.message}
+              </p>
+              <button
+                type="button"
+                onClick={dismissToast}
+                aria-label="Dismiss message"
+                className="p-1 rounded-md text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
     </>
   );

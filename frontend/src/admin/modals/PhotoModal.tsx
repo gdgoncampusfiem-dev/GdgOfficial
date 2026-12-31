@@ -23,7 +23,7 @@ export function PhotoModal({
   const [location, setLocation] = useState('Main Auditorium');
   const [aspect, setAspect] = useState<'aspect-[3/4]' | 'aspect-[4/3]' | 'aspect-[16/9]' | 'aspect-square'>('aspect-[16/9]');
   const [accentColor, setAccentColor] = useState<'blue' | 'red' | 'yellow' | 'green'>('blue');
-  const [eventName, setEventName] = useState('DevFest Kolkata 2025');
+  const [eventName, setEventName] = useState('AMD × GDG Slingshot');
   const [isShowcase, setIsShowcase] = useState(false);
 
   useEffect(() => {
@@ -47,7 +47,7 @@ export function PhotoModal({
       setLocation('Main Auditorium');
       setAspect('aspect-[16/9]');
       setAccentColor('blue');
-      setEventName('DevFest Kolkata 2025');
+      setEventName('AMD × GDG Slingshot');
       setIsShowcase(false);
     }
   }, [photoToEdit, isOpen]);

@@ -1,11 +1,10 @@
-@import url('https://fonts.cdnfonts.com/css/product-sans');
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @font-face {
   font-family: 'Product Sans Thin';
   font-style: normal;
   font-weight: 200;
+  font-display: swap;
   src: url('https://fonts.cdnfonts.com/s/14955/ProductSans-Thin.woff') format('woff'), local('Product Sans Thin');
 }
 
@@ -13,6 +12,7 @@
   font-family: 'Product Sans Light';
   font-style: normal;
   font-weight: 300;
+  font-display: swap;
   src: url('https://fonts.cdnfonts.com/s/14955/ProductSans-Light.woff') format('woff'), local('Product Sans Light');
 }
 
@@ -20,6 +20,7 @@
   font-family: 'Product Sans';
   font-style: normal;
   font-weight: 200;
+  font-display: swap;
   src: url('https://fonts.cdnfonts.com/s/14955/ProductSans-Thin.woff') format('woff'), local('Product Sans Thin');
 }
 
@@ -27,6 +28,7 @@
   font-family: 'Product Sans';
   font-style: normal;
   font-weight: 300;
+  font-display: swap;
   src: url('https://fonts.cdnfonts.com/s/14955/ProductSans-Light.woff') format('woff'), local('Product Sans Light');
 }
 
@@ -34,6 +36,7 @@
   font-family: 'Product Sans';
   font-style: normal;
   font-weight: 400;
+  font-display: swap;
   src: url('https://fonts.cdnfonts.com/s/14955/ProductSans-Regular.woff') format('woff'), local('Product Sans Regular'), local('Product Sans');
 }
 
@@ -41,6 +44,7 @@
   font-family: 'Product Sans';
   font-style: italic;
   font-weight: 400;
+  font-display: swap;
   src: local('Product Sans Italic'), url('https://fonts.cdnfonts.com/s/14955/ProductSans-Italic.woff') format('woff');
 }
 
@@ -48,6 +52,7 @@
   font-family: 'Product Sans';
   font-style: normal;
   font-weight: 700;
+  font-display: swap;
   src: local('Product Sans Bold'), url('https://fonts.cdnfonts.com/s/14955/ProductSans-Bold.woff') format('woff');
 }
 
@@ -55,6 +60,7 @@
   font-family: 'Product Sans';
   font-style: normal;
   font-weight: 900;
+  font-display: swap;
   src: local('Product Sans Black'), url('https://fonts.cdnfonts.com/s/14955/ProductSans-Black.woff') format('woff');
 }
 
@@ -95,7 +101,7 @@
 @theme {
   --font-sans: 'Product Sans', 'Google Sans', system-ui, -apple-system, sans-serif;
   --font-product: 'Product Sans', 'Google Sans', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --font-mono: var(--font-jetbrains-mono), 'JetBrains Mono', 'Fira Code', monospace;
 
   /* ── Existing brand tokens ── */
   --color-warm-white: #F3F0E8;
@@ -211,6 +217,15 @@ body {
   overscroll-behavior-y: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #4285f4;
+  outline-offset: 2px;
 }
 
 /* Global body, description, and paragraph typography - Product Sans Light (Reduced Weight) */

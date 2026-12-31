@@ -73,7 +73,7 @@ export function AnnouncementsTab() {
             required
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="e.g. DevFest Kolkata 2025 tickets are now live!"
+            placeholder="e.g. Registrations for CloudCraft FIEM are now open!"
             className="w-full bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-gray-400"
           />
         </div>

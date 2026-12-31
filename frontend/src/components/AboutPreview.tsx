@@ -1,9 +1,23 @@
+import dynamic from 'next/dynamic';
 import { WhoAreWe } from './WhoAreWe';
 import { AboutStats } from './AboutStats';
-import { OurFlagshipEvents } from './ourflagshipevents';
-import { RecentEvents } from './RecentEvents';
-import { OurSponsors } from './OurSponsors';
-import { Testimonials } from './testimonials';
+
+const RecentEvents = dynamic(
+  () => import('./RecentEvents').then((m) => m.RecentEvents),
+  { ssr: true },
+);
+const OurFlagshipEvents = dynamic(
+  () => import('./ourflagshipevents').then((m) => m.OurFlagshipEvents),
+  { ssr: true },
+);
+const Testimonials = dynamic(
+  () => import('./testimonials').then((m) => m.Testimonials),
+  { ssr: true },
+);
+const OurSponsors = dynamic(
+  () => import('./OurSponsors').then((m) => m.OurSponsors),
+  { ssr: true },
+);
 
 export function AboutPreview() {
   return (

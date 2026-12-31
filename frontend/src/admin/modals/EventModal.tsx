@@ -129,7 +129,7 @@ export function EventModal({
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. DevFest Kolkata 2025"
+              placeholder="e.g. CloudCraft FIEM"
               className="w-full bg-white border border-gray-300 rounded-lg px-3 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-black font-sans"
             />
           </div>

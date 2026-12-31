@@ -1,18 +1,41 @@
-import Head from 'next/head';
+import dynamic from 'next/dynamic';
 import { useState, useEffect, useRef } from 'react';
 import { Navbar } from '@/components/navigation/Navbar';
+import { SeoHead } from '@/components/seo/SeoHead';
+import {
+  absoluteUrl,
+  buildBreadcrumbSchema,
+  ORGANIZATION_ID,
+  WEBSITE_ID,
+} from '@/lib/seo';
 import { motion } from 'framer-motion';
 
 import { TechVisual } from '@/components/domains/TechDomain';
-import { TechDomainModal } from '@/components/domains/TechDomainModal';
-import { CreativeDomainModal } from '@/components/domains/CreativeDomainModal';
-import { OutreachDomainModal } from '@/components/domains/OutreachDomainModal';
-import { EventsDomainModal } from '@/components/domains/EventsDomainModal';
-import { PhotographyDomainModal } from '@/components/domains/PhotographyDomainModal';
 import { CreativesVisual } from '@/components/domains/CreativesDomain';
 import { OutreachVisual } from '@/components/domains/OutreachDomain';
 import { EventsVisual } from '@/components/domains/EventsDomain';
 import { PhotographyVisual } from '@/components/domains/PhotographyDomain';
+
+const TechDomainModal = dynamic(
+  () => import('@/components/domains/TechDomainModal').then((m) => m.TechDomainModal),
+  { ssr: false },
+);
+const CreativeDomainModal = dynamic(
+  () => import('@/components/domains/CreativeDomainModal').then((m) => m.CreativeDomainModal),
+  { ssr: false },
+);
+const OutreachDomainModal = dynamic(
+  () => import('@/components/domains/OutreachDomainModal').then((m) => m.OutreachDomainModal),
+  { ssr: false },
+);
+const EventsDomainModal = dynamic(
+  () => import('@/components/domains/EventsDomainModal').then((m) => m.EventsDomainModal),
+  { ssr: false },
+);
+const PhotographyDomainModal = dynamic(
+  () => import('@/components/domains/PhotographyDomainModal').then((m) => m.PhotographyDomainModal),
+  { ssr: false },
+);
 
 // --- Data ---
 
@@ -136,10 +159,13 @@ const DomainRow = ({
     <section id={`domain-${domain.id}`} className={`relative w-full py-20 md:py-32 border-t-[3px] border-[#050505] transition-colors duration-700 ${domain.bgColor} overflow-hidden`}>
 
       {/* Massive Background Watermark */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none w-full flex justify-center items-center opacity-[0.03] z-0">
-        <h2 className="text-[12rem] sm:text-[20rem] md:text-[28rem] lg:text-[40rem] font-black uppercase text-[#050505] tracking-tighter whitespace-nowrap leading-none">
+      <div
+        aria-hidden="true"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none w-full flex justify-center items-center opacity-[0.03] z-0"
+      >
+        <span className="text-[12rem] sm:text-[20rem] md:text-[28rem] lg:text-[40rem] font-black uppercase text-[#050505] tracking-tighter whitespace-nowrap leading-none">
           {domain.watermark}
-        </h2>
+        </span>
       </div>
 
       <div className={`relative z-10 max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-24 items-center`}>
@@ -226,7 +252,7 @@ const DomainRow = ({
                     aria-haspopup="dialog"
                     aria-expanded={selectedSubDomain === tech}
                     aria-label={`Open ${tech} domain information modal`}
-                    className={`group relative inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-black uppercase tracking-wider text-[#050505] border-[2px] border-[#050505] bg-white shadow-[2px_2px_0px_#050505] ${hoverShadowClass} hover:bg-[#FAF9F5] active:shadow-[1px_1px_0px_#050505] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285F4] focus-visible:ring-offset-2 select-none`}
+                    className={`group relative inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider text-[#050505] border-[1.5px] border-[#050505] bg-white shadow-[3px_3px_0px_#050505] ${hoverShadowClass} hover:bg-[#FAF9F5] active:shadow-[1px_1px_0px_#050505] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285F4] focus-visible:ring-offset-2 select-none`}
                   >
                     <span>{tech}</span>
                     <span
@@ -396,10 +422,10 @@ const TypewriterHero = ({ onSlidUp }: { onSlidUp?: () => void }) => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
         >
-          <h1 className="text-5xl sm:text-7xl md:text-[9rem] font-black text-[#050505] tracking-tighter mb-8 uppercase leading-[0.85] min-h-[2.5em] md:min-h-[2em]">
+          <p className="text-5xl sm:text-7xl md:text-[9rem] font-black text-[#050505] tracking-tighter mb-8 uppercase leading-[0.85] min-h-[2.5em] md:min-h-[2em]">
             {parts[0]}<br />{parts.slice(1).join(' ')}
             <span className={`${cursorVisible ? 'opacity-100' : 'opacity-0'} text-[#EA4335]`}>_</span>
-          </h1>
+          </p>
 
           <motion.p
             initial={{ opacity: 0, y: 12 }}
@@ -417,17 +443,50 @@ const TypewriterHero = ({ onSlidUp }: { onSlidUp?: () => void }) => {
 
 // --- Page Component ---
 
+const DOMAINS_SCHEMAS = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Domains | GDG on Campus FIEM',
+    description:
+      'Five specialized community domains at GDG on Campus FIEM: Tech Domain, Creative Design, PR & Outreach, Event Management, and Photography & Media.',
+    url: absoluteUrl('/domains'),
+    isPartOf: { '@id': WEBSITE_ID },
+    about: { '@id': ORGANIZATION_ID },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: DOMAINS.map((domain, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        item: {
+          '@type': 'Thing',
+          name: domain.title.join(' '),
+          description: domain.description,
+          url: absoluteUrl(`/domains#domain-${domain.id}`),
+        },
+      })),
+    },
+  },
+  buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Domains', path: '/domains' },
+  ]),
+];
+
 export default function Domains() {
   const [isSlidUp, setIsSlidUp] = useState(false);
 
   return (
     <>
-      <Head>
-        <title>Domains | GDG on Campus FIEM</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-      </Head>
+      <SeoHead
+        title="Domains | GDG on Campus FIEM"
+        description="Explore the five student domains driving GDG on Campus FIEM: Tech Domain, Creative Design, PR & Outreach, Event Management, and Photography & Media."
+        canonicalPath="/domains"
+        structuredData={DOMAINS_SCHEMAS}
+      />
 
       <main className="relative min-h-screen bg-[#F3F0E8] font-sans selection:bg-[#050505] selection:text-[#F3F0E8] overflow-x-clip">
+        <h1 className="sr-only">Domains at GDG on Campus FIEM</h1>
 
         <Navbar theme="light" />
 
