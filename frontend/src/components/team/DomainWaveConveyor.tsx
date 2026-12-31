@@ -101,7 +101,8 @@ export function DomainWaveConveyor({
     return () => observer.disconnect();
   }, []);
 
-  const loopMembers = [...members, ...members];
+  const baseMembers = members.length <= 4 ? [...members, ...members] : members;
+  const loopMembers = [...baseMembers, ...baseMembers];
   const cardKeys = loopMembers.map((member, idx) => `${instancePrefix}-${member.id}-${idx}`);
   const cardKeysRef = useRef<string[]>(cardKeys);
 

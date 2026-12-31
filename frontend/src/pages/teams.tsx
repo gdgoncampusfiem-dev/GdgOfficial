@@ -269,27 +269,46 @@ export default function Teams() {
                     onMissingLink={handleMissingLink}
                   />
                 ) : (
-                  <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3 grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-7 lg:gap-8">
-                    {section.members.map((member, idx) => {
-                      const cardKey = `${section.id}-${member.id}`;
-                      return (
-                        <TeamCard
-                          key={cardKey}
-                          member={member}
-                          cardKey={cardKey}
-                          isFlipped={activeFlippedKey === cardKey}
-                          onPinOpen={handlePinOpen}
-                          onFlipBack={handleFlipBack}
-                          onHoverStart={handleHoverStart}
-                          onHoverEnd={handleHoverEnd}
-                          onMissingLink={handleMissingLink}
-                          priority={section.id === 'organizers' && idx < 3}
-                          sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 270px"
-                          aspectClass="aspect-[4/5]"
-                        />
-                      );
-                    })}
-                  </div>
+                  <>
+                    {/* Mobile (< 640px): Moving wave marquee */}
+                    <div className="sm:hidden">
+                      <DomainWaveConveyor
+                        members={section.members}
+                        instancePrefix={`${section.id}-mobile`}
+                        speedPxPerSec={46}
+                        activeFlippedKey={activeFlippedKey}
+                        autoResumeNonce={autoResumeNonce}
+                        onPinOpen={handlePinOpen}
+                        onFlipBack={handleFlipBack}
+                        onHoverStart={handleHoverStart}
+                        onHoverEnd={handleHoverEnd}
+                        onMissingLink={handleMissingLink}
+                      />
+                    </div>
+
+                    {/* Tablet / Desktop (>= 640px): Clean 3-column grid */}
+                    <div className="hidden sm:grid max-w-4xl mx-auto px-4 sm:px-6 py-3 sm:grid-cols-3 gap-4 sm:gap-7 lg:gap-8">
+                      {section.members.map((member, idx) => {
+                        const cardKey = `${section.id}-${member.id}`;
+                        return (
+                          <TeamCard
+                            key={cardKey}
+                            member={member}
+                            cardKey={cardKey}
+                            isFlipped={activeFlippedKey === cardKey}
+                            onPinOpen={handlePinOpen}
+                            onFlipBack={handleFlipBack}
+                            onHoverStart={handleHoverStart}
+                            onHoverEnd={handleHoverEnd}
+                            onMissingLink={handleMissingLink}
+                            priority={section.id === 'organizers' && idx < 3}
+                            sizes="(max-width: 1024px) 30vw, 270px"
+                            aspectClass="aspect-[4/5]"
+                          />
+                        );
+                      })}
+                    </div>
+                  </>
                 )}
               </section>
             ))}
