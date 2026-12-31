@@ -15,7 +15,7 @@ export function ChapterLogo({
 }: ChapterLogoProps) {
   const src =
     variant === 'dark'
-      ? '/gdgoc-fiem-logo-dark.png'
+      ? '/gdgoc-fiem-logo-dark-clear.png'
       : '/gdgoc-fiem-logo-light.png';
 
   return (
