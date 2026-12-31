@@ -12,6 +12,7 @@ import {
 import { FacultySpotlight } from '@/components/team/FacultySpotlight';
 import { DomainWaveConveyor } from '@/components/team/DomainWaveConveyor';
 import { SocialPlatform, TeamCard } from '@/components/team/TeamCard';
+import { TeamIntroOverlay } from '@/components/team/TeamIntroOverlay';
 import {
   teacherMentor,
   organizers,
@@ -108,8 +109,13 @@ export default function Teams() {
   const [pinnedFlipKey, setPinnedFlipKey] = useState<string | null>(null);
   const [hoverFlipKey, setHoverFlipKey] = useState<string | null>(null);
   const [autoResumeNonce, setAutoResumeNonce] = useState(0);
+  const [introComplete, setIntroComplete] = useState(false);
   const [toast, setToast] = useState<LinkErrorToast | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleIntroComplete = useCallback(() => {
+    setIntroComplete(true);
+  }, []);
 
   const activeFlippedKey = pinnedFlipKey ?? hoverFlipKey;
 
@@ -202,6 +208,8 @@ export default function Teams() {
 
       <main className="relative min-h-screen bg-[#FAF8F4] font-sans selection:bg-[#050505] selection:text-[#F3F0E8] overflow-x-clip">
         <Navbar theme="light" />
+
+        {!introComplete && <TeamIntroOverlay onComplete={handleIntroComplete} />}
 
         <div className="relative z-10 pt-28 md:pt-36 pb-20">
           {/* Clean Editorial Hero */}
