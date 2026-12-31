@@ -1,4 +1,6 @@
-import Image from 'next/image';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { AlertCircle, X } from 'lucide-react';
 import { Navbar } from '@/components/navigation/Navbar';
 import { SeoHead } from '@/components/seo/SeoHead';
 import {
@@ -9,6 +11,7 @@ import {
 } from '@/lib/seo';
 import { FacultySpotlight } from '@/components/team/FacultySpotlight';
 import { DomainWaveConveyor } from '@/components/team/DomainWaveConveyor';
+import { SocialPlatform, TeamCard } from '@/components/team/TeamCard';
 import {
   teacherMentor,
   organizers,
@@ -25,6 +28,11 @@ interface DomainSectionConfig {
   members: TeamMember[];
   layout: 'grid' | 'wave';
   speedPxPerSec?: number;
+}
+
+interface LinkErrorToast {
+  id: number;
+  message: string;
 }
 
 const DOMAIN_SECTIONS: DomainSectionConfig[] = [
@@ -94,6 +102,91 @@ const TEAMS_SCHEMAS = [
 ];
 
 export default function Teams() {
+  const [pinnedFlipKey, setPinnedFlipKey] = useState<string | null>(null);
+  const [hoverFlipKey, setHoverFlipKey] = useState<string | null>(null);
+  const [autoResumeNonce, setAutoResumeNonce] = useState(0);
+  const [toast, setToast] = useState<LinkErrorToast | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const activeFlippedKey = pinnedFlipKey ?? hoverFlipKey;
+
+  const dismissToast = useCallback(() => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setToast(null);
+  }, []);
+
+  const handleMissingLink = useCallback((memberName: string, platform: SocialPlatform) => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    setToast({
+      id: Date.now(),
+      message: `${platform} link is not available for ${memberName}.`,
+    });
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, 3500);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handlePinOpen = useCallback((key: string) => {
+    setPinnedFlipKey((prev) => (prev === key ? null : key));
+  }, []);
+
+  const handleFlipBack = useCallback((key: string) => {
+    setPinnedFlipKey((prev) => (prev === key ? null : prev));
+    setHoverFlipKey((prev) => (prev === key ? null : prev));
+  }, []);
+
+  const handleHoverStart = useCallback((key: string) => {
+    setHoverFlipKey(key);
+  }, []);
+
+  const handleHoverEnd = useCallback((key: string) => {
+    setHoverFlipKey((prev) => (prev === key ? null : prev));
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setPinnedFlipKey(null);
+        setHoverFlipKey(null);
+        dismissToast();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [dismissToast]);
+
+  // Flip any open card back and resume the marquee when clicking outside all cards
+  useEffect(() => {
+    if (!activeFlippedKey) return;
+
+    const handlePointerDownOutside = (e: PointerEvent) => {
+      const target = e.target as Element | null;
+      if (target?.closest('[data-team-card]') || target?.closest('[data-team-toast]')) {
+        return;
+      }
+      setPinnedFlipKey(null);
+      setHoverFlipKey(null);
+      setAutoResumeNonce((prev) => prev + 1);
+    };
+
+    document.addEventListener('pointerdown', handlePointerDownOutside);
+    return () => document.removeEventListener('pointerdown', handlePointerDownOutside);
+  }, [activeFlippedKey]);
+
   return (
     <>
       <SeoHead
@@ -130,9 +223,22 @@ export default function Teams() {
               <span className="font-light text-[#050505]">Faculty </span>
               <span className="font-black text-[#4285F4]">Coordinator</span>
             </h2>
-            {teacherMentor.map((member) => (
-              <FacultySpotlight key={member.id} member={member} />
-            ))}
+            {teacherMentor.map((member) => {
+              const cardKey = `faculty-${member.id}`;
+              return (
+                <FacultySpotlight
+                  key={cardKey}
+                  member={member}
+                  cardKey={cardKey}
+                  isFlipped={activeFlippedKey === cardKey}
+                  onPinOpen={handlePinOpen}
+                  onFlipBack={handleFlipBack}
+                  onHoverStart={handleHoverStart}
+                  onHoverEnd={handleHoverEnd}
+                  onMissingLink={handleMissingLink}
+                />
+              );
+            })}
           </section>
 
           {/* Organizers & Domain Sections */}
@@ -149,32 +255,73 @@ export default function Teams() {
                 {section.layout === 'wave' ? (
                   <DomainWaveConveyor
                     members={section.members}
+                    instancePrefix={section.id}
                     speedPxPerSec={section.speedPxPerSec}
+                    activeFlippedKey={activeFlippedKey}
+                    autoResumeNonce={autoResumeNonce}
+                    onPinOpen={handlePinOpen}
+                    onFlipBack={handleFlipBack}
+                    onHoverStart={handleHoverStart}
+                    onHoverEnd={handleHoverEnd}
+                    onMissingLink={handleMissingLink}
                   />
                 ) : (
-                  <div className="max-w-4xl mx-auto px-4 sm:px-6 grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-6 lg:gap-7">
-                    {section.members.map((member, idx) => (
-                      <div
-                        key={member.id}
-                        className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-white border border-black/10 shadow-[0_4px_16px_rgba(0,0,0,0.05)] hover:-translate-y-1 transition-transform duration-200"
-                      >
-                        <Image
-                          src={member.imageUrl}
-                          alt={`${member.name} — ${member.role}`}
-                          fill
+                  <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3 grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-7 lg:gap-8">
+                    {section.members.map((member, idx) => {
+                      const cardKey = `${section.id}-${member.id}`;
+                      return (
+                        <TeamCard
+                          key={cardKey}
+                          member={member}
+                          cardKey={cardKey}
+                          isFlipped={activeFlippedKey === cardKey}
+                          onPinOpen={handlePinOpen}
+                          onFlipBack={handleFlipBack}
+                          onHoverStart={handleHoverStart}
+                          onHoverEnd={handleHoverEnd}
+                          onMissingLink={handleMissingLink}
                           priority={section.id === 'organizers' && idx < 3}
-                          quality={90}
                           sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 270px"
-                          className="object-cover"
+                          aspectClass="aspect-[4/5]"
                         />
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </section>
             ))}
           </div>
         </div>
+
+        {/* Missing Social Link Error Toast */}
+        <AnimatePresence>
+          {toast && (
+            <motion.div
+              key={toast.id}
+              data-team-toast=""
+              role="alert"
+              aria-live="polite"
+              initial={{ opacity: 0, y: 20, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.96 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[100] w-auto max-w-[calc(100vw-2rem)] sm:max-w-md flex items-center gap-3 px-4 py-3 rounded-xl bg-[#0B0A0E] text-white border-2 border-[#050505] shadow-[4px_4px_0px_#EA4335]"
+            >
+              <AlertCircle className="w-4 h-4 text-[#EA4335] shrink-0" aria-hidden="true" />
+              <p className="font-mono text-xs sm:text-[13px] font-medium leading-snug">
+                {toast.message}
+              </p>
+              <button
+                type="button"
+                onClick={dismissToast}
+                aria-label="Dismiss message"
+                className="p-1 rounded-md text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
     </>
   );
