@@ -10,7 +10,18 @@ dotenv.config();
 const app: Express = express();
 const port = process.env.PORT || 8080;
 
-app.use(cors());
+const allowedOrigins = (process.env.CORS_ORIGIN || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+app.use(
+  cors(
+    allowedOrigins.length > 0
+      ? { origin: allowedOrigins, credentials: true }
+      : undefined
+  )
+);
 app.use(express.json());
 
 // ── MongoDB connection helper (auto-connect & retry) ─────────────────────────
