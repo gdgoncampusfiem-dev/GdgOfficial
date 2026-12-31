@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { AlertCircle, X } from 'lucide-react';
 import { Navbar } from '@/components/navigation/Navbar';
 import { SeoHead } from '@/components/seo/SeoHead';
@@ -34,6 +34,14 @@ interface LinkErrorToast {
   id: number;
   message: string;
 }
+
+const HERO_LINE_1 = 'Meet Our';
+const HERO_LINE_2 = 'Team.';
+const TOTAL_HERO_CHARS = HERO_LINE_1.length + HERO_LINE_2.length;
+const CHAR_INTERVAL_MS = 78;
+const INITIAL_DELAY_MS = 280;
+const REVEAL_PAUSE_MS = 140;
+const EDITORIAL_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 const DOMAIN_SECTIONS: DomainSectionConfig[] = [
   {
@@ -108,8 +116,62 @@ export default function Teams() {
   const [pinnedFlipKey, setPinnedFlipKey] = useState<string | null>(null);
   const [hoverFlipKey, setHoverFlipKey] = useState<string | null>(null);
   const [autoResumeNonce, setAutoResumeNonce] = useState(0);
+  const [typedCount, setTypedCount] = useState(0);
+  const [cursorVisible, setCursorVisible] = useState(true);
+  const [heroTyped, setHeroTyped] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
   const [toast, setToast] = useState<LinkErrorToast | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Typewriter hero intro matching the Sponsors page
+  useEffect(() => {
+    if (shouldReduceMotion) {
+      const immediateTimer = window.setTimeout(() => {
+        setTypedCount(TOTAL_HERO_CHARS);
+        setCursorVisible(false);
+        setHeroTyped(true);
+      }, 0);
+      return () => window.clearTimeout(immediateTimer);
+    }
+
+    const cursorTimer = window.setInterval(() => {
+      setCursorVisible((v) => !v);
+    }, 480);
+
+    let intervalId: number | null = null;
+    let revealTimer: number | null = null;
+    const startTimer = window.setTimeout(() => {
+      let current = 0;
+      intervalId = window.setInterval(() => {
+        current += 1;
+        setTypedCount(current);
+        if (current >= TOTAL_HERO_CHARS) {
+          if (intervalId) window.clearInterval(intervalId);
+          window.clearInterval(cursorTimer);
+          setCursorVisible(false);
+          revealTimer = window.setTimeout(() => {
+            setHeroTyped(true);
+          }, REVEAL_PAUSE_MS);
+        }
+      }, CHAR_INTERVAL_MS);
+    }, INITIAL_DELAY_MS);
+
+    return () => {
+      window.clearTimeout(startTimer);
+      window.clearInterval(cursorTimer);
+      if (intervalId) window.clearInterval(intervalId);
+      if (revealTimer) window.clearTimeout(revealTimer);
+    };
+  }, [shouldReduceMotion]);
+
+  const isTypingComplete = typedCount >= TOTAL_HERO_CHARS;
+  const line1Typed = HERO_LINE_1.slice(0, Math.min(typedCount, HERO_LINE_1.length));
+  const line2Count = Math.max(0, typedCount - HERO_LINE_1.length);
+  const line2Typed = HERO_LINE_2.slice(0, line2Count);
+  const onSecondLine = typedCount > HERO_LINE_1.length;
+  const cursorColor = ['#4285F4', '#EA4335', '#F9AB00', '#34A853'][
+    Math.floor(typedCount / 3) % 4
+  ];
 
   const activeFlippedKey = pinnedFlipKey ?? hoverFlipKey;
 
@@ -203,16 +265,100 @@ export default function Teams() {
       <main className="relative min-h-screen bg-[#FAF8F4] font-sans selection:bg-[#050505] selection:text-[#F3F0E8] overflow-x-clip">
         <Navbar theme="light" />
 
+        {/* Subtle Architectural Grid + Soft Ambient Glow behind the Hero */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[30rem] opacity-30"
+          style={{
+            backgroundImage:
+              'linear-gradient(rgba(5,5,5,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(5,5,5,0.12) 1px, transparent 1px)',
+            backgroundSize: '4rem 4rem',
+            maskImage: 'linear-gradient(to bottom, black, transparent 92%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, black, transparent 92%)',
+          }}
+        />
+        <motion.div
+          aria-hidden="true"
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: heroTyped ? 1 : 0.4, scale: heroTyped ? 1 : 0.94 }}
+          transition={{ duration: 1.1, ease: EDITORIAL_EASE }}
+          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[36rem] sm:w-[54rem] h-[24rem] rounded-full blur-3xl"
+          style={{
+            background:
+              'radial-gradient(circle at 35% 45%, rgba(66,133,244,0.10), rgba(249,171,0,0.07) 45%, transparent 72%)',
+          }}
+        />
+
         <div className="relative z-10 pt-28 md:pt-36 pb-20">
-          {/* Clean Editorial Hero */}
+          {/* Clean Editorial Hero with Sponsors-style Typewriter Intro */}
           <header className="max-w-[1360px] mx-auto px-4 sm:px-6 md:px-12 mb-14 md:mb-20 mt-4">
-            <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black text-[#050505] tracking-tighter mb-4 uppercase leading-[0.92]">
-              Meet Our Team.
-            </h1>
-            <p className="text-base sm:text-lg md:text-xl text-[#575550] max-w-xl font-normal leading-relaxed">
+            <motion.h1
+              aria-label="Meet Our Team."
+              initial={{ opacity: 0.92 }}
+              animate={{ scale: isTypingComplete ? 1 : 0.992, opacity: 1 }}
+              transition={{ duration: 0.5, ease: EDITORIAL_EASE }}
+              style={{ transformOrigin: 'left center' }}
+              className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl text-[#050505] tracking-tighter mb-5 uppercase leading-[0.94]"
+            >
+              <span aria-hidden="true" className="font-light subheading-words">
+                {line1Typed}
+                {!onSecondLine && !isTypingComplete && (
+                  <span
+                    className="inline-block w-[0.065em] h-[0.82em] ml-1.5 align-middle rounded-full transition-opacity duration-150"
+                    style={{
+                      backgroundColor: cursorColor,
+                      opacity: cursorVisible ? 1 : 0,
+                    }}
+                  />
+                )}
+              </span>
+              <br />
+              <span aria-hidden="true" className="font-black subheading-last">
+                {line2Typed || '\u200B'}
+                {onSecondLine && !isTypingComplete && (
+                  <span
+                    className="inline-block w-[0.065em] h-[0.82em] ml-1.5 align-middle rounded-full transition-opacity duration-150"
+                    style={{
+                      backgroundColor: cursorColor,
+                      opacity: cursorVisible ? 1 : 0,
+                    }}
+                  />
+                )}
+              </span>
+            </motion.h1>
+
+            {/* Google 4-color accent rule sweeping across as typing finishes */}
+            <motion.div
+              aria-hidden="true"
+              initial={{ scaleX: 0, opacity: 0 }}
+              animate={{
+                scaleX: isTypingComplete ? 1 : 0,
+                opacity: isTypingComplete ? 1 : 0,
+              }}
+              transition={{ duration: 0.72, ease: EDITORIAL_EASE }}
+              style={{
+                transformOrigin: 'left center',
+                background:
+                  'linear-gradient(90deg, #4285F4 0%, #EA4335 33%, #F9AB00 66%, #34A853 100%)',
+              }}
+              className="h-[3.5px] w-32 sm:w-48 rounded-full mb-5"
+            />
+
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: heroTyped ? 1 : 0, y: heroTyped ? 0 : 16 }}
+              transition={{ duration: 0.82, ease: EDITORIAL_EASE }}
+              className="text-base sm:text-lg md:text-xl text-[#575550] max-w-xl font-normal leading-relaxed"
+            >
               The builders, designers, and organizers behind GDG on Campus FIEM.
-            </p>
+            </motion.p>
           </header>
+
+          <motion.div
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: heroTyped ? 1 : 0, y: heroTyped ? 0 : 22 }}
+            transition={{ duration: 0.9, delay: heroTyped ? 0.14 : 0, ease: EDITORIAL_EASE }}
+          >
 
           {/* Faculty Coordinator */}
           <section
@@ -313,6 +459,7 @@ export default function Teams() {
               </section>
             ))}
           </div>
+          </motion.div>
         </div>
 
         {/* Missing Social Link Error Toast */}
