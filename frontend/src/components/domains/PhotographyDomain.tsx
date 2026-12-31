@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 
 export const PhotographyVisual = () => (
-  <div className="relative w-full aspect-square md:aspect-[4/3] bg-[#EAF1FE] overflow-hidden flex items-center justify-center group border-[3px] border-[#050505] shadow-[6px_6px_0px_#050505]">
+  <div className="relative w-full aspect-square md:aspect-[4/3] rounded-2xl bg-[#EAF1FE] overflow-hidden flex items-center justify-center group border-[1.5px] border-[#050505] shadow-[4px_4px_0px_#050505]">
     
     {/* Background Grid */}
     <div className="absolute inset-0 opacity-20 bg-[linear-gradient(90deg,#050505_1px,transparent_1px),linear-gradient(180deg,#050505_1px,transparent_1px)] bg-[size:16px_16px]" />
@@ -12,18 +12,18 @@ export const PhotographyVisual = () => (
       whileInView={{ y: 0 }}
       whileHover={{ scale: 1.05 }}
       transition={{ type: "spring", stiffness: 100 }}
-      className="relative z-10 w-3/4 max-w-[280px] md:max-w-[320px] aspect-[4/3] bg-white border-[3px] border-[#050505] shadow-[12px_12px_0px_#050505] flex items-center justify-center"
+      className="relative z-10 w-3/4 max-w-[280px] md:max-w-[320px] aspect-[4/3] rounded-2xl bg-white border-[1.5px] border-[#050505] shadow-[6px_6px_0px_#050505] flex items-center justify-center"
     >
       {/* Top Dials & Flash */}
-      <div className="absolute -top-[27px] left-4 w-12 h-6 border-[3px] border-b-0 border-[#050505] bg-[#EA4335]" />
-      <div className="absolute -top-[19px] left-20 w-6 h-4 border-[3px] border-b-0 border-[#050505] bg-white" />
-      <div className="absolute -top-[35px] right-6 w-16 h-8 border-[3px] border-b-0 border-[#050505] bg-[#FBBC04] flex items-center justify-center">
-        <div className="w-8 h-2 bg-[#050505]" />
+      <div className="absolute -top-[24px] left-4 w-12 h-6 rounded-t-lg border-[1.5px] border-b-0 border-[#050505] bg-[#EA4335]" />
+      <div className="absolute -top-[16px] left-20 w-6 h-4 rounded-t-md border-[1.5px] border-b-0 border-[#050505] bg-white" />
+      <div className="absolute -top-[32px] right-6 w-16 h-8 rounded-t-lg border-[1.5px] border-b-0 border-[#050505] bg-[#FBBC04] flex items-center justify-center">
+        <div className="w-8 h-2 rounded-full bg-[#050505]" />
       </div>
 
       {/* Viewfinder/Red dot */}
-      <div className="absolute top-4 right-4 w-4 h-4 bg-[#EA4335] border-[2px] border-[#050505] rounded-full shadow-[2px_2px_0px_#050505] animate-pulse" />
-      <div className="absolute top-4 left-4 w-12 h-8 border-[3px] border-[#050505] bg-[#F3F0E8] shadow-[inset_2px_2px_0px_rgba(0,0,0,0.1)]" />
+      <div className="absolute top-4 right-4 w-4 h-4 bg-[#EA4335] border-[1.5px] border-[#050505] rounded-full shadow-[2px_2px_0px_#050505] animate-pulse" />
+      <div className="absolute top-4 left-4 w-12 h-8 rounded-lg border-[1.5px] border-[#050505] bg-[#F3F0E8] shadow-[inset_2px_2px_0px_rgba(0,0,0,0.1)]" />
 
       {/* Main Lens Base */}
       <div className="w-32 h-32 md:w-40 md:h-40 rounded-full bg-[#F3F0E8] border-[4px] border-[#050505] shadow-[6px_6px_0px_#050505] flex items-center justify-center relative overflow-hidden group-hover:rotate-180 transition-transform duration-1000 ease-in-out">

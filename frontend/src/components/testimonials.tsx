@@ -104,7 +104,7 @@ function TestimonialCard({ item, idx }: { item: Testimonial; idx: number }) {
   return (
     <div
       key={idx}
-      className={`rounded-3xl p-6 border ${item.tint}`}
+      className={`rounded-2xl p-6 border ${item.tint}`}
     >
       <p className="text-sm md:text-base leading-relaxed">
         &ldquo;{item.quote}&rdquo;

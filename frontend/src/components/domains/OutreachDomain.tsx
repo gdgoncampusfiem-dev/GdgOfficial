@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 
 export const OutreachVisual = () => (
-  <div className="relative w-full aspect-square md:aspect-[4/3] bg-[#F8F9FA] overflow-hidden flex items-center justify-center group border-[3px] border-[#050505] shadow-[6px_6px_0px_#050505]">
+  <div className="relative w-full aspect-square md:aspect-[4/3] rounded-2xl bg-[#F8F9FA] overflow-hidden flex items-center justify-center group border-[1.5px] border-[#050505] shadow-[4px_4px_0px_#050505]">
     {/* Concentric Broadcasting Waves */}
     <motion.div
       animate={{ scale: [1, 1.5, 2], opacity: [0.8, 0.4, 0] }}
@@ -79,7 +79,7 @@ export const OutreachVisual = () => (
       initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true, amount: 0.2 }} transition={{ delay: 1.1 }}
       className="absolute bottom-[15%] left-[15%] md:bottom-[20%] md:left-[20%] z-20"
     >
-      <div className="px-4 py-2 bg-white border-[3px] border-[#050505] shadow-[4px_4px_0px_#050505] rounded-2xl rounded-bl-none text-xs font-black tracking-widest uppercase text-[#050505] group-hover:-translate-x-2 transition-transform duration-300">
+      <div className="px-4 py-2 bg-white border-[1.5px] border-[#050505] shadow-[3px_3px_0px_#050505] rounded-2xl rounded-bl-none text-xs font-black tracking-widest uppercase text-[#050505] group-hover:-translate-x-2 transition-transform duration-300">
         Connect.
       </div>
     </motion.div>

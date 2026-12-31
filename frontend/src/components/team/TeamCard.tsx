@@ -49,13 +49,13 @@ const LinkedinIcon = ({ className }: { className?: string }) => (
 export function TeamCard({ member }: { member: TeamMember }) {
   return (
     <div 
-      className="group relative flex flex-col h-full bg-white border-[2px] border-[#050505] transition-all duration-300 shadow-[4px_4px_0px_#050505] hover:shadow-[6px_6px_0px_#050505] hover:-translate-y-1 hover:-translate-x-1"
+      className="group relative flex flex-col h-full bg-white rounded-2xl overflow-hidden border-[1.5px] border-[#050505] transition-all duration-300 shadow-[4px_4px_0px_#050505] hover:shadow-[6px_6px_0px_#050505] hover:-translate-y-1 hover:-translate-x-1"
     >
       {/* Accent Header Line */}
-      <div className={`h-2 w-full ${colorMap[member.accentColor]} border-b-[2px] border-[#050505]`} />
+      <div className={`h-2 w-full ${colorMap[member.accentColor]} border-b-[1.5px] border-[#050505]`} />
       
       {/* Image Container */}
-      <div className="relative w-full aspect-[4/5] border-b-[2px] border-[#050505] overflow-hidden bg-[#F3F0E8]">
+      <div className="relative w-full aspect-[4/5] border-b-[1.5px] border-[#050505] overflow-hidden bg-[#F3F0E8]">
         <Image
           src={member.imageUrl}
           alt={member.name}
@@ -92,10 +92,10 @@ export function TeamCard({ member }: { member: TeamMember }) {
               href={member.linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-1.5 border-[2px] border-[#050505] bg-white hover:bg-[#F3F0E8] transition-all shadow-[2px_2px_0px_#050505] hover:shadow-[1px_1px_0px_#050505] hover:translate-y-[1px] hover:translate-x-[1px]"
+              className="p-2 rounded-full border-[1.5px] border-[#050505] bg-white hover:bg-[#050505] hover:text-white transition-all shadow-[2px_2px_0px_#050505] hover:shadow-[3px_3px_0px_#4285F4] hover:-translate-y-[1px] hover:-translate-x-[1px]"
               aria-label={`${member.name} LinkedIn`}
             >
-              <LinkedinIcon className="w-4 h-4 text-[#050505]" />
+              <LinkedinIcon className="w-4 h-4" />
             </a>
           )}
           {member.githubUrl && (
@@ -103,10 +103,10 @@ export function TeamCard({ member }: { member: TeamMember }) {
               href={member.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-1.5 border-[2px] border-[#050505] bg-white hover:bg-[#F3F0E8] transition-all shadow-[2px_2px_0px_#050505] hover:shadow-[1px_1px_0px_#050505] hover:translate-y-[1px] hover:translate-x-[1px]"
+              className="p-2 rounded-full border-[1.5px] border-[#050505] bg-white hover:bg-[#050505] hover:text-white transition-all shadow-[2px_2px_0px_#050505] hover:shadow-[3px_3px_0px_#4285F4] hover:-translate-y-[1px] hover:-translate-x-[1px]"
               aria-label={`${member.name} GitHub`}
             >
-              <GithubIcon className="w-4 h-4 text-[#050505]" />
+              <GithubIcon className="w-4 h-4" />
             </a>
           )}
         </div>

@@ -97,7 +97,7 @@ const LatestEventCard = ({
       href={event.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group relative block w-full rounded-3xl overflow-hidden border-[3px] border-[#050505] shadow-[6px_6px_0px_#4285F4] hover:shadow-[8px_8px_0px_#4285F4] hover:-translate-x-[1px] hover:-translate-y-[1px] transition-all duration-300"
+      className="group relative block w-full rounded-2xl overflow-hidden border-[1.5px] border-[#050505] shadow-[4px_4px_0px_#4285F4] hover:shadow-[6px_6px_0px_#4285F4] hover:-translate-x-[1px] hover:-translate-y-[1px] transition-all duration-300"
     >
       <div className="relative w-full h-[380px] md:h-[440px] bg-[#F0F0F0]">
         <img
@@ -113,10 +113,10 @@ const LatestEventCard = ({
 
       <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10">
         <div className="flex flex-wrap items-center gap-2 mb-3">
-          <span className="inline-block px-3 py-1 text-xs font-black tracking-[0.15em] uppercase border-[2px] border-white bg-[#EA4335] text-white shadow-[2px_2px_0px_rgba(0,0,0,0.3)]">
+          <span className="inline-block px-3.5 py-1 rounded-full text-xs font-black tracking-[0.15em] uppercase border-[1.5px] border-white bg-[#EA4335] text-white shadow-[2px_2px_0px_rgba(0,0,0,0.3)]">
             Latest Event
           </span>
-          <span className="inline-block px-3 py-1 text-xs font-bold tracking-wider uppercase bg-white/15 text-white backdrop-blur-sm border border-white/25">
+          <span className="inline-block px-3.5 py-1 rounded-full text-xs font-bold tracking-wider uppercase bg-white/15 text-white backdrop-blur-sm border border-white/25">
             {formatDate(event.date)}
           </span>
           {rsvpOpen ? (
@@ -171,7 +171,7 @@ const PastEventCard = ({
       href={event.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex flex-col rounded-2xl overflow-hidden bg-white border-[2px] border-[#050505] transition-all duration-300"
+      className="group flex flex-col rounded-2xl overflow-hidden bg-white border-[1.5px] border-[#050505] transition-all duration-300"
       style={{ boxShadow: `4px 4px 0px ${accent}` }}
       onMouseEnter={(e) => {
         e.currentTarget.style.boxShadow = `6px 6px 0px ${accent}`;
@@ -679,7 +679,7 @@ export default function EventsPage() {
           {/* ── Top Bar ── */}
           <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
             <div>
-              <span className="inline-block py-1 px-3 border-[2px] border-[#050505] bg-white text-[#050505] text-[10px] sm:text-xs font-black uppercase tracking-[0.2em] shadow-[3px_3px_0px_#050505] mb-3">
+              <span className="inline-block py-1 px-3.5 rounded-full border-[1.5px] border-[#050505] bg-white text-[#050505] text-[10px] sm:text-xs font-black uppercase tracking-[0.2em] shadow-[2.5px_2.5px_0px_#050505] mb-3">
                 {showDashboard ? "Core Team" : "GDG on Campus FIEM"}
               </span>
               <h1 className="text-4xl md:text-5xl font-black text-[#050505] uppercase tracking-tighter leading-none">
@@ -698,7 +698,7 @@ export default function EventsPage() {
                           m === "dashboard" ? "public" : "dashboard",
                         )
                       }
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-[2px] border-[#050505] bg-white text-xs font-black uppercase tracking-wider text-[#050505] shadow-[3px_3px_0px_#050505] hover:-translate-x-[1px] hover:-translate-y-[1px] transition-all"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border-[1.5px] border-[#050505] bg-white text-xs font-black uppercase tracking-wider text-[#050505] shadow-[3px_3px_0px_#050505] hover:bg-[#050505] hover:text-[#F3F0E8] hover:shadow-[4px_4px_0px_#4285F4] hover:-translate-x-[1px] hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#050505] transition-all cursor-pointer"
                     >
                       {showDashboard ? (
                         <>
@@ -713,7 +713,7 @@ export default function EventsPage() {
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-[2px] border-[#050505] bg-[#F8D8D8] text-xs font-black uppercase tracking-wider text-[#050505] shadow-[3px_3px_0px_#EA4335] hover:-translate-x-[1px] hover:-translate-y-[1px] transition-all"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border-[1.5px] border-[#050505] bg-[#F8D8D8] text-xs font-black uppercase tracking-wider text-[#050505] shadow-[3px_3px_0px_#050505] hover:bg-[#EA4335] hover:text-white hover:shadow-[4px_4px_0px_#050505] hover:-translate-x-[1px] hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#050505] transition-all cursor-pointer"
                     >
                       <LogOut className="w-4 h-4" /> Logout
                     </button>
@@ -722,7 +722,7 @@ export default function EventsPage() {
                   <button
                     type="button"
                     onClick={() => setLoginOpen(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-[2px] border-[#050505] bg-white text-xs font-black uppercase tracking-wider text-[#050505] shadow-[3px_3px_0px_#4285F4] hover:shadow-[4px_4px_0px_#4285F4] hover:-translate-x-[1px] hover:-translate-y-[1px] transition-all"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border-[1.5px] border-[#050505] bg-white text-xs font-black uppercase tracking-wider text-[#050505] shadow-[3px_3px_0px_#050505] hover:bg-[#050505] hover:text-[#F3F0E8] hover:shadow-[4px_4px_0px_#4285F4] hover:-translate-x-[1px] hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#050505] transition-all cursor-pointer"
                   >
                     <Lock className="w-3.5 h-3.5 text-[#4285F4]" />
                     Core Team Login

@@ -226,7 +226,7 @@ const DomainRow = ({
                     aria-haspopup="dialog"
                     aria-expanded={selectedSubDomain === tech}
                     aria-label={`Open ${tech} domain information modal`}
-                    className={`group relative inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-black uppercase tracking-wider text-[#050505] border-[2px] border-[#050505] bg-white shadow-[2px_2px_0px_#050505] ${hoverShadowClass} hover:bg-[#FAF9F5] active:shadow-[1px_1px_0px_#050505] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285F4] focus-visible:ring-offset-2 select-none`}
+                    className={`group relative inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider text-[#050505] border-[1.5px] border-[#050505] bg-white shadow-[3px_3px_0px_#050505] ${hoverShadowClass} hover:bg-[#FAF9F5] active:shadow-[1px_1px_0px_#050505] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285F4] focus-visible:ring-offset-2 select-none`}
                   >
                     <span>{tech}</span>
                     <span

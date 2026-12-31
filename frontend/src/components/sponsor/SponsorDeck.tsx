@@ -1,44 +1,43 @@
 'use client';
 
-import { FormEvent, useCallback, useEffect, useRef, useState } from "react"
+import { FormEvent, useCallback, useEffect, useState } from "react"
 import Image from "next/image"
-import Link from "next/link"
 import { motion, MotionConfig, useMotionValue, useTransform } from "framer-motion"
 import { useLenis } from "lenis/react"
-import { ArrowRight, ArrowUpRight, Check } from "lucide-react"
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react"
 import { Navbar } from "@/components/navigation/Navbar"
 
 const CONTRIBUTION_HIGHLIGHTS = [
   {
     index: "01",
-    tag: "Workshops & Study Jams",
+    tag: "Tech Talks & Workshops",
     quote:
-      "Your support funds hands-on labs where students move beyond slides and ship real applications with Cloud, Web, and AI tools.",
-    detail: "Hands-on Labs · FIEM Campus",
+      "Your support funds practical sessions where students move beyond slides and ship real applications with Cloud, Web, and AI tools.",
+    events: "CloudCraft · Design Samvaad · Sketch & Ship",
     color: "blue",
   },
   {
     index: "02",
     tag: "Hackathons & Build Sprints",
     quote:
-      "Sponsors help power campus hackathons, mentor reviews, and project tracks that turn weekend prototypes into lasting portfolios.",
-    detail: "Build Sprints · Demo Day",
+      "Sponsors help power campus hackathons, mentor reviews, and Demo Day tracks that turn weekend prototypes into lasting portfolios.",
+    events: "Prompt Sprint · Code Cascade · Hack-To-Hire",
     color: "green",
   },
   {
     index: "03",
-    tag: "Mentorship & Tech Talks",
+    tag: "Mentorships & Tech Labs",
     quote:
-      "Partner engineers share architecture reviews, career guidance, and real-world engineering standards directly with student builders.",
-    detail: "Speaker Sessions · Code Reviews",
+      "Partner engineers share architecture reviews, practical debugging guidance, and real-world engineering standards directly with student builders.",
+    events: "Google Arcade · Cloud Study Jams · CloudQuest",
     color: "red",
   },
   {
     index: "04",
-    tag: "Accessible Community",
+    tag: "Seminars & Speaker Sessions",
     quote:
-      "Contributions keep every workshop, showcase, and developer meetup free and open for hundreds of curious students across Kolkata.",
-    detail: "Open Access · Student Community",
+      "Contributions bring industry engineers and developer advocates on stage to share deep technical insights with students across FIEM.",
+    events: "AMD × GDG Slingshot · DevFest Kolkata",
     color: "yellow",
   },
 ]
@@ -56,14 +55,6 @@ const TOTAL_HERO_CHARS = HERO_LINE_1.length + HERO_LINE_2.length
 const CHAR_INTERVAL_MS = 58
 const INITIAL_DELAY_MS = 180
 const EDITORIAL_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1]
-
-function BrandMark() {
-  return (
-    <span className="brand-mark">
-      <Image alt="" height={447} src="/gdg-mark.png" width={447} />
-    </span>
-  )
-}
 
 function KolkataHero({
   heroTyped,
@@ -232,40 +223,176 @@ function PartnershipMarquee({ visible }: { visible: boolean }) {
   )
 }
 
+function StoryCardItem({
+  item,
+  idx,
+  activeIndex,
+  total,
+  isMobile,
+  onNext,
+  onPrev,
+}: {
+  item: (typeof CONTRIBUTION_HIGHLIGHTS)[number]
+  idx: number
+  activeIndex: number
+  total: number
+  isMobile: boolean
+  onNext: () => void
+  onPrev: () => void
+}) {
+  const dragX = useMotionValue(0)
+  const dragRotate = useTransform(dragX, [-260, 0, 260], [-8, 0, 8])
+  const dragLiftY = useTransform(dragX, [-220, 0, 220], [-12, 0, -12])
+
+  const diff = idx - activeIndex // < 0: left swiped stack, 0: active, > 0: right unread stack
+  const absDiff = Math.abs(diff)
+  const isFront = diff === 0
+
+  let targetX = 0
+  let targetY = 0
+  let targetRotate = 0
+  let targetScale = 1
+
+  if (diff > 0) {
+    // Right stack (upcoming cards) — fanned out clearly on load
+    targetX = diff * (isMobile ? 12 : 28)
+    targetY = diff * (isMobile ? 8 : 11)
+    targetRotate = diff * (isMobile ? 1.5 : 2.3)
+    targetScale = 1 - diff * 0.018
+  } else if (diff < 0) {
+    // Left stack (swiped cards) — stays visible and stacked on the left
+    const leftDepth = absDiff - 1
+    targetX = -((isMobile ? 18 : 66) + leftDepth * (isMobile ? 12 : 28))
+    targetY = (isMobile ? 8 : 12) + leftDepth * (isMobile ? 6 : 10)
+    targetRotate = -((isMobile ? 2 : 3.2) + leftDepth * (isMobile ? 1.2 : 1.9))
+    targetScale = 0.96 - leftDepth * 0.02
+  }
+
+  const zIndex = total + 10 - absDiff
+  const canDragLeft = activeIndex < total - 1
+  const canDragRight = activeIndex > 0
+
+  return (
+    <motion.div
+      aria-hidden={!isFront}
+      animate={{
+        x: targetX,
+        y: targetY,
+        rotate: targetRotate,
+        scale: targetScale,
+        opacity: 1,
+      }}
+      className="story-stack-slot"
+      initial={false}
+      style={{
+        zIndex,
+        pointerEvents: isFront ? "auto" : "none",
+      }}
+      transition={{
+        type: "spring",
+        stiffness: 260,
+        damping: 26,
+        mass: 0.88,
+      }}
+    >
+      <motion.article
+        className={`story-card story-stack-card story-${item.color}${isFront ? " is-front" : ""}`}
+        drag={isFront ? "x" : false}
+        dragConstraints={{
+          left: canDragLeft ? -260 : 0,
+          right: canDragRight ? 260 : 0,
+        }}
+        dragElastic={{
+          left: canDragLeft ? 0.45 : 0.08,
+          right: canDragRight ? 0.45 : 0.08,
+        }}
+        dragSnapToOrigin
+        dragTransition={{ bounceStiffness: 320, bounceDamping: 28 }}
+        onDragEnd={(_, info) => {
+          const pulledLeft = info.offset.x < -70 || info.velocity.x < -360
+          const pulledRight = info.offset.x > 70 || info.velocity.x > 360
+
+          if (pulledLeft && canDragLeft) {
+            onNext()
+          } else if (pulledRight && canDragRight) {
+            onPrev()
+          }
+        }}
+        style={{
+          x: dragX,
+          y: dragLiftY,
+          rotate: dragRotate,
+          touchAction: "pan-y",
+          cursor: isFront ? "grab" : undefined,
+        }}
+        whileDrag={{ scale: 1.015, cursor: "grabbing" }}
+      >
+        <span aria-hidden="true" className="story-bg-number">
+          {item.index}
+        </span>
+
+        <div className="relative z-10">
+          <span className="story-index">{item.tag}</span>
+          <blockquote>{item.quote}</blockquote>
+        </div>
+
+        <div className="story-footer relative z-10">
+          <div className="story-events">
+            <span className="story-events-label">Events</span>
+            <span className="story-events-list">{item.events}</span>
+          </div>
+
+          {isFront && (
+            <div className="story-stack-controls">
+              {activeIndex > 0 && (
+                <button
+                  aria-label="Previous highlight card"
+                  className="story-nav-btn group"
+                  onClick={onPrev}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  type="button"
+                >
+                  <ArrowLeft className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
+                </button>
+              )}
+
+              <button
+                aria-label="Next highlight card"
+                className="story-nav-btn group"
+                disabled={activeIndex >= total - 1}
+                onClick={onNext}
+                onPointerDown={(e) => e.stopPropagation()}
+                type="button"
+              >
+                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </button>
+            </div>
+          )}
+        </div>
+      </motion.article>
+    </motion.div>
+  )
+}
+
 function SponsorStories() {
   const total = CONTRIBUTION_HIGHLIGHTS.length
-  const [order, setOrder] = useState<number[]>(() =>
-    CONTRIBUTION_HIGHLIGHTS.map((_, i) => i),
-  )
-  const [exitingCard, setExitingCard] = useState<{
-    idx: number
-    dir: 1 | -1
-  } | null>(null)
-  const dragX = useMotionValue(0)
-  const dragRotate = useTransform(dragX, [-260, 0, 260], [-10, 0, 10])
-  const dragLiftY = useTransform(dragX, [-220, 0, 220], [-14, 0, -14])
-  const exitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [isMobile, setIsMobile] = useState(false)
 
   useEffect(() => {
-    return () => {
-      if (exitTimerRef.current) clearTimeout(exitTimerRef.current)
-    }
+    const checkMobile = () => setIsMobile(window.innerWidth < 768)
+    checkMobile()
+    window.addEventListener("resize", checkMobile, { passive: true })
+    return () => window.removeEventListener("resize", checkMobile)
   }, [])
 
-  const triggerAdvance = useCallback(
-    (dir: 1 | -1 = -1) => {
-      if (exitingCard !== null) return
-      const frontIdx = order[0]
-      setExitingCard({ idx: frontIdx, dir })
+  const goNext = useCallback(() => {
+    setActiveIndex((prev) => (prev >= total - 1 ? prev : prev + 1))
+  }, [total])
 
-      exitTimerRef.current = setTimeout(() => {
-        setOrder((prev) => [...prev.slice(1), prev[0]])
-        setExitingCard(null)
-        dragX.set(0)
-      }, 270)
-    },
-    [dragX, exitingCard, order],
-  )
+  const goPrev = useCallback(() => {
+    setActiveIndex((prev) => (prev <= 0 ? prev : prev - 1))
+  }, [])
 
   return (
     <section className="stories-section" id="stories">
@@ -285,204 +412,229 @@ function SponsorStories() {
           onKeyDown={(e) => {
             if (e.key === "ArrowRight") {
               e.preventDefault()
-              triggerAdvance(-1)
+              goNext()
+            } else if (e.key === "ArrowLeft") {
+              e.preventDefault()
+              goPrev()
             }
           }}
           role="region"
           tabIndex={0}
         >
-          {CONTRIBUTION_HIGHLIGHTS.map((item, idx) => {
-            const rawPos = order.indexOf(idx)
-            const isExiting = exitingCard?.idx === idx
-            const visualPos = exitingCard
-              ? isExiting
-                ? -1
-                : Math.max(0, rawPos - 1)
-              : rawPos
-            const isFront = visualPos === 0 && !isExiting
-            const isDraggable = rawPos === 0 && !exitingCard
-
-            const animateTarget = isExiting
-              ? {
-                  x: (exitingCard?.dir ?? -1) * 340,
-                  y: -26,
-                  rotate: (exitingCard?.dir ?? -1) * 13,
-                  scale: 0.94,
-                  opacity: 0,
-                }
-              : {
-                  x: visualPos * 14,
-                  y: visualPos * 11,
-                  rotate: visualPos * 1.45,
-                  scale: 1 - visualPos * 0.032,
-                  opacity:
-                    visualPos === 0 ? 1 : Math.max(0.78, 1 - visualPos * 0.07),
-                }
-
-            const zIndex = isExiting ? total + 5 : total - visualPos
-
-            return (
-              <motion.article
-                key={item.index}
-                aria-hidden={!isFront}
-                animate={animateTarget}
-                className={`story-card story-stack-card story-${item.color}${isFront ? " is-front" : ""}`}
-                drag={isDraggable ? "x" : false}
-                dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={0.52}
-                dragTransition={{ bounceStiffness: 340, bounceDamping: 26 }}
-                initial={false}
-                onDragEnd={(_, info) => {
-                  if (
-                    Math.abs(info.offset.x) > 75 ||
-                    Math.abs(info.velocity.x) > 380
-                  ) {
-                    const throwDir: 1 | -1 =
-                      info.offset.x + info.velocity.x * 0.1 >= 0 ? 1 : -1
-                    triggerAdvance(throwDir)
-                  }
-                }}
-                style={{
-                  zIndex,
-                  pointerEvents: isFront ? "auto" : "none",
-                  x: isDraggable ? dragX : undefined,
-                  y: isDraggable ? dragLiftY : undefined,
-                  rotate: isDraggable ? dragRotate : undefined,
-                  touchAction: "pan-y",
-                  cursor: isDraggable ? "grab" : undefined,
-                }}
-                transition={
-                  isExiting
-                    ? { duration: 0.27, ease: [0.32, 0, 0.67, 0] }
-                    : { type: "spring", stiffness: 270, damping: 28, mass: 0.85 }
-                }
-                whileDrag={{ scale: 1.015, cursor: "grabbing" }}
-              >
-                <div>
-                  <span className="story-index">
-                    {item.index} · {item.tag}
-                  </span>
-                  <blockquote>{item.quote}</blockquote>
-                </div>
-
-                <div className="story-footer">
-                  <span className="story-detail">{item.detail}</span>
-
-                  {isFront && (
-                    <div className="story-stack-controls">
-                      <span className="story-counter font-mono">
-                        {item.index} / {String(total).padStart(2, "0")}
-                      </span>
-                      <button
-                        aria-label="Next highlight card"
-                        className="story-next-btn group"
-                        disabled={exitingCard !== null}
-                        onClick={() => triggerAdvance(-1)}
-                        onPointerDown={(e) => e.stopPropagation()}
-                        type="button"
-                      >
-                        <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </motion.article>
-            )
-          })}
+          {CONTRIBUTION_HIGHLIGHTS.map((item, idx) => (
+            <StoryCardItem
+              key={item.index}
+              activeIndex={activeIndex}
+              idx={idx}
+              isMobile={isMobile}
+              item={item}
+              onNext={goNext}
+              onPrev={goPrev}
+              total={total}
+            />
+          ))}
         </div>
       </div>
     </section>
   )
 }
 
-function KolkataSkyline() {
-  return (
-    <div className="footer-city-drawing" data-colorized-skyline>
-      <style>{`
-        [data-colorized-skyline] {
-          background: #151719;
-        }
-
-        [data-colorized-skyline] .footer-city-art::after {
-          background: #151719;
-          box-shadow: 0 0 1.5rem 1rem #151719;
-        }
-      `}</style>
-      <div className="footer-city-art">
-        <Image
-          alt="Kolkata landmarks illustrated across the city skyline"
-          height={460}
-          src="/kolkata-footer-art-rygb.png"
-          width={1916}
-        />
-      </div>
-    </div>
-  )
+interface ContactSubmission {
+  referenceId: string
+  organization: string
+  organizationType: string
+  email: string
+  phone: string
+  website?: string
 }
 
-function KolkataFooter() {
-  return (
-    <footer className="site-footer" data-theme-footer>
-      <style>{`
-        [data-theme-footer] {
-          background: #151719;
-        }
+const SPONSOR_SHEET_URL =
+  process.env.NEXT_PUBLIC_SPONSOR_SHEET_URL ||
+  "https://script.google.com/macros/s/AKfycbwyoD_75C2hdHAbq0ygqW4apxjfc_mnDSXcJpdUkYZFspBNFPjBAm4MZ5tVS9he_WIk7g/exec"
 
-        .theme-light [data-theme-footer] {
-          background: #151719;
-          color: #f7f8f8;
-        }
+const ORGANIZATION_TYPES = [
+  "Company / Corporate",
+  "Startup / Scale-up",
+  "Developer Community",
+  "Educational / Campus Body",
+  "Non-Profit / Foundation",
+  "Other",
+] as const
 
-        .theme-light [data-theme-footer] .footer-meta {
-          border-top-color: rgb(255 255 255 / 12%);
-        }
-
-        .theme-light [data-theme-footer] .footer-brand {
-          color: #ffffff;
-        }
-
-        .theme-light [data-theme-footer] .footer-brand small,
-        .theme-light [data-theme-footer] .footer-meta > p {
-          color: rgb(255 255 255 / 42%);
-        }
-      `}</style>
-      <KolkataSkyline />
-
-      <div className="footer-meta">
-        <Link className="footer-brand" href="/" aria-label="GDG OC FIEM home">
-          <BrandMark />
-          <span>
-            <strong>GDG on Campus</strong>
-            <small>Future Institute of Engineering and Management</small>
-          </span>
-        </Link>
-        <p>Developer community · Kolkata, India</p>
-      </div>
-    </footer>
-  )
+function normalizeOptionalWebsite(raw: string): string | null {
+  const trimmed = raw.trim()
+  if (!trimmed) return ""
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+  try {
+    const parsed = new URL(candidate)
+    if (!parsed.hostname.includes(".")) return null
+    return parsed.href
+  } catch {
+    return null
+  }
 }
 
 function ContactForm() {
-  const [submitted, setSubmitted] = useState(false)
+  const [organization, setOrganization] = useState("")
+  const [organizationType, setOrganizationType] = useState("")
+  const [email, setEmail] = useState("")
+  const [phone, setPhone] = useState("")
+  const [website, setWebsite] = useState("")
+  const [errorMsg, setErrorMsg] = useState("")
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submission, setSubmission] = useState<ContactSubmission | null>(null)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setSubmitted(true)
+  function handleReset() {
+    setSubmission(null)
+    setErrorMsg("")
+    setOrganization("")
+    setOrganizationType("")
+    setEmail("")
+    setPhone("")
+    setWebsite("")
   }
 
-  if (submitted) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (isSubmitting) return
+    setErrorMsg("")
+
+    const orgTrimmed = organization.trim()
+    const typeTrimmed = organizationType.trim()
+    const emailTrimmed = email.trim()
+    const phoneTrimmed = phone.trim()
+
+    if (!orgTrimmed || !typeTrimmed || !emailTrimmed || !phoneTrimmed) {
+      setErrorMsg("Please fill in all required organization fields.")
+      return
+    }
+
+    const normalizedWebsite = normalizeOptionalWebsite(website)
+    if (website.trim() && normalizedWebsite === null) {
+      setErrorMsg("Please enter a valid website URL or leave it blank.")
+      return
+    }
+
+    const refCode = `GDG-${Math.floor(1000 + Math.random() * 9000)}`
+    const payload: ContactSubmission = {
+      referenceId: refCode,
+      organization: orgTrimmed,
+      organizationType: typeTrimmed,
+      email: emailTrimmed,
+      phone: phoneTrimmed,
+      website: normalizedWebsite || undefined,
+    }
+
+    setIsSubmitting(true)
+
+    try {
+      const response = await fetch(SPONSOR_SHEET_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8",
+        },
+        body: JSON.stringify(payload),
+      })
+
+      if (!response.ok) {
+        throw new Error(`Submission failed (${response.status}). Please try again.`)
+      }
+
+      let serverRef = refCode
+      const text = await response.text()
+      if (text) {
+        try {
+          const parsed = JSON.parse(text)
+          if (parsed && parsed.ok === false) {
+            throw new Error(parsed.error || "Unable to submit inquiry.")
+          }
+          if (parsed && typeof parsed.referenceId === "string" && parsed.referenceId.trim()) {
+            serverRef = parsed.referenceId.trim()
+          }
+        } catch (parseErr) {
+          if (parseErr instanceof Error && !(parseErr instanceof SyntaxError)) {
+            throw parseErr
+          }
+        }
+      }
+
+      const finalSubmission: ContactSubmission = {
+        ...payload,
+        referenceId: serverRef,
+      }
+
+      try {
+        const existing = JSON.parse(
+          window.localStorage.getItem("gdg_sponsor_inquiries") || "[]"
+        )
+        if (Array.isArray(existing)) {
+          window.localStorage.setItem(
+            "gdg_sponsor_inquiries",
+            JSON.stringify([finalSubmission, ...existing.slice(0, 9)])
+          )
+        }
+      } catch {
+        // Ignore storage quota / privacy mode errors
+      }
+
+      setSubmission(finalSubmission)
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Could not send your inquiry. Please check your connection and try again."
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  if (submission) {
     return (
       <div className="contact-success" aria-live="polite">
-        <span>
-          <Check size={24} strokeWidth={2} />
-        </span>
-        <p className="contact-success-title">Preview only — inquiry not sent.</p>
-        <p>
-          This preview form is not yet connected to a backend inquiry service,
-          so no message was sent or stored.
+        <div className="contact-success-header">
+          <span className="contact-success-icon">
+            <Check size={22} strokeWidth={2.2} />
+          </span>
+          <span className="contact-ref-badge">{submission.referenceId}</span>
+        </div>
+
+        <p className="contact-success-title">
+          Thank you, {submission.organization}.
         </p>
-        <button onClick={() => setSubmitted(false)} type="button">
-          Return to form
+        <p className="contact-success-subtitle">
+          Your sponsorship inquiry has been recorded. Our campus partnerships
+          team will reach out soon.
+        </p>
+
+        <dl className="contact-summary-grid">
+          <div>
+            <dt>Organization type</dt>
+            <dd>{submission.organizationType}</dd>
+          </div>
+          <div>
+            <dt>Organization email</dt>
+            <dd>{submission.email}</dd>
+          </div>
+          <div>
+            <dt>Phone number</dt>
+            <dd>{submission.phone}</dd>
+          </div>
+          {submission.website && (
+            <div>
+              <dt>Website</dt>
+              <dd className="contact-summary-url">{submission.website}</dd>
+            </div>
+          )}
+        </dl>
+
+        <button
+          className="hero-cta-button group contact-reset-btn"
+          onClick={handleReset}
+          type="button"
+        >
+          <span>Submit another inquiry</span>
+          <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </button>
       </div>
     )
@@ -494,47 +646,91 @@ function ContactForm() {
         <label className="field">
           <span>Organization name</span>
           <input
-            autoComplete="off"
+            autoComplete="organization"
             name="organization"
+            onChange={(e) => setOrganization(e.target.value)}
             placeholder="Acme Technologies"
             required
+            value={organization}
           />
         </label>
+
         <label className="field">
-          <span>Work email</span>
+          <span>Organization type</span>
+          <div className="select-wrap">
+            <select
+              name="organizationType"
+              onChange={(e) => setOrganizationType(e.target.value)}
+              required
+              value={organizationType}
+            >
+              <option disabled value="">
+                Select organization type
+              </option>
+              {ORGANIZATION_TYPES.map((typeOption) => (
+                <option key={typeOption} value={typeOption}>
+                  {typeOption}
+                </option>
+              ))}
+            </select>
+          </div>
+        </label>
+
+        <label className="field">
+          <span>Organization email</span>
           <input
-            autoComplete="off"
+            autoComplete="email"
             name="email"
-            placeholder="you@organization.com"
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="partnerships@organization.com"
             required
             type="email"
+            value={email}
           />
         </label>
+
         <label className="field">
           <span>Phone number</span>
           <input
-            autoComplete="off"
+            autoComplete="tel"
             name="phone"
-            placeholder="+91 00000 00000"
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="+91 98765 43210"
             required
             type="tel"
+            value={phone}
           />
         </label>
-        <label className="field">
-          <span>Organization website</span>
+
+        <label className="field field-full">
+          <span>Website (optional)</span>
           <input
-            autoComplete="off"
+            autoComplete="url"
             name="website"
+            onChange={(e) => setWebsite(e.target.value)}
             placeholder="https://organization.com"
-            required
-            type="url"
+            type="text"
+            value={website}
           />
         </label>
       </div>
-      <button className="submit-button" type="submit">
-        <span>Contact us</span>
-        <ArrowUpRight size={17} strokeWidth={2} />
-      </button>
+
+      {errorMsg && (
+        <p className="contact-form-error" role="alert">
+          {errorMsg}
+        </p>
+      )}
+
+      <div className="contact-form-footer">
+        <button
+          className="hero-cta-button group"
+          disabled={isSubmitting}
+          type="submit"
+        >
+          <span>{isSubmitting ? "Sending..." : "Contact us"}</span>
+          <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </button>
+      </div>
     </form>
   )
 }
@@ -545,7 +741,7 @@ export default function App() {
 
   useEffect(() => {
     const revealTargets = document.querySelectorAll<HTMLElement>(
-      "#stories, #contact, .site-footer",
+      "#stories, #contact",
     )
 
     revealTargets.forEach((target) => {
@@ -614,8 +810,6 @@ export default function App() {
             <ContactForm />
           </div>
         </section>
-
-        <KolkataFooter />
       </main>
     </MotionConfig>
   )

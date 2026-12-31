@@ -66,7 +66,7 @@ export function AllPhotosGallery({ photos, onSelectImage }: AllPhotosGalleryProp
             <div className="max-w-3xl">
               {/* Venue & Location Badge */}
               <div className="mb-3.5">
-                <span className="inline-flex items-center gap-1.5 py-1 px-3 border-[2px] border-[#050505] bg-white text-[#050505] text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider shadow-[2.5px_2.5px_0px_#050505]">
+                <span className="inline-flex items-center gap-1.5 py-1 px-3 rounded-full border-[1.5px] border-[#050505] bg-white text-[#050505] text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider shadow-[2.5px_2.5px_0px_#050505]">
                   <MapPin className="w-3.5 h-3.5 text-[#050505]" />
                   <span>FIEM Kolkata</span>
                 </span>
@@ -80,7 +80,7 @@ export function AllPhotosGallery({ photos, onSelectImage }: AllPhotosGalleryProp
 
             {/* Right: Clean Captured Photos Counter Badge */}
             <div className="flex-shrink-0 self-start md:self-end">
-              <div className="inline-flex items-center gap-2 py-1 px-3.5 border-[2px] border-[#050505] bg-white text-[11px] font-mono font-bold uppercase tracking-wider text-[#050505] shadow-[2.5px_2.5px_0px_#050505]">
+              <div className="inline-flex items-center gap-2 py-1 px-3.5 rounded-full border-[1.5px] border-[#050505] bg-white text-[11px] font-mono font-bold uppercase tracking-wider text-[#050505] shadow-[2.5px_2.5px_0px_#050505]">
                 <Camera className="w-3.5 h-3.5 text-[#050505]" />
                 <span>{photos.length} Captured Photos</span>
               </div>
@@ -153,7 +153,7 @@ export function AllPhotosGallery({ photos, onSelectImage }: AllPhotosGalleryProp
                   <button
                     type="button"
                     onClick={() => setPagesShown((prev) => prev + 1)}
-                    className="px-5 py-2.5 rounded-xl border-2 border-[#050505] bg-white text-[#050505] font-mono text-xs font-bold uppercase tracking-wider shadow-[3px_3px_0px_#050505] hover:shadow-[1.5px_1.5px_0px_#050505] hover:translate-x-0.5 hover:translate-y-0.5 transition-all cursor-pointer inline-flex items-center gap-2"
+                    className="px-5 py-2.5 rounded-full border-[1.5px] border-[#050505] bg-white text-[#050505] font-mono text-xs font-bold uppercase tracking-wider shadow-[3px_3px_0px_#050505] hover:bg-[#050505] hover:text-[#F3F0E8] hover:shadow-[4px_4px_0px_#4285F4] hover:-translate-x-[1px] hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#050505] transition-all cursor-pointer inline-flex items-center gap-2"
                   >
                     <span>View More</span>
                     <ChevronDown className="w-3.5 h-3.5" />
@@ -162,7 +162,7 @@ export function AllPhotosGallery({ photos, onSelectImage }: AllPhotosGalleryProp
                   <button
                     type="button"
                     onClick={handleShowLess}
-                    className="px-5 py-2.5 rounded-xl border-2 border-[#050505] bg-white text-[#050505] font-mono text-xs font-bold uppercase tracking-wider shadow-[3px_3px_0px_#050505] hover:shadow-[1.5px_1.5px_0px_#050505] hover:translate-x-0.5 hover:translate-y-0.5 transition-all cursor-pointer inline-flex items-center gap-2"
+                    className="px-5 py-2.5 rounded-full border-[1.5px] border-[#050505] bg-white text-[#050505] font-mono text-xs font-bold uppercase tracking-wider shadow-[3px_3px_0px_#050505] hover:bg-[#050505] hover:text-[#F3F0E8] hover:shadow-[4px_4px_0px_#4285F4] hover:-translate-x-[1px] hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#050505] transition-all cursor-pointer inline-flex items-center gap-2"
                   >
                     <span>Show Less</span>
                     <ChevronUp className="w-3.5 h-3.5" />

@@ -1,10 +1,10 @@
 import { motion } from 'framer-motion';
 
 export const EventsVisual = () => (
-  <div className="relative w-full aspect-square md:aspect-[4/3] bg-[#F3F0E8] overflow-hidden flex flex-col p-6 md:p-10 group border-[3px] border-[#050505] shadow-[6px_6px_0px_#050505]">
+  <div className="relative w-full aspect-square md:aspect-[4/3] rounded-2xl bg-[#F3F0E8] overflow-hidden flex flex-col p-6 md:p-10 group border-[1.5px] border-[#050505] shadow-[4px_4px_0px_#050505]">
     
     {/* Architectural Header */}
-    <div className="w-full flex justify-between items-end border-b-[3px] border-[#050505] pb-2 mb-6">
+    <div className="w-full flex justify-between items-end border-b-[2px] border-[#050505] pb-2 mb-6">
       <div className="text-3xl md:text-4xl font-black uppercase tracking-tighter leading-none text-[#050505]">
         LOGISTICS<br/><span className="text-[#4285F4]">/ PLAN</span>
       </div>
@@ -27,7 +27,7 @@ export const EventsVisual = () => (
         viewport={{ once: true, amount: 0.2 }}
         whileHover={{ scale: 1.02 }}
         transition={{ duration: 1, delay: 0.2, ease: "easeOut" }}
-        className="relative z-10 h-10 md:h-12 bg-[#050505] border-[3px] border-[#050505] flex items-center px-4 text-white font-mono text-xs md:text-sm font-bold shadow-[4px_4px_0px_#FBBC04] origin-left cursor-default"
+        className="relative z-10 h-10 md:h-12 rounded-xl bg-[#050505] border-[1.5px] border-[#050505] flex items-center px-4 text-white font-mono text-xs md:text-sm font-bold shadow-[3px_3px_0px_#FBBC04] origin-left cursor-default"
       >
         INITIATION_
       </motion.div>
@@ -39,7 +39,7 @@ export const EventsVisual = () => (
         viewport={{ once: true, amount: 0.2 }}
         whileHover={{ scale: 1.02 }}
         transition={{ duration: 1, delay: 0.5, ease: "easeOut" }}
-        className="relative z-10 h-10 md:h-12 bg-[#4285F4] border-[3px] border-[#050505] shadow-[4px_4px_0px_#050505] flex items-center px-4 text-white font-mono text-xs md:text-sm font-bold origin-left cursor-default"
+        className="relative z-10 h-10 md:h-12 rounded-xl bg-[#4285F4] border-[1.5px] border-[#050505] shadow-[3px_3px_0px_#050505] flex items-center px-4 text-white font-mono text-xs md:text-sm font-bold origin-left cursor-default"
       >
         EXECUTION_
       </motion.div>
@@ -51,7 +51,7 @@ export const EventsVisual = () => (
         viewport={{ once: true, amount: 0.2 }}
         whileHover={{ scale: 1.02 }}
         transition={{ duration: 1, delay: 0.8, ease: "easeOut" }}
-        className="relative z-10 h-10 md:h-12 bg-[#34A853] border-[3px] border-[#050505] shadow-[4px_4px_0px_#050505] flex items-center px-4 text-[#050505] font-mono text-xs md:text-sm font-bold origin-left cursor-default"
+        className="relative z-10 h-10 md:h-12 rounded-xl bg-[#34A853] border-[1.5px] border-[#050505] shadow-[3px_3px_0px_#050505] flex items-center px-4 text-[#050505] font-mono text-xs md:text-sm font-bold origin-left cursor-default"
       >
         WRAP_UP
       </motion.div>

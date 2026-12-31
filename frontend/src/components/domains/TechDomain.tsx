@@ -7,7 +7,7 @@ export const TechVisual = ({ isReady = true }: { isReady?: boolean }) => {
   const isInView = inView && isReady;
 
   return (
-    <div ref={ref} className="relative w-full aspect-square md:aspect-[4/3] bg-white overflow-hidden flex items-center justify-center group border-[3px] border-[#050505] shadow-[6px_6px_0px_#050505]">
+    <div ref={ref} className="relative w-full aspect-square md:aspect-[4/3] rounded-2xl bg-white overflow-hidden flex items-center justify-center group border-[1.5px] border-[#050505] shadow-[4px_4px_0px_#050505]">
       {/* Abstract Grid and Shapes representing Web */}
       <motion.div
         className="absolute inset-0 opacity-10"
@@ -20,12 +20,12 @@ export const TechVisual = ({ isReady = true }: { isReady?: boolean }) => {
         initial={{ scale: 0.8, opacity: 0 }}
         animate={isInView ? { scale: 1, opacity: 1 } : { scale: 0.8, opacity: 0 }}
         transition={{ duration: 0.8, ease: "easeOut" }}
-        className="relative z-10 w-[80%] md:w-2/3 h-2/3 border-[3px] border-[#050505] bg-white shadow-[8px_8px_0px_#4285F4] flex flex-col group-hover:-translate-y-2 group-hover:shadow-[12px_12px_0px_#4285F4] transition-all duration-500"
+        className="relative z-10 w-[80%] md:w-2/3 h-2/3 rounded-xl overflow-hidden border-[1.5px] border-[#050505] bg-white shadow-[5px_5px_0px_#4285F4] flex flex-col group-hover:-translate-y-2 group-hover:shadow-[7px_7px_0px_#4285F4] transition-all duration-500"
       >
-        <div className="w-full h-8 border-b-[3px] border-[#050505] flex items-center px-3 gap-2 bg-[#F3F0E8]">
-          <div className="w-3 h-3 rounded-full bg-[#EA4335] border-[2px] border-[#050505] hover:bg-[#ff5c5c] cursor-pointer transition-colors" />
-          <div className="w-3 h-3 rounded-full bg-[#FBBC04] border-[2px] border-[#050505] hover:bg-[#ffca28] cursor-pointer transition-colors" />
-          <div className="w-3 h-3 rounded-full bg-[#34A853] border-[2px] border-[#050505] hover:bg-[#4ade80] cursor-pointer transition-colors" />
+        <div className="w-full h-8 border-b-[1.5px] border-[#050505] flex items-center px-3 gap-2 bg-[#F3F0E8]">
+          <div className="w-3 h-3 rounded-full bg-[#EA4335] border-[1.5px] border-[#050505] hover:bg-[#ff5c5c] cursor-pointer transition-colors" />
+          <div className="w-3 h-3 rounded-full bg-[#FBBC04] border-[1.5px] border-[#050505] hover:bg-[#ffca28] cursor-pointer transition-colors" />
+          <div className="w-3 h-3 rounded-full bg-[#34A853] border-[1.5px] border-[#050505] hover:bg-[#4ade80] cursor-pointer transition-colors" />
         </div>
         <div className="flex-1 p-4 md:p-5 flex flex-col bg-[#050505] overflow-hidden relative">
           <div className="font-mono text-xs md:text-sm font-bold text-white flex flex-col gap-2">

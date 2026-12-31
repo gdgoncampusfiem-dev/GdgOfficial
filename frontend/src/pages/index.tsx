@@ -19,9 +19,6 @@ export default function Home() {
         <Navbar />
         <Hero />
         <AboutPreview />
-
-        {/* Placeholder for the rest of the site to allow scrolling past About Preview */}
-        <div className="h-[20vh] bg-[#F3F0E8]" />
       </main>
     </>
   );
