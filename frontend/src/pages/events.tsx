@@ -77,54 +77,94 @@ type ToastMessage = {
   text: string;
 };
 
-/* ── Latest event — big hero-style card ──────────────── */
-const LatestEventCard = ({ event }: { event: EventItem }) => (
-  <a
-    href={event.url}
-    target="_blank"
-    rel="noopener noreferrer"
-    className="group relative block w-full rounded-3xl overflow-hidden border-[3px] border-[#050505] shadow-[6px_6px_0px_#4285F4] hover:shadow-[8px_8px_0px_#4285F4] hover:-translate-x-[1px] hover:-translate-y-[1px] transition-all duration-300"
-  >
-    <div className="relative w-full h-[380px] md:h-[440px] bg-[#F0F0F0]">
-      <img
-        src={event.image || FALLBACK_IMG}
-        alt={event.title}
-        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-        onError={(e) => {
-          e.currentTarget.src = FALLBACK_IMG;
-        }}
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#1E1E1E]/90 via-[#1E1E1E]/35 to-transparent" />
-    </div>
+const isRsvpOpen = (eventDate: string, today: string): boolean => {
+  if (!eventDate || !today) return true;
+  return eventDate >= today;
+};
 
-    <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10">
-      <div className="flex flex-wrap items-center gap-2 mb-3">
-        <span className="inline-block px-3 py-1 text-xs font-black tracking-[0.15em] uppercase border-[2px] border-white bg-[#EA4335] text-white shadow-[2px_2px_0px_rgba(0,0,0,0.3)]">
-          Latest Event
-        </span>
-        <span className="inline-block px-3 py-1 text-xs font-bold tracking-wider uppercase bg-white/15 text-white backdrop-blur-sm border border-white/25">
-          {formatDate(event.date)}
+/* ── Latest event — big hero-style card ──────────────── */
+const LatestEventCard = ({
+  event,
+  today,
+}: {
+  event: EventItem;
+  today: string;
+}) => {
+  const rsvpOpen = isRsvpOpen(event.date, today);
+
+  return (
+    <a
+      href={event.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group relative block w-full rounded-3xl overflow-hidden border-[3px] border-[#050505] shadow-[6px_6px_0px_#4285F4] hover:shadow-[8px_8px_0px_#4285F4] hover:-translate-x-[1px] hover:-translate-y-[1px] transition-all duration-300"
+    >
+      <div className="relative w-full h-[380px] md:h-[440px] bg-[#F0F0F0]">
+        <img
+          src={event.image || FALLBACK_IMG}
+          alt={event.title}
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          onError={(e) => {
+            e.currentTarget.src = FALLBACK_IMG;
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#1E1E1E]/90 via-[#1E1E1E]/35 to-transparent" />
+      </div>
+
+      <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10">
+        <div className="flex flex-wrap items-center gap-2 mb-3">
+          <span className="inline-block px-3 py-1 text-xs font-black tracking-[0.15em] uppercase border-[2px] border-white bg-[#EA4335] text-white shadow-[2px_2px_0px_rgba(0,0,0,0.3)]">
+            Latest Event
+          </span>
+          <span className="inline-block px-3 py-1 text-xs font-bold tracking-wider uppercase bg-white/15 text-white backdrop-blur-sm border border-white/25">
+            {formatDate(event.date)}
+          </span>
+          {rsvpOpen ? (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-black tracking-wider uppercase rounded-full bg-[#34A853] text-white border border-white/40">
+              <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+              RSVP On
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold tracking-wider uppercase rounded-full bg-black/60 text-white/75 border border-white/25">
+              <span className="w-1.5 h-1.5 rounded-full bg-white/50" />
+              RSVP Off
+            </span>
+          )}
+        </div>
+        <h3 className="text-2xl md:text-4xl font-bold text-white mb-2 leading-tight tracking-tight">
+          {event.title}
+        </h3>
+        {event.description && (
+          <p className="text-white/80 text-sm md:text-base line-clamp-2 max-w-2xl font-light">
+            {event.description}
+          </p>
+        )}
+        <span
+          className={`inline-flex items-center gap-1.5 mt-4 text-sm font-black uppercase tracking-wider group-hover:underline ${
+            rsvpOpen ? "text-[#57CAFF]" : "text-white/70"
+          }`}
+        >
+          {rsvpOpen ? "View RSVP" : "View Event"}{" "}
+          <ExternalLink className="w-4 h-4" />
         </span>
       </div>
-      <h3 className="text-2xl md:text-4xl font-bold text-white mb-2 leading-tight tracking-tight">
-        {event.title}
-      </h3>
-      {event.description && (
-        <p className="text-white/80 text-sm md:text-base line-clamp-2 max-w-2xl font-light">
-          {event.description}
-        </p>
-      )}
-      <span className="inline-flex items-center gap-1.5 mt-4 text-sm font-black uppercase tracking-wider text-[#57CAFF] group-hover:underline">
-        View RSVP <ExternalLink className="w-4 h-4" />
-      </span>
-    </div>
-  </a>
-);
+    </a>
+  );
+};
 
 /* ── Past event — smaller card ───────────────────────── */
-const PastEventCard = ({ event, idx }: { event: EventItem; idx: number }) => {
+const PastEventCard = ({
+  event,
+  idx,
+  today,
+}: {
+  event: EventItem;
+  idx: number;
+  today: string;
+}) => {
   const accentColors = ["#4285F4", "#EA4335", "#34A853", "#F9AB00"];
   const accent = accentColors[idx % accentColors.length];
+  const rsvpOpen = isRsvpOpen(event.date, today);
 
   return (
     <a
@@ -153,9 +193,22 @@ const PastEventCard = ({ event, idx }: { event: EventItem; idx: number }) => {
         />
       </div>
       <div className="p-5 flex flex-col flex-1">
-        <p className="text-xs text-[#575550] font-bold uppercase tracking-wider mb-1">
-          {formatDate(event.date)}
-        </p>
+        <div className="flex items-center justify-between gap-2 mb-1.5">
+          <p className="text-xs text-[#575550] font-bold uppercase tracking-wider">
+            {formatDate(event.date)}
+          </p>
+          {rsvpOpen ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#34A853]/15 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#0D652D]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#34A853] animate-pulse" />
+              RSVP On
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 rounded-full bg-black/5 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#575550]">
+              <span className="w-1.5 h-1.5 rounded-full bg-black/30" />
+              RSVP Off
+            </span>
+          )}
+        </div>
         <h3 className="text-lg font-bold text-[#050505] mb-2 line-clamp-2 tracking-tight">
           {event.title}
         </h3>
@@ -167,7 +220,8 @@ const PastEventCard = ({ event, idx }: { event: EventItem; idx: number }) => {
           className="inline-flex items-center gap-1 mt-4 text-sm font-black uppercase tracking-wider group-hover:underline"
           style={{ color: accent }}
         >
-          View Event <ExternalLink className="w-3.5 h-3.5" />
+          {rsvpOpen ? "View RSVP" : "View Event"}{" "}
+          <ExternalLink className="w-3.5 h-3.5" />
         </span>
       </div>
     </a>
@@ -316,6 +370,15 @@ export default function EventsPage() {
   const [token, setToken] = useState<string | null>(null);
   const [coreEmail, setCoreEmail] = useState<string | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
+  const [today, setToday] = useState("");
+
+  useEffect(() => {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const dd = String(now.getDate()).padStart(2, "0");
+    setToday(`${yyyy}-${mm}-${dd}`);
+  }, []);
 
   const [loginOpen, setLoginOpen] = useState(false);
   const [viewMode, setViewMode] = useState<"dashboard" | "public">("dashboard");
@@ -1013,7 +1076,7 @@ export default function EventsPage() {
                     <span className="subheading-words font-light">Latest </span>
                     <span className="subheading-last font-bold">Event</span>
                   </h2>
-                  <LatestEventCard event={latest} />
+                  <LatestEventCard event={latest} today={today} />
                 </section>
               )}
 
@@ -1026,7 +1089,7 @@ export default function EventsPage() {
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {older.map((ev, idx) => (
-                      <PastEventCard key={ev._id} event={ev} idx={idx} />
+                      <PastEventCard key={ev._id} event={ev} idx={idx} today={today} />
                     ))}
                   </div>
                 </section>

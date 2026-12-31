@@ -78,8 +78,8 @@ const makeDomainTeam = (
   }));
 
 export const techTeam: TeamMember[] = makeDomainTeam('tech', 'Tech', 0, [
+  { name: 'ANKAN PATRA', imageUrl: '/images/core-team/AnkanPatra.jpg' },
   { name: 'ANANYA GHOSH', imageUrl: '/images/core-team/AnanyaGhosh.webp' },
-  { name: 'ANKAN PATRA', imageUrl: '/images/core-team/AnkanPatra.webp' },
   { name: 'DEBOLINA SAHA', imageUrl: '/images/core-team/DebolinaSaha.webp' },
   { name: 'DYT', imageUrl: '/images/core-team/DYT.webp' },
   { name: 'KUNTAL BALL', imageUrl: '/images/core-team/KuntalBall.webp' },
