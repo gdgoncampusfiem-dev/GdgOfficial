@@ -46,13 +46,15 @@ const DOMAIN_SECTIONS: DomainSectionConfig[] = [
     id: 'tech',
     heading: <span className="font-black text-[#1A73E8]">Tech</span>,
     members: techTeam,
-    layout: 'grid',
+    layout: 'wave',
+    speedPxPerSec: 52,
   },
   {
     id: 'graphics',
     heading: <span className="font-black text-[#EA4335]">Graphics</span>,
     members: graphicsTeam,
-    layout: 'grid',
+    layout: 'wave',
+    speedPxPerSec: 46,
   },
   {
     id: 'pr-outreach',
@@ -74,7 +76,8 @@ const DOMAIN_SECTIONS: DomainSectionConfig[] = [
       </>
     ),
     members: eventManagementTeam,
-    layout: 'grid',
+    layout: 'wave',
+    speedPxPerSec: 50,
   },
 ];
 
