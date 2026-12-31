@@ -1,6 +1,12 @@
-import Head from 'next/head';
 import Image from 'next/image';
 import { Navbar } from '@/components/navigation/Navbar';
+import { SeoHead } from '@/components/seo/SeoHead';
+import {
+  absoluteUrl,
+  buildBreadcrumbSchema,
+  ORGANIZATION_ID,
+  WEBSITE_ID,
+} from '@/lib/seo';
 import { FacultySpotlight } from '@/components/team/FacultySpotlight';
 import { DomainWaveConveyor } from '@/components/team/DomainWaveConveyor';
 import {
@@ -64,17 +70,39 @@ const DOMAIN_SECTIONS: DomainSectionConfig[] = [
   },
 ];
 
+const TEAMS_SCHEMAS = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: 'Team | GDG on Campus FIEM',
+    description:
+      'Meet the Faculty Coordinator, Organizers, and domain teams powering GDG on Campus FIEM.',
+    url: absoluteUrl('/teams'),
+    isPartOf: { '@id': WEBSITE_ID },
+    mainEntity: { '@id': ORGANIZATION_ID },
+    mentions: [...teacherMentor, ...organizers].map((member) => ({
+      '@type': 'Person',
+      name: member.name,
+      jobTitle: member.role,
+      affiliation: { '@id': ORGANIZATION_ID },
+    })),
+  },
+  buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Team', path: '/teams' },
+  ]),
+];
+
 export default function Teams() {
   return (
     <>
-      <Head>
-        <title>Team | GDGoc FIEM</title>
-        <meta
-          name="description"
-          content="Meet the Faculty Coordinator, Organizers, and domain teams powering Google Developer Group on Campus FIEM, Kolkata."
-        />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-      </Head>
+      <SeoHead
+        title="Team | GDG on Campus FIEM"
+        description="Meet the Faculty Coordinator, Organizers, and Tech, Graphics, PR & Outreach, and Event Management leads powering GDG on Campus FIEM."
+        canonicalPath="/teams"
+        themeColor="#FAF8F4"
+        structuredData={TEAMS_SCHEMAS}
+      />
 
       <main className="relative min-h-screen bg-[#FAF8F4] font-sans selection:bg-[#050505] selection:text-[#F3F0E8] overflow-x-clip">
         <Navbar theme="light" />

@@ -1,12 +1,23 @@
 'use client';
 
 import { useState, useRef, useCallback } from 'react';
-import Head from 'next/head';
+import dynamic from 'next/dynamic';
 import { Navbar } from '@/components/navigation/Navbar';
+import { SeoHead } from '@/components/seo/SeoHead';
+import {
+  absoluteUrl,
+  buildBreadcrumbSchema,
+  ORGANIZATION_ID,
+  WEBSITE_ID,
+} from '@/lib/seo';
 import { GalleryMasonry } from '@/components/gallery/GalleryMasonry';
-import { GalleryLightbox } from '@/components/gallery/GalleryLightbox';
 import { GalleryIntroOverlay } from '@/components/gallery/GalleryIntroOverlay';
-import { GALLERY_ITEMS, GalleryItem } from '@/data/gallery';
+import { EVENT_GALLERIES, GALLERY_ITEMS, GalleryItem } from '@/data/gallery';
+
+const GalleryLightbox = dynamic(
+  () => import('@/components/gallery/GalleryLightbox').then((m) => m.GalleryLightbox),
+  { ssr: false },
+);
 
 export default function GalleryPage() {
   const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
@@ -49,16 +60,38 @@ export default function GalleryPage() {
     }
   };
 
+  const galleryStructuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ImageGallery',
+      name: 'Photo Gallery | GDG on Campus FIEM',
+      description:
+        'Event photography from workshops, hackathons, and community sessions at GDG on Campus FIEM.',
+      url: absoluteUrl('/gallery'),
+      isPartOf: { '@id': WEBSITE_ID },
+      about: { '@id': ORGANIZATION_ID },
+      hasPart: EVENT_GALLERIES.filter((g) => g.id !== 'all').map((album) => ({
+        '@type': 'CreativeWork',
+        name: album.name,
+        description: album.description,
+      })),
+    },
+    buildBreadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Gallery', path: '/gallery' },
+    ]),
+  ];
+
   return (
     <>
-      <Head>
-        <title>Photo Gallery | GDGoc FIEM</title>
-        <meta
-          name="description"
-          content="A visual glimpse into our most memorable events, hackathons, and workshops at GDG on Campus FIEM, Kolkata."
-        />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-      </Head>
+      <SeoHead
+        title="Photo Gallery | GDG on Campus FIEM"
+        description="Browse event photography and campus highlights from AMD × GDG Slingshot, CloudCraft, Hack-To-Hire Ideathon, and Study Jams at GDG on Campus FIEM."
+        canonicalPath="/gallery"
+        ogImage="/images/gallery/cloudcraft-team.webp"
+        ogImageAlt="GDG on Campus FIEM community members and event highlights gallery"
+        structuredData={galleryStructuredData}
+      />
 
       <main className="relative min-h-screen bg-[#F3F0E8] font-sans selection:bg-[#050505] selection:text-[#F3F0E8] overflow-x-hidden">
         {/* Architectural Background Grid Texture */}

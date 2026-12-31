@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Calendar, MapPin, ArrowUpRight } from 'lucide-react';
 
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
+const API_BASE = (
+  process.env.NEXT_PUBLIC_API_URL || 'https://gdgocfiem.onrender.com'
+).replace(/\/$/, '');
 
 const FALLBACK_IMG = '/placeholder-event.svg';
 
@@ -86,10 +88,20 @@ const fadeUp = {
   transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as const },
 };
 
-function EventCardBody({ event }: { event: EventCardData }) {
+const safeHttpHref = (raw?: string): string => {
+  if (!raw || typeof raw !== 'string') return '#';
+  try {
+    const u = new URL(raw);
+    return u.protocol === 'http:' || u.protocol === 'https:' ? raw : '#';
+  } catch {
+    return '#';
+  }
+};
+
+const EventCardBody = memo(function EventCardBody({ event }: { event: EventCardData }) {
   return (
     <a
-      href={event.url}
+      href={safeHttpHref(event.url)}
       target="_blank"
       rel="noopener noreferrer"
       className="flex flex-col justify-between h-full"
@@ -153,18 +165,25 @@ function EventCardBody({ event }: { event: EventCardData }) {
       </div>
     </a>
   );
-}
+});
 
 export function RecentEvents() {
   const [recentEvents, setRecentEvents] = useState<EventCardData[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadNonce, setReloadNonce] = useState(0);
 
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
 
     const loadEvents = async () => {
+      if (active) setLoadError(false);
       try {
-        const res = await fetch(`${API_BASE}/api/events`);
+        const res = await fetch(`${API_BASE}/api/events`, {
+          signal: controller.signal,
+        });
         if (!res.ok) throw new Error('Failed to load events');
         const data = await res.json();
         const rawEvents: BackendEvent[] = Array.isArray(data.events)
@@ -192,8 +211,12 @@ export function RecentEvents() {
 
         if (active) setRecentEvents(mapped);
       } catch {
-        if (active) setRecentEvents([]);
+        if (active) {
+          setRecentEvents([]);
+          setLoadError(true);
+        }
       } finally {
+        window.clearTimeout(timeoutId);
         if (active) setLoading(false);
       }
     };
@@ -201,8 +224,10 @@ export function RecentEvents() {
     loadEvents();
     return () => {
       active = false;
+      window.clearTimeout(timeoutId);
+      controller.abort();
     };
-  }, []);
+  }, [reloadNonce]);
 
   const mobileStacked = recentEvents.slice(0, 2);
   const mobileMarquee = recentEvents.slice(2);
@@ -221,7 +246,7 @@ export function RecentEvents() {
             letterSpacing: RECENT_EVENTS_LETTER_SPACING,
             fontFamily: "'Product Sans', 'Google Sans', system-ui, -apple-system, sans-serif",
           }}
-          className="text-2xl sm:text-3xl md:text-[48px] whitespace-nowrap text-[#050505] leading-tight"
+          className="text-2xl sm:text-3xl md:text-[48px] sm:whitespace-nowrap text-[#050505] leading-tight"
         >
           <span className="subheading-words font-light">Our Recent </span>
           <span className="subheading-last font-bold">Events</span>
@@ -253,8 +278,33 @@ export function RecentEvents() {
         </div>
       )}
 
-      {/* Empty state */}
-      {!loading && recentEvents.length === 0 && (
+      {/* Error / Empty state */}
+      {!loading && loadError && recentEvents.length === 0 && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="w-full rounded-2xl border-[1.5px] border-[#050505]/25 bg-white/70 py-14 px-6 text-center"
+        >
+          <p className="text-lg font-semibold text-[#050505]">
+            Unable to reach the events service right now
+          </p>
+          <p className="text-sm text-[#575550] mt-1 font-light">
+            The backend may still be waking up. Try refreshing or view all events directly.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setLoading(true);
+              setReloadNonce((n) => n + 1);
+            }}
+            className="mt-4 inline-flex items-center px-5 py-2 rounded-full border-[1.5px] border-[#050505] bg-white text-xs font-bold uppercase tracking-wider text-[#050505] shadow-[3px_3px_0px_#050505] hover:bg-[#050505] hover:text-[#F3F0E8] transition-all cursor-pointer"
+          >
+            Try Again
+          </button>
+        </div>
+      )}
+
+      {!loading && !loadError && recentEvents.length === 0 && (
         <div className="w-full rounded-2xl border-[2px] border-dashed border-[#050505]/20 bg-white/60 py-14 px-6 text-center">
           <p className="text-lg font-semibold text-[#050505]">
             No published events yet

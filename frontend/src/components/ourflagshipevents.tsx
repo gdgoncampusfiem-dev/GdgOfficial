@@ -157,7 +157,7 @@ export function OurFlagshipEvents() {
             letterSpacing: OUR_FLAGSHIP_EVENTS_LETTER_SPACING,
             fontFamily: "'Product Sans', 'Google Sans', system-ui, -apple-system, sans-serif",
           }}
-          className="text-2xl sm:text-3xl md:text-[48px] whitespace-nowrap text-[#050505] leading-tight"
+          className="text-2xl sm:text-3xl md:text-[48px] sm:whitespace-nowrap text-[#050505] leading-tight"
         >
           <span className="subheading-words font-light">Our Flagship </span>
           <span className="subheading-last font-bold">Events</span>

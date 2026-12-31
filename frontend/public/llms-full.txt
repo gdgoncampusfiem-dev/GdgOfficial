@@ -1,0 +1,65 @@
+# GDG on Campus FIEM — Full Reference
+
+> Google Developer Group on Campus — Future Institute of Engineering & Management (FIEM), Sonarpur, Kolkata, West Bengal, India.
+
+## Identity & Location
+
+- Chapter Name: GDG on Campus FIEM (Google Developer Group on Campus FIEM)
+- Institution: Future Institute of Engineering & Management (FIEM)
+- City / Region: Sonarpur, Kolkata, West Bengal, India
+- Official Contact Email: gdgoncampus.fiem@teamfuture.in
+- Official Website: https://gdgocfiem.vercel.app
+
+## Domains
+
+1. **Tech Domain**: Web Development, App Development, AI & Machine Learning, Cloud Computing.
+2. **Creative Design**: UI/UX Design, Graphic Design, Video Editing, Content Creation.
+3. **PR & Outreach**: Networking, Social Media, Sponsorships & Partnerships, Marketing & Growth.
+4. **Event Management**: Logistics & Venue Management, Operations, Event Planning & Strategy, Execution.
+5. **Photography & Media**: Event Photography, Videography, Lightroom & Color Grading, Editing & Archiving.
+
+## Notable Campus Programs & Events
+
+- **AMD × GDG Slingshot**: Flagship innovation, AI, hardware, and developer project showcase at FIEM Seminar Hall & Arena.
+- **CloudCraft Workshop**: Applied AI, Google Cloud Vision, Express APIs, and full-stack engineering hands-on workshop at FIEM Main Auditorium.
+- **Google Cloud Study Jams**: Guided Google Cloud, GenAI, and Google Arcade peer-mentored lab sessions on campus.
+- **Hack-To-Hire Ideathon**: Student team prototyping, mentor review, and pitch sprint held at FIEM Auditorium & Labs.
+- **Community Workshops & Sprints**: CloudQuest, Prompt Sprint, Code Cascade, Design Samvaad, and Sketch & Ship.
+
+## Leadership & Core Teams
+
+- **Faculty Coordinator**: Sahitya Mondal
+- **Organizers**: Rishita Kundu, Rohan Chakraborty, Shuvronil Mallick
+- **Tech Team**: Ankan Patra, Ananya Ghosh, Debolina Saha, DYT, Kuntal Ball, Sarthak Karmakar, Shlok Basak, Srejoni Saha, Tina Saha
+- **Graphics Team**: Aditya Sarkar, Anamitra Chowdhury, Kinjal Sarkar, Mrittika Sarkar, Srija Roy, Sumana Mondal
+- **PR & Outreach Team**: Jitesh Prasad, Somdeepa Sarkar, Ushrita Pandit
+- **Event Management Team**: Akash Roy Chowdhury, Anamitra Majumder, Debatma Ganguly, Dhiraj Singh, Rishit Sarkar, Subhayan Gayen, Sushmita Jha
+
+## Sponsorship & Partnership Pillars
+
+Organizations partner with GDG on Campus FIEM through https://gdgocfiem.vercel.app/sponsors across four tracks:
+1. **Tech Talks & Workshops**: Practical hands-on sessions in Cloud, Web, and AI.
+2. **Hackathons & Build Sprints**: Mentorship, judging, and Demo Day tracks for student teams.
+3. **Mentorships & Tech Labs**: Direct architecture reviews and technical guidance from industry engineers.
+4. **Seminars & Speaker Sessions**: Engineering talks and developer advocacy sessions for students across FIEM.
+
+Organizations can submit an inquiry directly via the sponsorship form on `/sponsors` with Organization Name, Organization Type, Organization Email, Phone Number, and optional Website.
+
+## Canonical URLs
+
+- Home: https://gdgocfiem.vercel.app/
+- Events: https://gdgocfiem.vercel.app/events
+- Gallery: https://gdgocfiem.vercel.app/gallery
+- Domains: https://gdgocfiem.vercel.app/domains
+- Team: https://gdgocfiem.vercel.app/teams
+- Sponsors: https://gdgocfiem.vercel.app/sponsors
+- Sitemap: https://gdgocfiem.vercel.app/sitemap.xml
+- AI Summary: https://gdgocfiem.vercel.app/llms.txt
+
+## Official Social Profiles
+
+- Linktree: https://linktr.ee/gdgoncampusfiem
+- LinkedIn: https://www.linkedin.com/company/gdgoncampusfiem
+- Instagram: https://www.instagram.com/gdgoncampusfiem
+- X (Twitter): https://x.com/gdgoncampusfiem
+- Facebook: https://www.facebook.com/gdgoncampusfiem

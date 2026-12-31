@@ -1,4 +1,6 @@
 import crypto from 'crypto';
+import dns from 'dns/promises';
+import net from 'net';
 import express, { Express, NextFunction, Request, Response } from 'express';
 import dotenv from 'dotenv';
 import cors from 'cors';
@@ -10,19 +12,45 @@ dotenv.config();
 const app: Express = express();
 const port = process.env.PORT || 8080;
 
-const allowedOrigins = (process.env.CORS_ORIGIN || '')
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+
+const DEFAULT_CORS_ORIGINS = [
+  'https://gdgocfiem.vercel.app',
+  'http://localhost:3000',
+];
+
+const configuredOrigins = (process.env.CORS_ORIGIN || '')
   .split(',')
   .map((o) => o.trim())
   .filter(Boolean);
 
-app.use(
-  cors(
-    allowedOrigins.length > 0
-      ? { origin: allowedOrigins, credentials: true }
-      : undefined
-  )
+const allowedOrigins = Array.from(
+  new Set([...DEFAULT_CORS_ORIGINS, ...configuredOrigins])
 );
-app.use(express.json());
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(null, false);
+    },
+    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
+
+app.use((_req: Request, res: Response, next: NextFunction) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
+app.use(express.json({ limit: '64kb' }));
 
 // ── MongoDB connection helper (auto-connect & retry) ─────────────────────────
 
@@ -42,6 +70,10 @@ const connectToDatabase = async (): Promise<typeof mongoose> => {
     connectionPromise = mongoose
       .connect(mongoUri, {
         dbName: process.env.MONGODB_DB_NAME || 'gdg_fiem',
+        maxPoolSize: 10,
+        minPoolSize: 1,
+        connectTimeoutMS: 8000,
+        socketTimeoutMS: 15000,
         serverSelectionTimeoutMS: 8000,
       })
       .then((conn) => {
@@ -178,13 +210,100 @@ const extractDatePart = (raw?: string): string => {
   return match ? match[0] : '';
 };
 
+const isValidHttpUrl = (value: string): boolean => {
+  try {
+    const parsed = new URL(value);
+    return (
+      (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+      value.length <= 2048
+    );
+  } catch {
+    return false;
+  }
+};
+
+const isPrivateOrReservedIp = (ip: string): boolean => {
+  const normalized = ip.toLowerCase();
+  if (normalized.startsWith('::ffff:')) {
+    return isPrivateOrReservedIp(normalized.slice(7));
+  }
+
+  const ipVersion = net.isIP(normalized);
+  if (ipVersion === 4) {
+    const parts = normalized.split('.').map(Number);
+    if (parts.length !== 4 || parts.some((n) => Number.isNaN(n))) return true;
+    const [a, b] = parts;
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+    if (a >= 224) return true;
+    return false;
+  }
+
+  if (ipVersion === 6) {
+    return (
+      normalized === '::' ||
+      normalized === '::1' ||
+      normalized.startsWith('fe80:') ||
+      normalized.startsWith('fc') ||
+      normalized.startsWith('fd') ||
+      normalized.startsWith('ff')
+    );
+  }
+
+  return true;
+};
+
+const isSafePublicUrl = async (value: string): Promise<boolean> => {
+  if (!isValidHttpUrl(value)) return false;
+  const parsed = new URL(value);
+  const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+
+  if (
+    !host ||
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal')
+  ) {
+    return false;
+  }
+
+  if (net.isIP(host)) {
+    return !isPrivateOrReservedIp(host);
+  }
+
+  try {
+    const records = await dns.lookup(host, { all: true });
+    if (records.length === 0) return false;
+    return records.every((rec) => !isPrivateOrReservedIp(rec.address));
+  } catch {
+    return false;
+  }
+};
+
+const MAX_SCRAPE_BYTES = 512 * 1024;
+
 const scrapeEventMetadata = async (url: string) => {
+  if (!(await isSafePublicUrl(url))) {
+    return {
+      title: 'Untitled Event',
+      image: '',
+      description: '',
+      date: '',
+    };
+  }
+
   try {
     const response = await fetch(url, {
       headers: {
         'User-Agent':
           'Mozilla/5.0 (compatible; GDGBot/1.0; +https://gdg.community.dev)',
       },
+      redirect: 'error',
+      signal: AbortSignal.timeout(6000),
     });
 
     if (!response.ok) {
@@ -196,7 +315,7 @@ const scrapeEventMetadata = async (url: string) => {
       };
     }
 
-    const html = await response.text();
+    const html = (await response.text()).slice(0, MAX_SCRAPE_BYTES);
 
     const getMeta = (property: string): string => {
       const re = new RegExp(
@@ -209,7 +328,8 @@ const scrapeEventMetadata = async (url: string) => {
     };
 
     const title = getMeta('og:title') || 'Untitled Event';
-    const image = getMeta('og:image') || '';
+    const rawImage = getMeta('og:image') || '';
+    const image = isValidHttpUrl(rawImage) ? rawImage : '';
     const description = getMeta('og:description') || '';
 
     // 1. Try JSON-LD Event schema (startDate)
@@ -255,14 +375,11 @@ const scrapeEventMetadata = async (url: string) => {
   }
 };
 
-const isValidHttpUrl = (value: string): boolean => {
-  try {
-    const parsed = new URL(value);
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
-  } catch {
-    return false;
-  }
-};
+// ── Login rate limiter ──────────────────────────────────────────────────────
+
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_ATTEMPTS = 10;
+const loginAttempts = new Map<string, { count: number; resetAt: number }>();
 
 // ── Routes ───────────────────────────────────────────────────────────────────
 
@@ -277,6 +394,28 @@ app.get(['/', '/api/health'], (_req: Request, res: Response) => {
 
 // Core member login (no public registration)
 app.post('/api/auth/login', (req: Request, res: Response) => {
+  const ip = req.ip || 'unknown';
+  const now = Date.now();
+  if (loginAttempts.size > 1000) {
+    for (const [k, v] of loginAttempts.entries()) {
+      if (v.resetAt <= now) loginAttempts.delete(k);
+    }
+  }
+  const entry = loginAttempts.get(ip);
+  if (entry && entry.resetAt > now && entry.count >= LOGIN_MAX_ATTEMPTS) {
+    const retryAfter = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+    res.setHeader('Retry-After', String(retryAfter));
+    res.status(429).json({
+      error: 'Too many login attempts. Please wait a few minutes and try again.',
+    });
+    return;
+  }
+  if (!entry || entry.resetAt <= now) {
+    loginAttempts.set(ip, { count: 1, resetAt: now + LOGIN_WINDOW_MS });
+  } else {
+    entry.count += 1;
+  }
+
   const { email, password } = req.body ?? {};
   const sharedPassword = process.env.EVENT_PASSWORD;
   const authorizedEmails = getAuthorizedEmails();
@@ -286,7 +425,12 @@ app.post('/api/auth/login', (req: Request, res: Response) => {
     return;
   }
 
-  if (typeof email !== 'string' || typeof password !== 'string') {
+  if (
+    typeof email !== 'string' ||
+    typeof password !== 'string' ||
+    email.length > 254 ||
+    password.length > 256
+  ) {
     res.status(400).json({ error: 'Email and password are required.' });
     return;
   }
@@ -300,7 +444,9 @@ app.post('/api/auth/login', (req: Request, res: Response) => {
     return;
   }
 
+  loginAttempts.delete(ip);
   const token = createToken(normalizedEmail);
+  res.setHeader('Cache-Control', 'private, no-store');
   res.json({ token, email: normalizedEmail });
 });
 
@@ -310,11 +456,25 @@ app.get('/api/auth/me', requireCoreAuth, (req: AuthenticatedRequest, res: Respon
 });
 
 // Public: view published events only
-app.get('/api/events', ensureDb, async (_req: Request, res: Response) => {
+app.get('/api/events', ensureDb, async (req: Request, res: Response) => {
   try {
+    const rawLimit = Number(req.query.limit);
+    const rawPage = Number(req.query.page);
+    const limit =
+      Number.isFinite(rawLimit) && rawLimit > 0
+        ? Math.min(100, Math.floor(rawLimit))
+        : 50;
+    const page =
+      Number.isFinite(rawPage) && rawPage > 0 ? Math.floor(rawPage) : 1;
+
     const events = await EventModel.find({ status: 'published' })
+      .select('-addedBy -__v')
       .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
       .lean();
+
+    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
     res.json({ events });
   } catch (err) {
     console.error('Failed to fetch published events:', err);
@@ -330,6 +490,7 @@ app.get('/api/events/manage', ensureDb, requireCoreAuth, async (_req: Request, r
     const drafts = events.filter((e) => e.status === 'draft').length;
     const published = events.filter((e) => e.status === 'published').length;
 
+    res.setHeader('Cache-Control', 'private, no-store');
     res.json({
       events,
       stats: { total, drafts, published },
@@ -346,8 +507,8 @@ app.post('/api/events', ensureDb, requireCoreAuth, async (req: AuthenticatedRequ
     const { url, status, date: bodyDate } = req.body ?? {};
     const trimmedUrl = typeof url === 'string' ? url.trim() : '';
 
-    if (!trimmedUrl || !isValidHttpUrl(trimmedUrl)) {
-      res.status(400).json({ error: 'Please enter a valid http(s) event URL.' });
+    if (!trimmedUrl || !(await isSafePublicUrl(trimmedUrl))) {
+      res.status(400).json({ error: 'Please enter a valid public http(s) event URL.' });
       return;
     }
 
@@ -458,6 +619,21 @@ app.delete('/api/events/:id', ensureDb, requireCoreAuth, async (req: Request, re
     console.error('Failed to delete event:', err);
     res.status(500).json({ error: 'Failed to delete event.' });
   }
+});
+
+// ── Fallback & global error handlers ────────────────────────────────────────
+
+app.use((_req: Request, res: Response) => {
+  res.status(404).json({ error: 'Endpoint not found.' });
+});
+
+app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  if (err instanceof SyntaxError && 'body' in (err as object)) {
+    res.status(400).json({ error: 'Malformed JSON request payload.' });
+    return;
+  }
+  console.error('Unhandled backend error:', err);
+  res.status(500).json({ error: 'Internal server error.' });
 });
 
 // ── Start server after connecting to MongoDB ─────────────────────────────────

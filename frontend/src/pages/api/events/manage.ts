@@ -28,6 +28,7 @@ export default async function handler(
     const drafts = events.filter((e) => e.status === "draft").length;
     const published = events.filter((e) => e.status === "published").length;
 
+    res.setHeader("Cache-Control", "private, no-store");
     return res.status(200).json({
       events,
       stats: { total, drafts, published },

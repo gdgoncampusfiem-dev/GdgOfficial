@@ -1,5 +1,12 @@
-import { FormEvent, useCallback, useEffect, useState } from "react";
-import Head from "next/head";
+import { FormEvent, memo, useCallback, useEffect, useMemo, useState } from "react";
+import { SeoHead } from "@/components/seo/SeoHead";
+import {
+  absoluteUrl,
+  buildBreadcrumbSchema,
+  ORGANIZATION_ID,
+  SITE_NAME,
+  WEBSITE_ID,
+} from "@/lib/seo";
 import {
   CheckCircle2,
   ExternalLink,
@@ -15,7 +22,9 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/navigation/Navbar";
 
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
+const API_BASE = (
+  process.env.NEXT_PUBLIC_API_URL || "https://gdgocfiem.onrender.com"
+).replace(/\/$/, "");
 
 const TOKEN_STORAGE_KEY = "gdg_fiem_core_token";
 const FALLBACK_IMG = "/placeholder-event.svg";
@@ -80,8 +89,18 @@ const isRsvpOpen = (eventDate: string, today: string): boolean => {
   return eventDate >= today;
 };
 
+const safeHttpHref = (raw?: string): string => {
+  if (!raw || typeof raw !== "string") return "#";
+  try {
+    const u = new URL(raw);
+    return u.protocol === "http:" || u.protocol === "https:" ? raw : "#";
+  } catch {
+    return "#";
+  }
+};
+
 /* ── Latest event — big hero-style card ──────────────── */
-const LatestEventCard = ({
+const LatestEventCard = memo(({
   event,
   today,
 }: {
@@ -92,7 +111,7 @@ const LatestEventCard = ({
 
   return (
     <a
-      href={event.url}
+      href={safeHttpHref(event.url)}
       target="_blank"
       rel="noopener noreferrer"
       className="group relative block w-full rounded-2xl overflow-hidden border-[1.5px] border-[#050505] shadow-[4px_4px_0px_#4285F4] hover:shadow-[6px_6px_0px_#4285F4] hover:-translate-x-[1px] hover:-translate-y-[1px] transition-all duration-300"
@@ -148,10 +167,10 @@ const LatestEventCard = ({
       </div>
     </a>
   );
-};
+});
 
 /* ── Past event — smaller card ───────────────────────── */
-const PastEventCard = ({
+const PastEventCard = memo(({
   event,
   idx,
   today,
@@ -166,7 +185,7 @@ const PastEventCard = ({
 
   return (
     <a
-      href={event.url}
+      href={safeHttpHref(event.url)}
       target="_blank"
       rel="noopener noreferrer"
       className="group flex flex-col rounded-2xl overflow-hidden bg-white border-[1.5px] border-[#050505] transition-all duration-300"
@@ -184,6 +203,8 @@ const PastEventCard = ({
         <img
           src={event.image || FALLBACK_IMG}
           alt={event.title}
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           onError={(e) => {
             e.currentTarget.src = FALLBACK_IMG;
@@ -224,7 +245,7 @@ const PastEventCard = ({
       </div>
     </a>
   );
-};
+});
 
 /* ── Core Team Login Modal ───────────────────────────── */
 const CoreLoginModal = ({
@@ -241,10 +262,20 @@ const CoreLoginModal = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setError("");
     setLoading(true);
 
@@ -253,6 +284,7 @@ const CoreLoginModal = ({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), password }),
+        signal: AbortSignal.timeout(15000),
       });
 
       const data = await res.json().catch(() => ({}));
@@ -273,6 +305,9 @@ const CoreLoginModal = ({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="core-login-title"
       className="fixed inset-0 z-[100] flex items-center justify-center bg-[#050505]/60 backdrop-blur-sm p-4"
       onClick={onClose}
     >
@@ -298,7 +333,10 @@ const CoreLoginModal = ({
           </span>
         </div>
 
-        <h2 className="text-2xl font-black text-[#050505] tracking-tight mb-1">
+        <h2
+          id="core-login-title"
+          className="text-2xl font-black text-[#050505] tracking-tight mb-1"
+        >
           GDG FIEM Core Team Login
         </h2>
         <p className="text-sm text-[#575550] font-light mb-6">
@@ -390,6 +428,7 @@ export default function EventsPage() {
   });
 
   const [loadingEvents, setLoadingEvents] = useState(true);
+  const [eventsError, setEventsError] = useState(false);
   const [activeTab, setActiveTab] = useState<"draft" | "published" | "all">(
     "draft",
   );
@@ -414,13 +453,17 @@ export default function EventsPage() {
   }, []);
 
   const fetchPublishedEvents = useCallback(async () => {
+    setEventsError(false);
     try {
-      const res = await fetch(`${API_BASE}/api/events`);
+      const res = await fetch(`${API_BASE}/api/events`, {
+        signal: AbortSignal.timeout(15000),
+      });
       if (!res.ok) throw new Error("Failed to load published events.");
       const data = await res.json();
       setPublishedEvents(Array.isArray(data.events) ? data.events : []);
     } catch {
       setPublishedEvents([]);
+      setEventsError(true);
     } finally {
       setLoadingEvents(false);
     }
@@ -657,15 +700,66 @@ export default function EventsPage() {
       ? managedEvents
       : managedEvents.filter((ev) => ev.status === activeTab);
 
+  const eventsStructuredData = useMemo(
+    () => [
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: "Events | GDG on Campus FIEM",
+        description:
+          "Upcoming and past workshops, hackathons, study jams, and technical sessions by GDG on Campus FIEM.",
+        url: absoluteUrl("/events"),
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": ORGANIZATION_ID },
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: publishedEvents.slice(0, 10).map((ev, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            item: {
+              "@type": "Event",
+              name: ev.title,
+              ...(ev.date ? { startDate: ev.date } : {}),
+              ...(ev.description ? { description: ev.description } : {}),
+              ...(ev.image ? { image: ev.image } : {}),
+              url: ev.url,
+              eventAttendanceMode:
+                "https://schema.org/OfflineEventAttendanceMode",
+              location: {
+                "@type": "Place",
+                name: "Future Institute of Engineering and Management (FIEM)",
+                address: {
+                  "@type": "PostalAddress",
+                  addressLocality: "Kolkata",
+                  addressRegion: "West Bengal",
+                  addressCountry: "IN",
+                },
+              },
+              organizer: {
+                "@type": "Organization",
+                name: SITE_NAME,
+                url: absoluteUrl("/"),
+              },
+            },
+          })),
+        },
+      },
+      buildBreadcrumbSchema([
+        { name: "Home", path: "/" },
+        { name: "Events", path: "/events" },
+      ]),
+    ],
+    [publishedEvents],
+  );
+
   return (
     <>
-      <Head>
-        <title>Events | GDG on Campus FIEM</title>
-        <meta
-          name="description"
-          content="Upcoming and past events by GDG on Campus FIEM, Kolkata."
-        />
-      </Head>
+      <SeoHead
+        title="Events | GDG on Campus FIEM"
+        description="Explore upcoming workshops, hackathons, study jams, and developer meetups hosted by GDG on Campus FIEM at Future Institute of Engineering & Management."
+        canonicalPath="/events"
+        structuredData={eventsStructuredData}
+      />
 
       <main className="min-h-screen bg-[#F3F0E8] font-sans selection:bg-[#050505] selection:text-[#F3F0E8]">
         <Navbar theme="light" />
@@ -957,7 +1051,7 @@ export default function EventsPage() {
                                 {ev.title}
                               </h3>
                               <a
-                                href={ev.url}
+                                href={safeHttpHref(ev.url)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1 text-xs text-[#4285F4] hover:underline truncate max-w-full"
@@ -1053,6 +1147,29 @@ export default function EventsPage() {
           {loadingEvents ? (
             <div className="text-center py-20 text-[#575550] text-sm font-bold uppercase tracking-widest">
               Loading events…
+            </div>
+          ) : eventsError && publishedEvents.length === 0 ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className="rounded-2xl border-[1.5px] border-[#050505]/30 bg-white/80 text-center py-16 px-6"
+            >
+              <p className="text-lg font-bold text-[#050505]">
+                Unable to load events right now
+              </p>
+              <p className="text-sm mt-1 text-[#575550]">
+                The events server may be waking up or unreachable. Try again in a moment.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setLoadingEvents(true);
+                  fetchPublishedEvents();
+                }}
+                className="mt-4 inline-flex items-center px-5 py-2.5 rounded-full border-[1.5px] border-[#050505] bg-white text-xs font-black uppercase tracking-wider text-[#050505] shadow-[3px_3px_0px_#050505] hover:bg-[#050505] hover:text-[#F3F0E8] transition-all cursor-pointer"
+              >
+                Retry Loading Events
+              </button>
             </div>
           ) : publishedEvents.length === 0 ? (
             <div className="rounded-2xl border-[2px] border-dashed border-[#050505]/30 bg-white/60 text-center py-20 px-6">

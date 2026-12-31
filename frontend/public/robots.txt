@@ -1,0 +1,57 @@
+# Standard Search & AI Discovery Crawlers
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /admins
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+Disallow: /admins
+Disallow: /api/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /admins
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /admins
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+Disallow: /admins
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /admins
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /admins
+Disallow: /api/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin
+Disallow: /admins
+Disallow: /api/
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admins
+Disallow: /api/
+
+# Machine-readable LLM overview: https://gdgocfiem.vercel.app/llms.txt
+Sitemap: https://gdgocfiem.vercel.app/sitemap.xml

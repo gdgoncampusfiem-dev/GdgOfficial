@@ -104,7 +104,13 @@ export function Hero() {
           className="mt-[25px] md:mt-[41px] pointer-events-auto"
           style={{ willChange: 'transform, opacity' }}
         >
-          <Button onClick={() => alert('Join functionality coming soon!')}>
+          <Button
+            onClick={() =>
+              document
+                .getElementById('about')
+                ?.scrollIntoView({ behavior: 'smooth' })
+            }
+          >
             Join Our Community
           </Button>
         </motion.div>
@@ -124,7 +130,8 @@ export function Hero() {
           width={4128}
           height={2304}
           priority
-          unoptimized
+          quality={85}
+          sizes="(max-width: 768px) 240vw, 100vw"
           className="w-full max-w-[2400px] min-w-[240vw] md:min-w-[1000px] h-auto object-bottom pointer-events-none translate-y-[15%] opacity-60"
         />
       </motion.div>

@@ -55,6 +55,9 @@ const eventSchema = new Schema<EventDocument>(
   { timestamps: true },
 );
 
+eventSchema.index({ status: 1, createdAt: -1 });
+eventSchema.index({ createdAt: -1 });
+
 export const EventModel: Model<EventDocument> =
   (mongoose.models.Event as Model<EventDocument>) ||
   mongoose.model<EventDocument>("Event", eventSchema);
@@ -88,6 +91,9 @@ export async function connectToMongoDB(): Promise<typeof mongoose> {
     cached.promise = mongoose
       .connect(mongoUri, {
         dbName: process.env.MONGODB_DB_NAME || "gdg_fiem",
+        maxPoolSize: 5,
+        connectTimeoutMS: 8000,
+        socketTimeoutMS: 15000,
         serverSelectionTimeoutMS: 8000,
       })
       .then((conn) => conn)

@@ -1,0 +1,29 @@
+# GDG on Campus FIEM
+
+> Official student-led Google Developer Group on Campus chapter at Future Institute of Engineering & Management (FIEM), Sonarpur, Kolkata, West Bengal, India.
+
+GDG on Campus FIEM brings together student developers, designers, and organizers at FIEM to learn modern engineering, build practical projects, and host campus workshops, Study Jams, ideathons, and speaker sessions across Web, App, AI/ML, and Cloud technologies.
+
+## Pages
+
+- [Home](https://gdgocfiem.vercel.app/): Chapter overview, mission, community stats, recent events, flagship campus showcases, community voices, and sponsors.
+- [Events](https://gdgocfiem.vercel.app/events): Published upcoming and past GDG on Campus FIEM workshops, hackathons, and meetups.
+- [Gallery](https://gdgocfiem.vercel.app/gallery): Photo archive covering AMD × GDG Slingshot, CloudCraft, Google Cloud Study Jams, Hack-To-Hire Ideathon, and chapter farewells.
+- [Domains](https://gdgocfiem.vercel.app/domains): Five student teams driving the chapter — Tech Domain, Creative Design, PR & Outreach, Event Management, and Photography & Media.
+- [Team](https://gdgocfiem.vercel.app/teams): Faculty Coordinator, Organizers, and domain team members at GDG on Campus FIEM.
+- [Sponsors](https://gdgocfiem.vercel.app/sponsors): Partnership overview, contribution pillars, and direct sponsorship inquiry form.
+
+## Extended Reference
+
+- [Full Chapter Reference](https://gdgocfiem.vercel.app/llms-full.txt): Detailed factual guide covering leadership, domains, recurring chapter events, and sponsorship areas.
+
+## Official Links
+
+- Campus Location: Future Institute of Engineering & Management (FIEM), Sonarpur, Kolkata, West Bengal, India
+- Contact Email: gdgoncampus.fiem@teamfuture.in
+- Website Sitemap: https://gdgocfiem.vercel.app/sitemap.xml
+- Linktree: https://linktr.ee/gdgoncampusfiem
+- LinkedIn: https://www.linkedin.com/company/gdgoncampusfiem
+- Instagram: https://www.instagram.com/gdgoncampusfiem
+- X (Twitter): https://x.com/gdgoncampusfiem
+- Facebook: https://www.facebook.com/gdgoncampusfiem

@@ -2,7 +2,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { connectToMongoDB, EventModel } from "@/lib/mongodb";
 import {
   extractDatePart,
-  isValidHttpUrl,
+  isSafePublicUrl,
   requireCoreAuth,
   scrapeEventMetadata,
 } from "@/lib/coreAuth";
@@ -22,9 +22,25 @@ export default async function handler(
 
   if (req.method === "GET") {
     try {
+      const rawLimit = Number(req.query.limit);
+      const rawPage = Number(req.query.page);
+      const limit =
+        Number.isFinite(rawLimit) && rawLimit > 0
+          ? Math.min(100, Math.floor(rawLimit))
+          : 50;
+      const page =
+        Number.isFinite(rawPage) && rawPage > 0 ? Math.floor(rawPage) : 1;
+
       const events = await EventModel.find({ status: "published" })
+        .select("-addedBy -__v")
         .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
         .lean();
+      res.setHeader(
+        "Cache-Control",
+        "public, s-maxage=60, stale-while-revalidate=300",
+      );
       return res.status(200).json({ events });
     } catch (err) {
       console.error("Failed to fetch published events:", err);
@@ -42,10 +58,10 @@ export default async function handler(
       const { url, status, date: bodyDate } = req.body ?? {};
       const trimmedUrl = typeof url === "string" ? url.trim() : "";
 
-      if (!trimmedUrl || !isValidHttpUrl(trimmedUrl)) {
+      if (!trimmedUrl || !(await isSafePublicUrl(trimmedUrl))) {
         return res
           .status(400)
-          .json({ error: "Please enter a valid http(s) event URL." });
+          .json({ error: "Please enter a valid public http(s) event URL." });
       }
 
       const eventStatus: "draft" | "published" =

@@ -58,6 +58,15 @@ function getDesktopServerSnapshot(): 3 | 4 {
   return 4;
 }
 
+function getIsDesktopSnapshot(): boolean {
+  if (typeof window === 'undefined') return true;
+  return window.innerWidth >= 1024;
+}
+
+function getIsDesktopServerSnapshot(): boolean {
+  return true;
+}
+
 /**
  * Editorial Date Formatter
  * Formats dates like "OCT 18, 2025" -> "18 OCT 25" for clean, minimalist presentation
@@ -128,6 +137,13 @@ export function GalleryMasonry({
     getDesktopColSnapshot,
     getDesktopServerSnapshot
   );
+  const isDesktopView = useSyncExternalStore(
+    subscribeResize,
+    getIsDesktopSnapshot,
+    getIsDesktopServerSnapshot
+  );
+  const MobileHeadingTag = isDesktopView ? 'p' : 'h1';
+  const DesktopHeadingTag = isDesktopView ? 'h1' : 'p';
 
   // Subtle Multi-Plane Scroll Parallax
   const { scrollYProgress } = useScroll({
@@ -831,7 +847,10 @@ export function GalleryMasonry({
           className={`text-center px-1 flex flex-col items-center ${!matchedEvent && !hasNoMatches && !committedTrimmedQuery ? 'pt-9 sm:pt-10 pb-6' : 'pt-2 pb-6'}`}
         >
 
-          <h1 className="text-[2rem] sm:text-4xl font-black text-[#050505] tracking-tight uppercase leading-[1.08] font-sans">
+          <MobileHeadingTag
+            aria-hidden={isDesktopView ? true : undefined}
+            className="text-[2rem] sm:text-4xl font-black text-[#050505] tracking-tight uppercase leading-[1.08] font-sans"
+          >
             {matchedEvent ? (
               renderEditorialSplitTitle(matchedEvent.name)
             ) : hasNoMatches ? (
@@ -850,7 +869,7 @@ export function GalleryMasonry({
                 />
               </span>
             )}
-          </h1>
+          </MobileHeadingTag>
           {(matchedEvent || hasNoMatches || committedTrimmedQuery) && (
             <>
               {!matchedEvent && (
@@ -1031,7 +1050,8 @@ export function GalleryMasonry({
                 >
 
                   {/* Heading - Larger editorial display scale when placed at top; compact inside jigsaw center */}
-                  <h1
+                  <DesktopHeadingTag
+                    aria-hidden={!isDesktopView ? true : undefined}
                     className={`text-[#050505] leading-[1.08] tracking-tight font-black uppercase mx-auto font-sans ${
                       desktopLayoutMode === 'jigsaw' ? 'max-w-lg' : 'max-w-4xl'
                     }`}
@@ -1062,7 +1082,7 @@ export function GalleryMasonry({
                         />
                       </span>
                     )}
-                  </h1>
+                  </DesktopHeadingTag>
                   {(matchedEvent || hasNoMatches || committedTrimmedQuery) && (
                     <>
                       {!matchedEvent && (

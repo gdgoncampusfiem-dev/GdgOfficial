@@ -154,7 +154,7 @@ export function Testimonials() {
         {/* Heading */}
         <div className="w-full flex flex-col items-center text-center mb-10 md:mb-14">
           <motion.h2
-            className="text-2xl sm:text-3xl md:text-[48px] whitespace-nowrap text-[#050505] leading-tight"
+            className="text-2xl sm:text-3xl md:text-[48px] sm:whitespace-nowrap text-[#050505] leading-tight"
             style={{ fontFamily: "'Product Sans', 'Google Sans', system-ui, -apple-system, sans-serif" }}
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}

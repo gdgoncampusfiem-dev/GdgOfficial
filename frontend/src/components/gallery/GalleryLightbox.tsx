@@ -101,7 +101,7 @@ export function GalleryLightbox({
             <button
               type="button"
               onClick={handleClose}
-              className="p-1.5 text-[#8E8E93] hover:text-[#F4F1EA] transition-colors cursor-pointer"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#8E8E93] hover:text-[#F4F1EA] transition-colors cursor-pointer"
               aria-label="Close Lightbox"
             >
               <X className="w-5 h-5" />
@@ -119,7 +119,7 @@ export function GalleryLightbox({
                 e.stopPropagation();
                 handlePrev();
               }}
-              className="shrink-0 p-2 text-white/45 hover:text-[#F4F1EA] transition-colors cursor-pointer"
+              className="shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-white/55 hover:text-[#F4F1EA] transition-colors cursor-pointer"
               aria-label="Previous Image"
             >
               <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7" />
@@ -166,7 +166,7 @@ export function GalleryLightbox({
                 e.stopPropagation();
                 handleNext();
               }}
-              className="shrink-0 p-2 text-white/45 hover:text-[#F4F1EA] transition-colors cursor-pointer"
+              className="shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-white/55 hover:text-[#F4F1EA] transition-colors cursor-pointer"
               aria-label="Next Image"
             >
               <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7" />
