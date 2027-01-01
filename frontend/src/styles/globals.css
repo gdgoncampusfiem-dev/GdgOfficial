@@ -311,23 +311,71 @@ p,
   will-change: transform;
 }
 
-/* Community Voices Vertical Marquee */
+/* Community Voices Vertical & Horizontal Marquee */
 @keyframes marquee-up {
-  0%   { transform: translateY(0%); }
-  100% { transform: translateY(-50%); }
+  0%   { transform: translate3d(0, 0%, 0); }
+  100% { transform: translate3d(0, -50%, 0); }
 }
 
 @keyframes marquee-down {
-  0%   { transform: translateY(-50%); }
-  100% { transform: translateY(0%); }
+  0%   { transform: translate3d(0, -50%, 0); }
+  100% { transform: translate3d(0, 0%, 0); }
+}
+
+@keyframes voices-marquee-left {
+  0%   { transform: translate3d(0%, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes voices-marquee-right {
+  0%   { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0%, 0, 0); }
 }
 
 .animate-marquee-up {
-  animation: marquee-up 35s linear infinite;
+  animation: marquee-up 28s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.animate-marquee-up-alt {
+  animation: marquee-up 32s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 .animate-marquee-down {
-  animation: marquee-down 35s linear infinite;
+  animation: marquee-down 34s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.animate-voices-left {
+  animation: voices-marquee-left 30s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.animate-voices-right {
+  animation: voices-marquee-right 34s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .voices-track-wrap:hover .voices-track {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-up,
+  .animate-marquee-up-alt,
+  .animate-marquee-down,
+  .animate-voices-left,
+  .animate-voices-right {
+    animation-duration: 72s;
+  }
 }
 
 /* Gallery 3D Archival Flip Card Utilities */
