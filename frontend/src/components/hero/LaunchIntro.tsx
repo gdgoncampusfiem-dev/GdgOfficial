@@ -10,14 +10,17 @@ import {
 import { useLenis } from 'lenis/react';
 
 const INTRO_SESSION_KEY = 'gdg_launch_intro_seen';
-const TOTAL_DURATION_SEC = 4.1;
+const TOTAL_DURATION_SEC = 4.2;
 
 /** Silky continuous easing curves. */
 const easeOutCubic = (x: number): number => 1 - Math.pow(1 - x, 3);
+const easeOutQuart = (x: number): number => 1 - Math.pow(1 - x, 4);
 const easeOutQuint = (x: number): number => 1 - Math.pow(1 - x, 5);
 const easeInCubic = (x: number): number => x * x * x;
 const easeInOutQuart = (x: number): number =>
   x < 0.5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2;
+const easeInOutQuint = (x: number): number =>
+  x < 0.5 ? 16 * x * x * x * x * x : 1 - Math.pow(-2 * x + 2, 5) / 2;
 
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 const range = (t: number, start: number, end: number): number =>
@@ -38,11 +41,24 @@ export function LaunchIntro() {
   const [active, setActive] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const dismissedRef = useRef(false);
+  const coverClearedRef = useRef(false);
   const controlsRef = useRef<{ stop: () => void } | null>(null);
   const timerRef = useRef<number>(0);
 
   // Single normalized timeline progress (0 -> 1) driven directly on RAF
   const t = useMotionValue(0);
+
+  // Clear the pre-paint html::before cover ONLY once our z-[9999] white curtain node
+  // is physically mounted and painted (guarantees zero Navbar flash).
+  const handleCurtainRef = useCallback((node: HTMLDivElement | null) => {
+    if (!node || coverClearedRef.current) return;
+    coverClearedRef.current = true;
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        document.documentElement.classList.remove('gdg-intro-pending');
+      });
+    });
+  }, []);
 
   const dismiss = useCallback(() => {
     if (dismissedRef.current) return;
@@ -76,23 +92,17 @@ export function LaunchIntro() {
     setReducedMotion(prefersReduced);
     setActive(true);
 
-    // Clear pre-paint cover one frame after our white sheet mounts
-    const rafId = window.requestAnimationFrame(() => {
-      document.documentElement.classList.remove('gdg-intro-pending');
-    });
-
     if (prefersReduced) {
       t.set(0.45);
       timerRef.current = window.setTimeout(() => {
         controlsRef.current = animate(t, 1, {
-          duration: 0.6,
-          ease: easeInOutQuart,
+          duration: 0.65,
+          ease: easeInOutQuint,
           onComplete: dismiss,
         });
       }, 1200);
 
       return () => {
-        window.cancelAnimationFrame(rafId);
         window.clearTimeout(timerRef.current);
         controlsRef.current?.stop();
       };
@@ -106,7 +116,6 @@ export function LaunchIntro() {
     });
 
     return () => {
-      window.cancelAnimationFrame(rafId);
       controlsRef.current?.stop();
     };
   }, [dismiss, t]);
@@ -146,47 +155,43 @@ export function LaunchIntro() {
   // ── Whole Winged Emblem + Text Flight Path ─────────────────────────────────
   const groupOpacity = useTransform(t, (v) => {
     if (reducedMotion) return 1 - easeInOutQuart(range(v, 0.66, 0.96));
-    const enter = easeOutCubic(range(v, 0.0, 0.14));
-    const exit = 1 - easeInCubic(range(v, 0.72, 0.84));
+    const enter = easeOutQuart(range(v, 0.02, 0.19));
+    const exit = 1 - easeInCubic(range(v, 0.72, 0.85));
     return enter * exit;
   });
 
   const groupY = useTransform(t, (v) => {
     if (reducedMotion) return '0vh';
-    // 1. Entry glide up from slightly low (+6vh -> 0vh)
-    const entryOffset = (1 - easeOutQuint(range(v, 0.0, 0.22))) * 6;
+    // 1. Entry glide up from slightly low (+5vh -> 0vh)
+    const entryOffset = (1 - easeOutQuint(range(v, 0.02, 0.24))) * 5;
     // 2. Gentle buoyant hover breath right as wings settle
-    const breathWave = Math.sin(range(v, 0.22, 0.56) * Math.PI) * -1.4;
-    // 3. Soft anticipation dip (+1.8vh) right before takeoff
-    const dip = Math.sin(range(v, 0.54, 0.63) * Math.PI) * 2.0;
-    // 4. Soaring upward flight away off the top of the viewport (0 -> -72vh)
-    const flyAway = -easeInCubic(range(v, 0.6, 0.84)) * 72;
+    const breathWave = Math.sin(range(v, 0.24, 0.56) * Math.PI) * -1.2;
+    // 3. Soft anticipation dip (+1.6vh) right before takeoff
+    const dip = Math.sin(range(v, 0.54, 0.63) * Math.PI) * 1.6;
+    // 4. Soaring upward flight away off the top of the viewport (0 -> -74vh)
+    const flyAway = -easeInCubic(range(v, 0.6, 0.85)) * 74;
     return `${(entryOffset + breathWave + dip + flyAway).toFixed(2)}vh`;
   });
 
   const groupScale = useTransform(t, (v) => {
     if (reducedMotion) return 1;
-    const enter = 0.78 + easeOutQuint(range(v, 0.0, 0.24)) * 0.22;
-    const exit = 1 - easeInCubic(range(v, 0.62, 0.84)) * 0.16;
+    const enter = 0.82 + easeOutQuint(range(v, 0.02, 0.25)) * 0.18;
+    const exit = 1 - easeInCubic(range(v, 0.62, 0.85)) * 0.15;
     return enter * exit;
   });
 
   // ── Wing Flap Physics (symmetric hinged rotation + spread!) ────────────────
-  // Positive flapAngle raises outer wingtips upward; negative sweeps downward to push air
   const leftWingTransform = useTransform(t, (v) => {
     if (reducedMotion) return 'translateX(0px) rotate(0deg)';
-    // Unfold from tucked inward position
-    const unfold = easeOutQuint(range(v, 0.02, 0.24));
-    const tx = (1 - unfold) * 34;
-    const unfoldRot = (1 - unfold) * 24;
+    const unfold = easeOutQuint(range(v, 0.03, 0.26));
+    const tx = (1 - unfold) * 32;
+    const unfoldRot = (1 - unfold) * 22;
 
-    // Gentle buoyant wing breath as GDGoC FIEM appears
-    const settleFlap = Math.sin(range(v, 0.24, 0.36) * Math.PI) * 9;
+    const settleFlap = Math.sin(range(v, 0.25, 0.37) * Math.PI) * 8;
 
-    // Rhythmic takeoff wingbeats (2 fluid beats while soaring upward)
-    const flightP = range(v, 0.57, 0.84);
+    const flightP = range(v, 0.57, 0.85);
     const flightEnvelope = Math.sin(clamp01(flightP * 1.1) * Math.PI);
-    const takeoffFlap = Math.sin(flightP * Math.PI * 3.5) * 24 * flightEnvelope;
+    const takeoffFlap = Math.sin(flightP * Math.PI * 3.5) * 20 * flightEnvelope;
 
     const rot = unfoldRot + settleFlap + takeoffFlap;
     return `translateX(${tx.toFixed(2)}px) rotate(${rot.toFixed(2)}deg)`;
@@ -194,15 +199,15 @@ export function LaunchIntro() {
 
   const rightWingTransform = useTransform(t, (v) => {
     if (reducedMotion) return 'translateX(0px) rotate(0deg)';
-    const unfold = easeOutQuint(range(v, 0.02, 0.24));
-    const tx = -(1 - unfold) * 34;
-    const unfoldRot = -(1 - unfold) * 24;
+    const unfold = easeOutQuint(range(v, 0.03, 0.26));
+    const tx = -(1 - unfold) * 32;
+    const unfoldRot = -(1 - unfold) * 22;
 
-    const settleFlap = -Math.sin(range(v, 0.24, 0.36) * Math.PI) * 9;
+    const settleFlap = -Math.sin(range(v, 0.25, 0.37) * Math.PI) * 8;
 
-    const flightP = range(v, 0.57, 0.84);
+    const flightP = range(v, 0.57, 0.85);
     const flightEnvelope = Math.sin(clamp01(flightP * 1.1) * Math.PI);
-    const takeoffFlap = -Math.sin(flightP * Math.PI * 3.5) * 24 * flightEnvelope;
+    const takeoffFlap = -Math.sin(flightP * Math.PI * 3.5) * 20 * flightEnvelope;
 
     const rot = unfoldRot + settleFlap + takeoffFlap;
     return `translateX(${tx.toFixed(2)}px) rotate(${rot.toFixed(2)}deg)`;
@@ -235,7 +240,7 @@ export function LaunchIntro() {
   // ── White Background Curtain Sweeping Upward (Bottom → Top!) ───────────────
   const curtainY = useTransform(t, (v) => {
     if (reducedMotion) return '0%';
-    return `${(-easeInOutQuart(range(v, 0.66, 1.0)) * 104).toFixed(2)}%`;
+    return `${(-easeInOutQuint(range(v, 0.65, 1.0)) * 104).toFixed(2)}%`;
   });
   const reducedFadeOpacity = useTransform(t, (v) =>
     reducedMotion ? 1 - easeInOutQuart(range(v, 0.72, 1.0)) : 1
@@ -248,11 +253,12 @@ export function LaunchIntro() {
       role="dialog"
       aria-label="GDG on Campus FIEM opening intro"
       aria-modal="false"
-      className="fixed inset-0 z-[120] overflow-hidden pointer-events-auto"
+      className="fixed inset-0 z-[9999] overflow-hidden pointer-events-auto"
       style={{ opacity: reducedFadeOpacity }}
     >
       {/* Rising white canvas sweeping smoothly upward from bottom to top */}
       <motion.div
+        ref={handleCurtainRef}
         className="absolute inset-0 bg-white will-change-transform flex flex-col items-center justify-center px-6"
         style={{ y: curtainY }}
       >

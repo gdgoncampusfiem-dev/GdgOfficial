@@ -436,13 +436,20 @@ p,
   }
 }
 
-/* Prevents Navbar/Hero flash before first-session LaunchIntro paints on / */
+/* Prevents Navbar/Hero flash before first-session LaunchIntro paints on /
+ * Uses a fixed ::before white cover at z-index 9998 directly beneath LaunchIntro (z-[9999])
+ * so even if React lags or hydrates across multiple frames, Navbar can never show through. */
 html.gdg-intro-pending,
 html.gdg-intro-pending body {
   background: #ffffff;
   overflow: hidden;
 }
 
-html.gdg-intro-pending #__next {
-  visibility: hidden;
+html.gdg-intro-pending::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: #ffffff;
+  pointer-events: none;
 }
