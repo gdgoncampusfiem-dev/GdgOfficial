@@ -1,10 +1,12 @@
 import { memo, useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { useLenis } from 'lenis/react';
 import { Menu, X } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { ChapterLogo } from '@/components/ui/ChapterLogo';
 
 const NAV_LINKS = [
+  { label: 'Home', href: '/' },
   { label: 'Events', href: '/events' },
   { label: 'Gallery', href: '/gallery' },
   { label: 'Domains', href: '/domains' },
@@ -20,6 +22,7 @@ export const Navbar = memo(function Navbar({ theme = 'dark' }: NavbarProps = {})
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const thresholdRef = useRef(640);
+  const lenis = useLenis();
 
   useEffect(() => {
     const updateThreshold = () => {
@@ -45,14 +48,24 @@ export const Navbar = memo(function Navbar({ theme = 'dark' }: NavbarProps = {})
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsOpen(false);
     };
-    const prevOverflow = document.body.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyTouchAction = document.body.style.touchAction;
+
+    lenis?.stop();
     document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.touchAction = 'none';
     window.addEventListener('keydown', onKeyDown);
+
     return () => {
-      document.body.style.overflow = prevOverflow;
+      lenis?.start();
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.touchAction = prevBodyTouchAction;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, lenis]);
 
   const isLightSurface = isScrolled || theme === 'light';
 
@@ -95,7 +108,7 @@ export const Navbar = memo(function Navbar({ theme = 'dark' }: NavbarProps = {})
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex relative z-10 items-center gap-6 lg:gap-10 text-[17px] lg:text-[18px] font-bold tracking-normal capitalize font-product">
+          <div className="hidden md:flex relative z-10 items-center gap-5 lg:gap-8 text-[17px] lg:text-[18px] font-bold tracking-normal capitalize font-product">
             {NAV_LINKS.map((link) => (
               <Link 
                 key={link.label} 
@@ -131,7 +144,7 @@ export const Navbar = memo(function Navbar({ theme = 'dark' }: NavbarProps = {})
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"
-          className="fixed inset-0 z-40 md:hidden transition-all duration-500 font-product"
+          className="fixed inset-0 z-40 md:hidden touch-none overscroll-none transition-all duration-500 font-product"
         >
           <div 
             className="absolute inset-0 bg-black/40" 
