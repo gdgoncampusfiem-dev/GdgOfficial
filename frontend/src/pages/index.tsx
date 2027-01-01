@@ -1,5 +1,6 @@
 import { Navbar } from '@/components/navigation/Navbar';
 import { Hero } from '@/components/hero/Hero';
+import { LaunchIntro } from '@/components/hero/LaunchIntro';
 import { AboutPreview } from '@/components/AboutPreview';
 import { SeoHead } from '@/components/seo/SeoHead';
 import {
@@ -69,6 +70,7 @@ export default function Home() {
         structuredData={HOME_SCHEMAS}
       />
 
+      <LaunchIntro />
       <main className="min-h-screen bg-[#050505] font-sans selection:bg-[#F3F0E8] selection:text-[#050505]">
         <Navbar />
         <Hero />

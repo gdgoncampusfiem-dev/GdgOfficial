@@ -435,3 +435,14 @@ p,
     animation: none;
   }
 }
+
+/* Prevents Navbar/Hero flash before first-session LaunchIntro paints on / */
+html.gdg-intro-pending,
+html.gdg-intro-pending body {
+  background: #ffffff;
+  overflow: hidden;
+}
+
+html.gdg-intro-pending #__next {
+  visibility: hidden;
+}
