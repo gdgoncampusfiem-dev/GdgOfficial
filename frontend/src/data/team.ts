@@ -89,18 +89,18 @@ const makeDomainTeam = (
 
 export const techTeam: TeamMember[] = makeDomainTeam('tech', 'Tech', 0, [
   {
-    name: 'ANKAN PATRA',
-    imageUrl: '/images/core-team/AnkanPatra.webp',
-    instagramUrl: 'https://www.instagram.com/ankan__patra_2006',
-    githubUrl: 'https://github.com/Ankan21ap',
-    linkedinUrl: 'https://www.linkedin.com/in/ankan-patra-839068327/',
-  },
-  {
     name: 'ANANYA GHOSH',
     imageUrl: '/images/core-team/AnanyaGhosh.webp',
     instagramUrl: 'https://www.instagram.com/fierce.yogini',
     githubUrl: 'https://github.com/ananya21-ghosh',
     linkedinUrl: 'https://www.linkedin.com/in/ananya-ghosh-172673379',
+  },
+  {
+    name: 'TINA SAHA',
+    imageUrl: '/images/core-team/TinaSaha.webp',
+    instagramUrl: 'https://www.instagram.com/saha_teena',
+    githubUrl: 'https://github.com/humangds-hash',
+    linkedinUrl: 'https://www.linkedin.com/in/tina-saha-380b27343/',
   },
   {
     name: 'DEBOLINA SAHA',
@@ -110,15 +110,11 @@ export const techTeam: TeamMember[] = makeDomainTeam('tech', 'Tech', 0, [
     linkedinUrl: 'https://www.linkedin.com/in/debolina-saha-a002b43b3',
   },
   {
-    name: 'DYUTIRANJAN PATRA',
-    imageUrl: '/images/core-team/DYT.webp',
-    instagramUrl: 'https://www.instagram.com/me_DYT',
-    githubUrl: 'https://github.com/DYT-git',
-    linkedinUrl: 'https://www.linkedin.com/in/dyt-4aa220383',
-  },
-  {
-    name: 'KUNTAL BALL',
-    imageUrl: '/images/core-team/KuntalBall.webp',
+    name: 'SREJONI SAHA',
+    imageUrl: '/images/core-team/SrejoniSaha.webp',
+    instagramUrl: 'https://www.instagram.com/srxjxni/',
+    githubUrl: 'https://github.com/YukiCodesUwU',
+    linkedinUrl: 'https://www.linkedin.com/in/srejoni-saha-1757aa389/',
   },
   {
     name: 'SARTHAK KARMAKAR',
@@ -128,48 +124,30 @@ export const techTeam: TeamMember[] = makeDomainTeam('tech', 'Tech', 0, [
     linkedinUrl: 'https://www.linkedin.com/in/sarthak-karmakar-737540383',
   },
   {
+    name: 'ANKAN PATRA',
+    imageUrl: '/images/core-team/AnkanPatraV5.webp',
+    instagramUrl: 'https://www.instagram.com/ankan__patra_2006',
+    githubUrl: 'https://github.com/Ankan21ap',
+    linkedinUrl: 'https://www.linkedin.com/in/ankan-patra-839068327/',
+  },
+  {
+    name: 'KUNTAL BALL',
+    imageUrl: '/images/core-team/KuntalBall.webp',
+  },
+  {
     name: 'SHLOK BASAK',
     imageUrl: '/images/core-team/ShlokBasak.webp',
   },
   {
-    name: 'SREJONI SAHA',
-    imageUrl: '/images/core-team/SrejoniSaha.webp',
-    instagramUrl: 'https://www.instagram.com/srxjxni/',
-    githubUrl: 'https://github.com/YukiCodesUwU',
-    linkedinUrl: 'https://www.linkedin.com/in/srejoni-saha-1757aa389/',
-  },
-  {
-    name: 'TINA SAHA',
-    imageUrl: '/images/core-team/TinaSaha.webp',
-    instagramUrl: 'https://www.instagram.com/saha_teena',
-    githubUrl: 'https://github.com/humangds-hash',
-    linkedinUrl: 'https://www.linkedin.com/in/tina-saha-380b27343/',
+    name: 'DYUTIRANJAN PATRA',
+    imageUrl: '/images/core-team/DYT.webp',
+    instagramUrl: 'https://www.instagram.com/me_DYT',
+    githubUrl: 'https://github.com/DYT-git',
+    linkedinUrl: 'https://www.linkedin.com/in/dyt-4aa220383',
   },
 ]);
 
 export const graphicsTeam: TeamMember[] = makeDomainTeam('graphics', 'Graphics', 1, [
-  {
-    name: 'ADITYA SARKAR',
-    imageUrl: '/images/core-team/AdityaSarkar.webp',
-  },
-  {
-    name: 'ANAMITRA CHOWDHURY',
-    imageUrl: '/images/core-team/AnamitraChowdhury.webp',
-    instagramUrl: 'https://www.instagram.com/abysmal._.chaos/',
-    githubUrl: 'https://github.com/Access-to-Anamitra',
-  },
-  {
-    name: 'KINJAL SARKAR',
-    imageUrl: '/images/core-team/KinjalSarkar.webp',
-    instagramUrl: 'https://www.instagram.com/kinsscrap',
-    linkedinUrl: 'https://www.linkedin.com/in/kinjal-sarkar-906681388',
-  },
-  {
-    name: 'MRITTIKA SARKAR',
-    imageUrl: '/images/core-team/MrittikaSarkar.webp',
-    githubUrl: 'https://github.com/msarkar1927moon-svg',
-    linkedinUrl: 'https://www.linkedin.com/in/mrittika-sarkar-1b424a386',
-  },
   {
     name: 'SRIJA ROY',
     imageUrl: '/images/core-team/SrijaRoy.webp',
@@ -178,11 +156,33 @@ export const graphicsTeam: TeamMember[] = makeDomainTeam('graphics', 'Graphics',
     linkedinUrl: 'https://www.linkedin.com/in/srija-roy-081663454',
   },
   {
+    name: 'KINJAL SARKAR',
+    imageUrl: '/images/core-team/KinjalSarkar.webp',
+    instagramUrl: 'https://www.instagram.com/kinsscrap',
+    linkedinUrl: 'https://www.linkedin.com/in/kinjal-sarkar-906681388',
+  },
+  {
     name: 'SUMANA MONDAL',
     imageUrl: '/images/core-team/SumanaMondal.webp',
     instagramUrl: 'https://www.instagram.com/salvation_512',
     githubUrl: 'https://github.com/TheOmniscientFool',
     linkedinUrl: 'https://www.linkedin.com/in/sumana-mondal-8872483b2/',
+  },
+  {
+    name: 'ADITYA SARKAR',
+    imageUrl: '/images/core-team/AdityaSarkar.webp',
+  },
+  {
+    name: 'MRITTIKA SARKAR',
+    imageUrl: '/images/core-team/MrittikaSarkar.webp',
+    githubUrl: 'https://github.com/msarkar1927moon-svg',
+    linkedinUrl: 'https://www.linkedin.com/in/mrittika-sarkar-1b424a386',
+  },
+  {
+    name: 'ANAMITRA CHOWDHURY',
+    imageUrl: '/images/core-team/AnamitraChowdhury.webp',
+    instagramUrl: 'https://www.instagram.com/abysmal._.chaos/',
+    githubUrl: 'https://github.com/Access-to-Anamitra',
   },
 ]);
 
@@ -212,29 +212,11 @@ export const prOutreachTeam: TeamMember[] = makeDomainTeam('pr', 'PR & Outreach'
 
 export const eventManagementTeam: TeamMember[] = makeDomainTeam('event', 'Event Management', 2, [
   {
-    name: 'AKASH ROY CHOWDHURY',
-    imageUrl: '/images/core-team/AkashRoyChowdhury.webp',
-    instagramUrl: 'https://www.instagram.com/_akashology_',
-    githubUrl: 'https://github.com/Akash8-Git',
-    linkedinUrl: 'https://www.linkedin.com/in/akash-roy-chowdhury-81955234a',
-  },
-  {
-    name: 'ANAMITRA MAJUMDER',
-    imageUrl: '/images/core-team/AnamitraMajumder.webp',
-    instagramUrl: 'https://www.instagram.com/anamitra.majumder',
-    githubUrl: 'https://github.com/Lord-Rishav',
-    linkedinUrl: 'https://www.linkedin.com/in/anamitra-majumder-750012396',
-  },
-  {
-    name: 'DEBATMA GANGULY',
-    imageUrl: '/images/core-team/DebatmaGanguly.webp',
-    instagramUrl: 'https://www.instagram.com/__debatma',
-  },
-  {
-    name: 'DHIRAJ SINGH',
-    imageUrl: '/images/core-team/DhirajSingh.webp',
-    githubUrl: 'https://github.com/vagabondcodes',
-    linkedinUrl: 'https://www.linkedin.com/in/dhiraj-singh-a143b3385/',
+    name: 'SUSHMITA JHA',
+    imageUrl: '/images/core-team/SushmitaJha.webp',
+    instagramUrl: 'https://www.instagram.com/susmita_jha07',
+    githubUrl: 'https://github.com/commitbysusmita',
+    linkedinUrl: 'https://www.linkedin.com/in/susmita-jha-b2b432385',
   },
   {
     name: 'RISHIT SARKAR',
@@ -244,15 +226,33 @@ export const eventManagementTeam: TeamMember[] = makeDomainTeam('event', 'Event 
     linkedinUrl: 'https://www.linkedin.com/in/risit-sarkar-95445b379',
   },
   {
+    name: 'AKASH ROY CHOWDHURY',
+    imageUrl: '/images/core-team/AkashRoyChowdhury.webp',
+    instagramUrl: 'https://www.instagram.com/_akashology_',
+    githubUrl: 'https://github.com/Akash8-Git',
+    linkedinUrl: 'https://www.linkedin.com/in/akash-roy-chowdhury-81955234a',
+  },
+  {
+    name: 'DHIRAJ SINGH',
+    imageUrl: '/images/core-team/DhirajSingh.webp',
+    githubUrl: 'https://github.com/vagabondcodes',
+    linkedinUrl: 'https://www.linkedin.com/in/dhiraj-singh-a143b3385/',
+  },
+  {
+    name: 'ANAMITRA MAJUMDER',
+    imageUrl: '/images/core-team/AnamitraMajumder.webp',
+    instagramUrl: 'https://www.instagram.com/anamitra.majumder',
+    githubUrl: 'https://github.com/Lord-Rishav',
+    linkedinUrl: 'https://www.linkedin.com/in/anamitra-majumder-750012396',
+  },
+  {
     name: 'SUBHAYAN GAYEN',
     imageUrl: '/images/core-team/SubhayanGayen.webp',
   },
   {
-    name: 'SUSHMITA JHA',
-    imageUrl: '/images/core-team/SushmitaJha.webp',
-    instagramUrl: 'https://www.instagram.com/susmita_jha07',
-    githubUrl: 'https://github.com/commitbysusmita',
-    linkedinUrl: 'https://www.linkedin.com/in/susmita-jha-b2b432385',
+    name: 'DEBATMA GANGULY',
+    imageUrl: '/images/core-team/DebatmaGanguly.webp',
+    instagramUrl: 'https://www.instagram.com/__debatma',
   },
 ]);
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle, X } from 'lucide-react';
 import { Navbar } from '@/components/navigation/Navbar';
 import { SeoHead } from '@/components/seo/SeoHead';
@@ -35,11 +35,11 @@ interface LinkErrorToast {
   message: string;
 }
 
-const HERO_LINE_1 = 'Meet Our';
+const HERO_LINE_1 = 'Meet Our ';
 const HERO_LINE_2 = 'Team.';
 const TOTAL_HERO_CHARS = HERO_LINE_1.length + HERO_LINE_2.length;
-const CHAR_INTERVAL_MS = 78;
-const INITIAL_DELAY_MS = 280;
+const CHAR_INTERVAL_MS = 58;
+const INITIAL_DELAY_MS = 180;
 const REVEAL_PAUSE_MS = 140;
 const EDITORIAL_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -119,21 +119,11 @@ export default function Teams() {
   const [typedCount, setTypedCount] = useState(0);
   const [cursorVisible, setCursorVisible] = useState(true);
   const [heroTyped, setHeroTyped] = useState(false);
-  const shouldReduceMotion = useReducedMotion();
   const [toast, setToast] = useState<LinkErrorToast | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Typewriter hero intro matching the Sponsors page
   useEffect(() => {
-    if (shouldReduceMotion) {
-      const immediateTimer = window.setTimeout(() => {
-        setTypedCount(TOTAL_HERO_CHARS);
-        setCursorVisible(false);
-        setHeroTyped(true);
-      }, 0);
-      return () => window.clearTimeout(immediateTimer);
-    }
-
     const cursorTimer = window.setInterval(() => {
       setCursorVisible((v) => !v);
     }, 480);
@@ -162,16 +152,13 @@ export default function Teams() {
       if (intervalId) window.clearInterval(intervalId);
       if (revealTimer) window.clearTimeout(revealTimer);
     };
-  }, [shouldReduceMotion]);
+  }, []);
 
   const isTypingComplete = typedCount >= TOTAL_HERO_CHARS;
   const line1Typed = HERO_LINE_1.slice(0, Math.min(typedCount, HERO_LINE_1.length));
   const line2Count = Math.max(0, typedCount - HERO_LINE_1.length);
   const line2Typed = HERO_LINE_2.slice(0, line2Count);
   const onSecondLine = typedCount > HERO_LINE_1.length;
-  const cursorColor = ['#4285F4', '#EA4335', '#F9AB00', '#34A853'][
-    Math.floor(typedCount / 3) % 4
-  ];
 
   const activeFlippedKey = pinnedFlipKey ?? hoverFlipKey;
 
@@ -297,52 +284,31 @@ export default function Teams() {
               initial={{ opacity: 0.92 }}
               animate={{ scale: isTypingComplete ? 1 : 0.992, opacity: 1 }}
               transition={{ duration: 0.5, ease: EDITORIAL_EASE }}
-              style={{ transformOrigin: 'left center' }}
-              className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl text-[#050505] tracking-tighter mb-5 uppercase leading-[0.94]"
+              style={{
+                transformOrigin: 'left center',
+                fontFamily: "'Product Sans', 'Google Sans', system-ui, -apple-system, sans-serif",
+              }}
+              className="text-[clamp(2.1rem,8.5vw,3rem)] sm:text-[clamp(2.8rem,6.4vw,6.25rem)] text-[#050505] tracking-[-0.02em] mb-5 leading-[0.98]"
             >
               <span aria-hidden="true" className="font-light subheading-words">
                 {line1Typed}
                 {!onSecondLine && !isTypingComplete && (
                   <span
-                    className="inline-block w-[0.065em] h-[0.82em] ml-1.5 align-middle rounded-full transition-opacity duration-150"
-                    style={{
-                      backgroundColor: cursorColor,
-                      opacity: cursorVisible ? 1 : 0,
-                    }}
+                    className="inline-block w-[0.06em] h-[0.85em] ml-1 align-middle bg-[#050505]"
+                    style={{ opacity: cursorVisible ? 1 : 0 }}
                   />
                 )}
               </span>
-              <br />
-              <span aria-hidden="true" className="font-black subheading-last">
-                {line2Typed || '\u200B'}
+              <span aria-hidden="true" className="font-bold subheading-last">
+                {line2Typed}
                 {onSecondLine && !isTypingComplete && (
                   <span
-                    className="inline-block w-[0.065em] h-[0.82em] ml-1.5 align-middle rounded-full transition-opacity duration-150"
-                    style={{
-                      backgroundColor: cursorColor,
-                      opacity: cursorVisible ? 1 : 0,
-                    }}
+                    className="inline-block w-[0.06em] h-[0.85em] ml-1 align-middle bg-[#050505]"
+                    style={{ opacity: cursorVisible ? 1 : 0 }}
                   />
                 )}
               </span>
             </motion.h1>
-
-            {/* Google 4-color accent rule sweeping across as typing finishes */}
-            <motion.div
-              aria-hidden="true"
-              initial={{ scaleX: 0, opacity: 0 }}
-              animate={{
-                scaleX: isTypingComplete ? 1 : 0,
-                opacity: isTypingComplete ? 1 : 0,
-              }}
-              transition={{ duration: 0.72, ease: EDITORIAL_EASE }}
-              style={{
-                transformOrigin: 'left center',
-                background:
-                  'linear-gradient(90deg, #4285F4 0%, #EA4335 33%, #F9AB00 66%, #34A853 100%)',
-              }}
-              className="h-[3.5px] w-32 sm:w-48 rounded-full mb-5"
-            />
 
             <motion.p
               initial={{ opacity: 0, y: 16 }}
@@ -401,11 +367,12 @@ export default function Teams() {
                   {section.heading}
                 </h2>
 
-                {section.layout === 'wave' ? (
+                {/* Mobile (< 640px): Moving wave marquee */}
+                <div className="sm:hidden">
                   <DomainWaveConveyor
                     members={section.members}
-                    instancePrefix={section.id}
-                    speedPxPerSec={section.speedPxPerSec}
+                    instancePrefix={`${section.id}-mobile`}
+                    speedPxPerSec={section.speedPxPerSec ?? 46}
                     activeFlippedKey={activeFlippedKey}
                     autoResumeNonce={autoResumeNonce}
                     onPinOpen={handlePinOpen}
@@ -414,48 +381,38 @@ export default function Teams() {
                     onHoverEnd={handleHoverEnd}
                     onMissingLink={handleMissingLink}
                   />
-                ) : (
-                  <>
-                    {/* Mobile (< 640px): Moving wave marquee */}
-                    <div className="sm:hidden">
-                      <DomainWaveConveyor
-                        members={section.members}
-                        instancePrefix={`${section.id}-mobile`}
-                        speedPxPerSec={46}
-                        activeFlippedKey={activeFlippedKey}
-                        autoResumeNonce={autoResumeNonce}
+                </div>
+
+                {/* Tablet / Desktop (>= 640px): Clean multi-row responsive grid */}
+                <div
+                  className={`hidden sm:grid mx-auto px-4 sm:px-6 py-3 gap-5 md:gap-7 lg:gap-8 ${
+                    section.id === 'organizers' || section.id === 'pr-outreach'
+                      ? 'max-w-4xl sm:grid-cols-3'
+                      : section.id === 'graphics'
+                      ? 'max-w-5xl sm:grid-cols-2 md:grid-cols-3'
+                      : 'max-w-6xl sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
+                  }`}
+                >
+                  {section.members.map((member, idx) => {
+                    const cardKey = `${section.id}-${member.id}`;
+                    return (
+                      <TeamCard
+                        key={cardKey}
+                        member={member}
+                        cardKey={cardKey}
+                        isFlipped={activeFlippedKey === cardKey}
                         onPinOpen={handlePinOpen}
                         onFlipBack={handleFlipBack}
                         onHoverStart={handleHoverStart}
                         onHoverEnd={handleHoverEnd}
                         onMissingLink={handleMissingLink}
+                        priority={section.id === 'organizers' && idx < 3}
+                        sizes="(max-width: 1024px) 30vw, 270px"
+                        aspectClass="aspect-[4/5]"
                       />
-                    </div>
-
-                    {/* Tablet / Desktop (>= 640px): Clean 3-column grid */}
-                    <div className="hidden sm:grid max-w-4xl mx-auto px-4 sm:px-6 py-3 sm:grid-cols-3 gap-4 sm:gap-7 lg:gap-8">
-                      {section.members.map((member, idx) => {
-                        const cardKey = `${section.id}-${member.id}`;
-                        return (
-                          <TeamCard
-                            key={cardKey}
-                            member={member}
-                            cardKey={cardKey}
-                            isFlipped={activeFlippedKey === cardKey}
-                            onPinOpen={handlePinOpen}
-                            onFlipBack={handleFlipBack}
-                            onHoverStart={handleHoverStart}
-                            onHoverEnd={handleHoverEnd}
-                            onMissingLink={handleMissingLink}
-                            priority={section.id === 'organizers' && idx < 3}
-                            sizes="(max-width: 1024px) 30vw, 270px"
-                            aspectClass="aspect-[4/5]"
-                          />
-                        );
-                      })}
-                    </div>
-                  </>
-                )}
+                    );
+                  })}
+                </div>
               </section>
             ))}
           </div>
