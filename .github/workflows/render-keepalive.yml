@@ -1,0 +1,17 @@
+name: Render Backend Keep-Alive
+
+on:
+  schedule:
+    # Ping every 12 minutes so Render free tier stays warm (< 15 min idle sleep)
+    - cron: '*/12 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping Render /api/health
+        run: |
+          curl --fail --silent --show-error --max-time 60 --retry 2 --retry-delay 5 \
+            https://gdgocfiem.onrender.com/api/health
