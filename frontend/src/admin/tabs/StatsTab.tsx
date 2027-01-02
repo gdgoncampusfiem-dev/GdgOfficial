@@ -1,109 +1,173 @@
 import React, { useState } from 'react';
+import { Check, Edit2 } from 'lucide-react';
 import { useAdmin } from '../AdminContext';
 import { AdminStat } from '../types';
 
+const STAT_BG = ['bg-[#EAF1FE]', 'bg-[#E9F9EE]', 'bg-[#FFF7E0]', 'bg-[#FCECEB]'];
+
 export function StatsTab() {
-  const { stats, updateStat } = useAdmin();
-  const [editingStatId, setEditingStatId] = useState<string | null>(null);
-  const [editValue, setEditValue] = useState('');
-  const [editLabel, setEditLabel] = useState('');
-  const [editNote, setEditNote] = useState('');
+  const { stats, saveStats } = useAdmin();
+
+  const [editingKey, setEditingKey] = useState<string | null>(null);
+  const [valueInput, setValueInput] = useState('');
+  const [prefixInput, setPrefixInput] = useState('');
+  const [suffixInput, setSuffixInput] = useState('');
+  const [labelInput, setLabelInput] = useState('');
+  const [noteInput, setNoteInput] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const startEdit = (stat: AdminStat) => {
-    setEditingStatId(stat.id);
-    setEditValue(stat.value);
-    setEditLabel(stat.label);
-    setEditNote(stat.verificationNote);
+    setEditingKey(stat.key);
+    setValueInput(String(stat.value));
+    setPrefixInput(stat.prefix || '');
+    setSuffixInput(stat.suffix || '');
+    setLabelInput(stat.label);
+    setNoteInput(stat.verificationNote || '');
   };
 
-  const handleSave = (id: string) => {
-    updateStat(id, {
-      value: editValue,
-      label: editLabel,
-      verificationNote: editNote
-    });
-    setEditingStatId(null);
+  const handleSave = async (key: string) => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const next = stats.map((s) =>
+        s.key === key
+          ? {
+              ...s,
+              label: labelInput.trim() || s.label,
+              value: Math.max(0, Math.floor(Number(valueInput) || 0)),
+              prefix: prefixInput,
+              suffix: suffixInput,
+              verificationNote: noteInput.trim(),
+            }
+          : s,
+      );
+      await saveStats(next);
+      setEditingKey(null);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
     <div className="space-y-4 font-sans">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {stats.map((stat) => {
-          const isEditing = editingStatId === stat.id;
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        {stats.map((stat, idx) => {
+          const isEditing = editingKey === stat.key;
+          const cardBg = STAT_BG[idx % STAT_BG.length];
           return (
             <div
-              key={stat.id}
-              className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm flex flex-col justify-between space-y-3"
+              key={stat.key}
+              className={`rounded-2xl border-[1.5px] border-[#050505] ${cardBg} p-6 shadow-[4px_4px_0px_#050505] flex flex-col justify-between gap-4`}
             >
               <div>
-                <span className="text-xs uppercase text-gray-400 block mb-1 font-sans">
-                  Key: {stat.key}
+                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#575550] block mb-2">
+                  Homepage Counter · {stat.key}
                 </span>
 
                 {isEditing ? (
-                  <div className="space-y-2 font-sans">
+                  <div className="space-y-2.5">
+                    <div className="grid grid-cols-3 gap-2">
+                      <div>
+                        <label className="block text-[10px] font-mono uppercase text-[#575550] mb-1">
+                          Prefix
+                        </label>
+                        <input
+                          type="text"
+                          value={prefixInput}
+                          onChange={(e) => setPrefixInput(e.target.value)}
+                          placeholder="e.g. 0"
+                          className="w-full bg-white border-[1.5px] border-[#050505] rounded-xl px-2.5 py-1.5 text-xs font-mono text-[#050505]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-mono uppercase text-[#575550] mb-1">
+                          Number *
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={valueInput}
+                          onChange={(e) => setValueInput(e.target.value)}
+                          className="w-full bg-white border-[1.5px] border-[#050505] rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold text-[#050505]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-mono uppercase text-[#575550] mb-1">
+                          Suffix
+                        </label>
+                        <input
+                          type="text"
+                          value={suffixInput}
+                          onChange={(e) => setSuffixInput(e.target.value)}
+                          placeholder="e.g. +"
+                          className="w-full bg-white border-[1.5px] border-[#050505] rounded-xl px-2.5 py-1.5 text-xs font-mono text-[#050505]"
+                        />
+                      </div>
+                    </div>
+
                     <input
                       type="text"
-                      value={editValue}
-                      onChange={(e) => setEditValue(e.target.value)}
-                      placeholder="e.g. 2,500+"
-                      className="w-full bg-gray-50 border border-gray-300 rounded px-2.5 py-1 text-sm font-bold text-black font-sans focus:bg-white"
+                      value={labelInput}
+                      onChange={(e) => setLabelInput(e.target.value)}
+                      placeholder="Metric Label"
+                      className="w-full bg-white border-[1.5px] border-[#050505] rounded-xl px-3 py-1.5 text-xs font-bold text-[#050505]"
                     />
-                    <input
-                      type="text"
-                      value={editLabel}
-                      onChange={(e) => setEditLabel(e.target.value)}
-                      placeholder="Label"
-                      className="w-full bg-gray-50 border border-gray-300 rounded px-2.5 py-1 text-xs text-gray-900 font-sans focus:bg-white"
-                    />
+
                     <textarea
                       rows={2}
-                      value={editNote}
-                      onChange={(e) => setEditNote(e.target.value)}
-                      placeholder="Verification source proof"
-                      className="w-full bg-gray-50 border border-gray-300 rounded p-2 text-xs text-gray-900 font-sans focus:bg-white"
+                      value={noteInput}
+                      onChange={(e) => setNoteInput(e.target.value)}
+                      placeholder="Source verification note..."
+                      className="w-full bg-white border-[1.5px] border-[#050505] rounded-xl p-2.5 text-xs text-[#050505]"
                     />
                   </div>
                 ) : (
                   <div>
-                    <div 
-                      className="text-3xl font-bold text-black font-sans mb-0.5"
-                      style={{ textShadow: '0 1px 2px rgba(0, 0, 0, 0.1)' }}
-                    >
+                    <div className="text-4xl font-light tracking-tighter text-[#050505] tabular-nums leading-none">
+                      {stat.prefix}
                       {stat.value}
+                      {stat.suffix}
                     </div>
-                    <div className="text-xs font-semibold text-gray-900 uppercase font-sans">
+                    <div className="text-xs font-bold tracking-widest uppercase text-[#050505] mt-2">
                       {stat.label}
                     </div>
-                    <p className="text-xs text-gray-500 mt-2 font-sans">
-                      Proof: {stat.verificationNote}
-                    </p>
+                    {stat.verificationNote && (
+                      <p className="text-xs text-[#575550] mt-2 leading-relaxed">
+                        {stat.verificationNote}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
 
-              <div className="pt-2 border-t border-gray-100 flex items-center justify-end font-sans">
+              <div className="pt-3 border-t border-[#050505]/15 flex items-center justify-end gap-2">
                 {isEditing ? (
-                  <div className="flex items-center gap-2">
+                  <>
                     <button
-                      onClick={() => setEditingStatId(null)}
-                      className="text-xs text-gray-400 hover:text-black transition-colors"
+                      type="button"
+                      onClick={() => setEditingKey(null)}
+                      className="px-3.5 py-1.5 rounded-full border border-[#050505] bg-white text-xs font-mono font-bold uppercase text-[#050505] cursor-pointer"
                     >
                       Cancel
                     </button>
                     <button
-                      onClick={() => handleSave(stat.id)}
-                      className="px-2.5 py-1 bg-black text-white rounded text-xs font-semibold shadow-sm"
+                      type="button"
+                      disabled={saving}
+                      onClick={() => void handleSave(stat.key)}
+                      className="inline-flex items-center gap-1 px-4 py-1.5 rounded-full border-[1.5px] border-[#050505] bg-[#34A853] text-white text-xs font-mono font-bold uppercase shadow-[2px_2px_0px_#050505] cursor-pointer"
                     >
-                      Save
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Save Live</span>
                     </button>
-                  </div>
+                  </>
                 ) : (
                   <button
+                    type="button"
                     onClick={() => startEdit(stat)}
-                    className="text-xs text-gray-600 hover:text-black font-medium transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-[1.5px] border-[#050505] bg-white text-xs font-mono font-bold uppercase text-[#050505] shadow-[2px_2px_0px_#050505] hover:bg-[#050505] hover:text-white transition-colors cursor-pointer"
                   >
-                    Edit Number & Proof →
+                    <Edit2 className="w-3.5 h-3.5" />
+                    <span>Edit</span>
                   </button>
                 )}
               </div>

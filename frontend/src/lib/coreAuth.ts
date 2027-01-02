@@ -175,6 +175,18 @@ export const isValidHttpUrl = (value: string): boolean => {
   }
 };
 
+export const isSafeMediaSrc = (value: string): boolean => {
+  if (!value || typeof value !== "string") return false;
+  const trimmed = value.trim();
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//") && trimmed.length <= 512) {
+    return true;
+  }
+  return isValidHttpUrl(trimmed);
+};
+
+export const cleanStr = (val: unknown, maxLen = 500): string =>
+  typeof val === "string" ? val.trim().slice(0, maxLen) : "";
+
 const isPrivateOrReservedIp = (ip: string): boolean => {
   const normalized = ip.toLowerCase();
   if (normalized.startsWith("::ffff:")) {

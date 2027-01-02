@@ -1,7 +1,9 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { connectToMongoDB, EventModel } from "@/lib/mongodb";
 import {
+  cleanStr,
   extractDatePart,
+  isSafeMediaSrc,
   isSafePublicUrl,
   requireCoreAuth,
   scrapeEventMetadata,
@@ -55,7 +57,14 @@ export default async function handler(
     if (!auth) return;
 
     try {
-      const { url, status, date: bodyDate } = req.body ?? {};
+      const {
+        url,
+        status,
+        date: bodyDate,
+        title: bodyTitle,
+        description: bodyDescription,
+        image: bodyImage,
+      } = req.body ?? {};
       const trimmedUrl = typeof url === "string" ? url.trim() : "";
 
       if (!trimmedUrl || !(await isSafePublicUrl(trimmedUrl))) {
@@ -83,14 +92,21 @@ export default async function handler(
           .json({ error: "This event URL has already been added." });
       }
 
-      const meta = await scrapeEventMetadata(trimmedUrl);
+      const customTitle = cleanStr(bodyTitle, 200);
+      const meta = customTitle
+        ? { title: "Untitled Event", image: "", description: "", date: "" }
+        : await scrapeEventMetadata(trimmedUrl);
+
+      const customImage = cleanStr(bodyImage, 2048);
+      const finalImage =
+        customImage && isSafeMediaSrc(customImage) ? customImage : meta.image;
       const finalDate = providedDate || meta.date;
 
       const created = await EventModel.create({
         url: trimmedUrl,
-        title: meta.title,
-        description: meta.description,
-        image: meta.image,
+        title: customTitle || meta.title,
+        description: cleanStr(bodyDescription, 1500) || meta.description,
+        image: finalImage,
         date: finalDate,
         status: eventStatus,
         addedBy: auth.email || "",

@@ -22,36 +22,36 @@ export const EventsVisual = () => (
       
       {/* Block 1 */}
       <motion.div 
-        initial={{ width: "20%" }}
-        whileInView={{ width: "80%" }}
+        initial={{ scaleX: 0.25 }}
+        whileInView={{ scaleX: 1 }}
         viewport={{ once: true, amount: 0.2 }}
         whileHover={{ scale: 1.02 }}
         transition={{ duration: 1, delay: 0.2, ease: "easeOut" }}
-        className="relative z-10 h-10 md:h-12 rounded-xl bg-[#050505] border-[1.5px] border-[#050505] flex items-center px-4 text-white font-mono text-xs md:text-sm font-bold shadow-[3px_3px_0px_#FBBC04] origin-left cursor-default"
+        className="relative z-10 w-[80%] h-10 md:h-12 rounded-xl bg-[#050505] border-[1.5px] border-[#050505] flex items-center px-4 text-white font-mono text-xs md:text-sm font-bold shadow-[3px_3px_0px_#FBBC04] origin-left cursor-default will-change-transform"
       >
         INITIATION_
       </motion.div>
       
       {/* Block 2 */}
       <motion.div 
-        initial={{ width: "10%", x: "20%" }}
-        whileInView={{ width: "70%", x: "20%" }}
+        initial={{ scaleX: 0.14, x: "20%" }}
+        whileInView={{ scaleX: 1, x: "20%" }}
         viewport={{ once: true, amount: 0.2 }}
         whileHover={{ scale: 1.02 }}
         transition={{ duration: 1, delay: 0.5, ease: "easeOut" }}
-        className="relative z-10 h-10 md:h-12 rounded-xl bg-[#4285F4] border-[1.5px] border-[#050505] shadow-[3px_3px_0px_#050505] flex items-center px-4 text-white font-mono text-xs md:text-sm font-bold origin-left cursor-default"
+        className="relative z-10 w-[70%] h-10 md:h-12 rounded-xl bg-[#4285F4] border-[1.5px] border-[#050505] shadow-[3px_3px_0px_#050505] flex items-center px-4 text-white font-mono text-xs md:text-sm font-bold origin-left cursor-default will-change-transform"
       >
         EXECUTION_
       </motion.div>
       
       {/* Block 3 */}
       <motion.div 
-        initial={{ width: "10%", x: "50%" }}
-        whileInView={{ width: "40%", x: "50%" }}
+        initial={{ scaleX: 0.25, x: "50%" }}
+        whileInView={{ scaleX: 1, x: "50%" }}
         viewport={{ once: true, amount: 0.2 }}
         whileHover={{ scale: 1.02 }}
         transition={{ duration: 1, delay: 0.8, ease: "easeOut" }}
-        className="relative z-10 h-10 md:h-12 rounded-xl bg-[#34A853] border-[1.5px] border-[#050505] shadow-[3px_3px_0px_#050505] flex items-center px-4 text-[#050505] font-mono text-xs md:text-sm font-bold origin-left cursor-default"
+        className="relative z-10 w-[40%] h-10 md:h-12 rounded-xl bg-[#34A853] border-[1.5px] border-[#050505] shadow-[3px_3px_0px_#050505] flex items-center px-4 text-[#050505] font-mono text-xs md:text-sm font-bold origin-left cursor-default will-change-transform"
       >
         WRAP_UP
       </motion.div>

@@ -1,531 +1,837 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { 
-  AdminTab, 
-  AdminEvent, 
-  AdminDomain, 
-  AdminInquiry, 
-  AdminStat, 
-  AdminAnnouncement, 
-  ActivityItem, 
-  EventStatus,
-  InquiryStatus
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AdminDomain,
+  AdminEvent,
+  AdminGalleryPhoto,
+  AdminInquiry,
+  AdminStat,
+  AdminTab,
+  AdminTeamMember,
+  EventInput,
+  EventPublishStatus,
+  InquiryStatus,
+  ToastState,
 } from './types';
 import { GALLERY_ITEMS, GalleryItem } from '@/data/gallery';
-import { teacherMentor, organizers, coreTeam, TeamMember, GoogleColor } from '@/data/team';
+import {
+  eventManagementTeam,
+  graphicsTeam,
+  organizers,
+  prOutreachTeam,
+  teacherMentor,
+  techTeam,
+  TeamMember,
+} from '@/data/team';
 
-// Initial Mock Data (GDG on Campus FIEM)
-const INITIAL_EVENTS: AdminEvent[] = [
+export const API_BASE = (
+  process.env.NEXT_PUBLIC_API_URL || 'https://gdgocfiem.onrender.com'
+).replace(/\/$/, '');
+
+const CORE_TOKEN_KEY = 'gdg_core_token';
+
+const DEFAULT_STATS: AdminStat[] = [
   {
-    id: 'evt-1',
-    slug: 'amd-gdg-slingshot-fiem',
-    title: 'AMD × GDG Slingshot',
-    tagline: 'Campus AI & hardware innovation showcase at FIEM.',
-    category: 'devfest',
-    status: 'Scheduled',
-    date: '2026-02-20',
-    time: '09:30 AM - 05:30 PM',
-    location: 'FIEM Auditorium, Sonarpur',
-    locationType: 'In-Person',
-    registrationUrl: 'https://gdg.community.dev/gdg-on-campus-future-institute-of-engineering-management-kolkata-india/',
-    capacity: 400,
-    accentColor: 'blue',
-    isFeatured: true,
-    coverImageUrl: '/images/gallery/amd-drone.webp',
-    description: 'AMD × GDG Slingshot brings student builders together at FIEM for keynotes, project demos, and hands-on AI/cloud engineering sessions.'
+    key: 'members',
+    label: 'Community Members',
+    value: 2000,
+    suffix: '+',
+    prefix: '',
+    verificationNote: 'GDG on Campus FIEM chapter roster & registration records.',
   },
   {
-    id: 'evt-2',
-    slug: 'cloudcraft-fiem',
-    title: 'CloudCraft FIEM',
-    tagline: 'Scaling cloud-native apps and generative workflows on GCP.',
-    category: 'workshops',
-    status: 'Completed',
-    date: '2026-01-16',
-    time: '10:00 AM - 04:00 PM',
-    location: 'FIEM Campus Labs, Sonarpur',
-    locationType: 'In-Person',
-    registrationUrl: 'https://gdg.community.dev/gdg-on-campus-future-institute-of-engineering-management-kolkata-india/',
-    capacity: 250,
-    accentColor: 'yellow',
-    isFeatured: false,
-    coverImageUrl: '/images/gallery/cloudcraft-team.webp',
-    description: 'A hands-on campus workshop exploring cloud architecture, Kubernetes workflows, and practical Gemini API integrations.'
+    key: 'events',
+    label: 'Successful Events',
+    value: 150,
+    suffix: '+',
+    prefix: '',
+    verificationNote: 'Workshops, Study Jams, hackathons, and campus sessions.',
   },
   {
-    id: 'evt-3',
-    slug: 'hack-to-hire-ideathon',
-    title: 'Hack-To-Hire Ideathon',
-    tagline: 'Rapid product prototyping and pitch sprint on campus.',
-    category: 'hackathons',
-    status: 'Scheduled',
-    date: '2026-03-22',
-    time: '09:00 AM - 06:00 PM',
-    location: 'FIEM Tech Innovation Hub',
-    locationType: 'Hybrid',
-    registrationUrl: 'https://gdg.community.dev/gdg-on-campus-future-institute-of-engineering-management-kolkata-india/',
-    capacity: 250,
-    accentColor: 'green',
-    isFeatured: true,
-    coverImageUrl: '/images/gallery/hacktohire-stage.webp',
-    description: 'Student teams across FIEM collaborate to pitch and build functional prototypes reviewed by industry mentors.'
+    key: 'contributors',
+    label: 'Active Contributors',
+    value: 40,
+    suffix: '+',
+    prefix: '',
+    verificationNote: 'Core team leads, domain volunteers, and student mentors.',
   },
   {
-    id: 'evt-4',
-    slug: 'google-cloud-study-jams-fiem',
-    title: 'Google Cloud Study Jams',
-    tagline: 'Guided cloud labs and Arcade milestones for FIEM students.',
-    category: 'workshops',
-    status: 'Completed',
-    date: '2025-11-10',
-    time: '02:00 PM - 05:00 PM',
-    location: 'Online & FIEM Labs',
-    locationType: 'Virtual',
-    registrationUrl: 'https://gdg.community.dev/gdg-on-campus-future-institute-of-engineering-management-kolkata-india/',
-    capacity: 300,
-    accentColor: 'red',
-    isFeatured: false,
-    coverImageUrl: '/images/gallery/studyjams-mentor.webp',
-    description: 'Hands-on peer-mentored sessions covering Google Cloud fundamentals, Generative AI labs, and deployment workflows.'
-  }
+    key: 'city',
+    label: 'City',
+    value: 1,
+    suffix: '',
+    prefix: '0',
+    verificationNote: 'Future Institute of Engineering & Management, Kolkata.',
+  },
 ];
 
-const INITIAL_DOMAINS: AdminDomain[] = [
+const DEFAULT_DOMAINS: AdminDomain[] = [
   {
     id: 'tech',
     index: '01',
     name: 'Tech Domain',
     watermark: 'TECH',
-    description: 'Building the digital backbone of our community. From cutting-edge web applications to machine learning models, we turn complex problems into elegant code.',
-    technologies: ['Web Dev', 'App Dev', 'AI/ML', 'Cloud Computing', 'Open Source'],
+    description:
+      'Building the digital backbone of our community. From cutting-edge web applications to machine learning models, we turn complex problems into elegant code.',
+    technologies: ['Web Dev', 'App Dev', 'AI/ML', 'Cloud Computing'],
     accentColor: '#4285F4',
     bgColor: '#EAF1FE',
-    leadName: 'Tech Lead'
   },
   {
     id: 'creatives',
     index: '02',
-    name: 'Creative & Design',
+    name: 'Creative Design',
     watermark: 'DESIGN',
-    description: 'Crafting the visual identity and user experience. We bridge the gap between human psychology and digital interaction through stunning design and storytelling.',
-    technologies: ['UI/UX', 'Graphic Design', 'Motion Design', 'Branding', 'Figma'],
+    description:
+      'Crafting the visual identity and user experience. We bridge the gap between human psychology and digital interaction through stunning design and storytelling.',
+    technologies: ['UI/UX', 'Graphic Design', 'Video Editing', 'Content Creation'],
     accentColor: '#EA4335',
     bgColor: '#FCECEB',
-    leadName: 'Creative Lead'
   },
   {
     id: 'outreach',
     index: '03',
     name: 'PR & Outreach',
     watermark: 'OUTREACH',
-    description: 'Connecting our community with the world. We build strategic partnerships, manage communications, and ensure our message reaches the right audience at the right time.',
-    technologies: ['Networking', 'Social Media', 'Sponsorships', 'Marketing', 'PR'],
+    description:
+      'Connecting our community with the world. We build strategic partnerships, manage communications, and ensure our message reaches the right audience at the right time.',
+    technologies: ['Networking', 'Social Media', 'Sponsorships', 'Marketing'],
     accentColor: '#34A853',
     bgColor: '#EBF6EE',
-    leadName: 'Outreach Lead'
   },
   {
     id: 'events',
     index: '04',
     name: 'Event Management',
     watermark: 'EVENTS',
-    description: 'Orchestrating seamless experiences. From massive hackathons to intimate speaker sessions, we handle the logistics, planning, and execution that bring our events to life.',
-    technologies: ['Logistics', 'Operations', 'Planning', 'Stage Management'],
+    description:
+      'Orchestrating seamless experiences. From massive hackathons to intimate speaker sessions, we handle the logistics, planning, and execution that bring our events to life.',
+    technologies: ['Logistics', 'Operations', 'Planning', 'Execution'],
     accentColor: '#FBBC04',
     bgColor: '#FFF7E6',
-    leadName: 'Operations Lead'
   },
   {
     id: 'photography',
     index: '05',
     name: 'Photography & Media',
-    watermark: 'MEDIA',
-    description: 'Capturing moments and archiving memories. We document every workshop, keynote, and community milestone with cinematic precision.',
-    technologies: ['Event Photography', 'Videography', 'Color Grading', 'Archiving'],
+    watermark: 'PHOTO',
+    description:
+      'Capturing moments and telling visual stories. We document the community’s journey, events, and milestones through high-quality photography and videography.',
+    technologies: ['Photography', 'Videography', 'Lightroom', 'Editing'],
     accentColor: '#4285F4',
     bgColor: '#EAF1FE',
-    leadName: 'Media Lead'
-  }
+  },
 ];
 
-const INITIAL_INQUIRIES: AdminInquiry[] = [
-  {
-    id: 'inq-1',
-    companyName: 'Google Cloud Platform',
-    contactName: 'Aarav Sharma',
-    email: 'aarav.sharma@example.com',
-    phone: '+91 98301 23456',
-    tierInterest: 'Cloud & Venue Sponsor',
-    budgetRange: '₹1,50,000+',
-    message: 'We would love to sponsor AMD × GDG Slingshot at FIEM by offering cloud credits, mentoring sessions, and developer swag kits.',
-    status: 'UNDER_REVIEW',
-    internalNote: 'Lead organizer reached out via email on Oct 14. Setting up a call for next Tuesday.',
-    date: '2025-10-14'
-  },
-  {
-    id: 'inq-2',
-    companyName: 'JetBrains',
-    contactName: 'Elena Rostova',
-    email: 'elena.rostova@example.com',
-    tierInterest: 'Tooling & Licenses Partner',
-    budgetRange: 'Software Licenses',
-    message: 'Providing complimentary 1-year All Products educational licenses for workshop participants and hackathon winners.',
-    status: 'CONFIRMED',
-    internalNote: 'License voucher codes received. Ready to distribute at the upcoming hackathon.',
-    date: '2025-10-02'
-  },
-  {
-    id: 'inq-3',
-    companyName: 'Campus Tech Partner',
-    contactName: 'Rohan Sen',
-    email: 'rohan.sen@example.com',
-    phone: '+91 98310 98765',
-    tierInterest: 'Community Partner',
-    budgetRange: '₹35,000',
-    message: 'Interested in partnering for student outreach and co-hosting an AI workshop at FIEM Campus.',
-    status: 'NEW',
-    internalNote: 'Reviewing proposal alignment with chapter policies.',
-    date: '2025-10-18'
-  }
-];
+const BUILTIN_GALLERY: AdminGalleryPhoto[] = GALLERY_ITEMS.map((item) => ({
+  ...item,
+  isBuiltIn: true,
+}));
 
-const INITIAL_STATS: AdminStat[] = [
-  {
-    id: 'stat-1',
-    key: 'members',
-    label: 'Community Members',
-    value: '2,500+',
-    verificationNote: 'Verified from GDG on Campus FIEM chapter dashboard member count.'
-  },
-  {
-    id: 'stat-2',
-    key: 'events',
-    label: 'Events Hosted',
-    value: '35+',
-    verificationNote: 'Counted from completed FIEM campus chapter events over the past two academic cycles.'
-  },
-  {
-    id: 'stat-3',
-    key: 'speakers',
-    label: 'Industry Speakers',
-    value: '50+',
-    verificationNote: 'Includes Google Developer Experts, engineers, and faculty mentors hosted on campus.'
-  },
-  {
-    id: 'stat-4',
-    key: 'attendees',
-    label: 'Developers Reached',
-    value: '10,000+',
-    verificationNote: 'Aggregated attendance from Study Jams, workshops, and FIEM hackathons.'
-  }
-];
-
-const INITIAL_ANNOUNCEMENT: AdminAnnouncement = {
-  isActive: true,
-  message: 'Registrations for upcoming GDG on Campus FIEM sessions are opening soon!',
-  ctaText: 'View Details ↗',
-  ctaUrl: '/events',
-  type: 'highlight',
-  updatedAt: '2025-10-20'
-};
-
-const INITIAL_ACTIVITY: ActivityItem[] = [
-  { id: 'act-1', action: 'update', entity: 'Event', title: 'AMD × GDG Slingshot capacity updated to 400', timestamp: '10 mins ago' },
-  { id: 'act-2', action: 'create', entity: 'Photo', title: 'Added 4 new high-res photos to CloudCraft gallery', timestamp: '1 hour ago' },
-  { id: 'act-3', action: 'update', entity: 'Inquiry', title: 'JetBrains partnership status moved to CONFIRMED', timestamp: '3 hours ago' },
-  { id: 'act-4', action: 'publish', entity: 'Announcement', title: 'Updated homepage alert marquee banner', timestamp: '1 day ago' },
-];
+const BUILTIN_TEAM: AdminTeamMember[] = [
+  ...teacherMentor,
+  ...organizers,
+  ...techTeam,
+  ...graphicsTeam,
+  ...prOutreachTeam,
+  ...eventManagementTeam,
+].map((m) => ({ ...m, isBuiltIn: true }));
 
 interface AdminContextType {
+  // Navigation & UI
   activeTab: AdminTab;
   setActiveTab: (tab: AdminTab) => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
-  toastMessage: string | null;
-  triggerToast: (msg: string) => void;
+  toast: ToastState | null;
+  triggerToast: (message: string, tone?: 'success' | 'error') => void;
 
-  // Events
+  // Auth
+  token: string | null;
+  coreEmail: string | null;
+  authChecked: boolean;
+  login: (email: string, password: string) => Promise<void>;
+  logout: () => void;
+
+  // Global loading/error
+  loadingData: boolean;
+  loadError: string | null;
+  reloadAll: () => Promise<void>;
+
+  // Events (MongoDB CRUD)
   events: AdminEvent[];
-  addEvent: (event: Omit<AdminEvent, 'id'>) => void;
-  updateEvent: (id: string, updates: Partial<AdminEvent>) => void;
-  deleteEvent: (id: string) => void;
-  toggleEventStatus: (id: string) => void;
-  toggleEventFeatured: (id: string) => void;
+  scrapeEventUrl: (url: string) => Promise<{
+    title: string;
+    description: string;
+    image: string;
+    date: string;
+  }>;
+  createEvent: (input: EventInput) => Promise<void>;
+  updateEvent: (id: string, input: Partial<EventInput>) => Promise<void>;
+  toggleEventStatus: (event: AdminEvent, overrideDate?: string) => Promise<void>;
+  deleteEvent: (id: string) => Promise<void>;
 
-  // Gallery
-  photos: GalleryItem[];
-  addPhoto: (photo: Omit<GalleryItem, 'id'>) => void;
-  updatePhoto: (id: string, updates: Partial<GalleryItem>) => void;
-  deletePhoto: (id: string) => void;
-  togglePhotoShowcase: (id: string) => void;
-
-  // Team
-  teamMembers: TeamMember[];
-  addTeamMember: (member: Omit<TeamMember, 'id'>) => void;
-  updateTeamMember: (id: string, updates: Partial<TeamMember>) => void;
-  deleteTeamMember: (id: string) => void;
-
-  // Domains
-  domains: AdminDomain[];
-  updateDomain: (id: string, updates: Partial<AdminDomain>) => void;
-
-  // Inquiries
+  // Sponsor Inquiries (MongoDB CRUD)
   inquiries: AdminInquiry[];
-  updateInquiryStatus: (id: string, status: InquiryStatus) => void;
-  updateInquiryNote: (id: string, note: string) => void;
-  deleteInquiry: (id: string) => void;
+  updateInquiry: (
+    id: string,
+    updates: { status?: InquiryStatus; internalNote?: string },
+  ) => Promise<void>;
+  deleteInquiry: (id: string) => Promise<void>;
 
-  // Stats
+  // Gallery Photos (MongoDB + built-in archive)
+  photos: AdminGalleryPhoto[];
+  createPhoto: (input: Omit<GalleryItem, 'id'>) => Promise<void>;
+  updatePhoto: (id: string, updates: Partial<Omit<GalleryItem, 'id'>>) => Promise<void>;
+  deletePhoto: (id: string) => Promise<void>;
+
+  // Team Roster (MongoDB + built-in roster)
+  teamMembers: AdminTeamMember[];
+  createTeamMember: (input: Omit<TeamMember, 'id'>) => Promise<void>;
+  updateTeamMember: (id: string, updates: Partial<Omit<TeamMember, 'id'>>) => Promise<void>;
+  deleteTeamMember: (id: string) => Promise<void>;
+
+  // Site Config: Homepage Metrics & Domain copy/tags
   stats: AdminStat[];
-  updateStat: (id: string, updates: Partial<AdminStat>) => void;
-
-  // Announcement
-  announcement: AdminAnnouncement;
-  updateAnnouncement: (updates: Partial<AdminAnnouncement>) => void;
-
-  // Activity
-  activityLogs: ActivityItem[];
-  resetToDefaults: () => void;
+  domains: AdminDomain[];
+  saveStats: (nextStats: AdminStat[]) => Promise<void>;
+  saveDomains: (nextDomains: AdminDomain[]) => Promise<void>;
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
 
-const LOCAL_STORAGE_KEY = 'gdg_fiem_admin_state_v1';
-
 export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
   const [searchQuery, setSearchQuery] = useState('');
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastState | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // States
-  const [events, setEvents] = useState<AdminEvent[]>(INITIAL_EVENTS);
-  const [photos, setPhotos] = useState<GalleryItem[]>(GALLERY_ITEMS);
-  const [teamMembers, setTeamMembers] = useState<TeamMember[]>([
-    ...teacherMentor,
-    ...organizers,
-    ...coreTeam
-  ]);
-  const [domains, setDomains] = useState<AdminDomain[]>(INITIAL_DOMAINS);
-  const [inquiries, setInquiries] = useState<AdminInquiry[]>(INITIAL_INQUIRIES);
-  const [stats, setStats] = useState<AdminStat[]>(INITIAL_STATS);
-  const [announcement, setAnnouncement] = useState<AdminAnnouncement>(INITIAL_ANNOUNCEMENT);
-  const [activityLogs, setActivityLogs] = useState<ActivityItem[]>(INITIAL_ACTIVITY);
+  const [token, setToken] = useState<string | null>(null);
+  const [coreEmail, setCoreEmail] = useState<string | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
 
-  // Load from LocalStorage if present
+  const [loadingData, setLoadingData] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [events, setEvents] = useState<AdminEvent[]>([]);
+  const [inquiries, setInquiries] = useState<AdminInquiry[]>([]);
+  const [livePhotos, setLivePhotos] = useState<AdminGalleryPhoto[]>([]);
+  const [liveTeam, setLiveTeam] = useState<AdminTeamMember[]>([]);
+  const [stats, setStats] = useState<AdminStat[]>(DEFAULT_STATS);
+  const [domains, setDomains] = useState<AdminDomain[]>(DEFAULT_DOMAINS);
+
+  const triggerToast = useCallback(
+    (message: string, tone: 'success' | 'error' = 'success') => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      setToast({ message, tone });
+      toastTimerRef.current = setTimeout(() => {
+        setToast(null);
+      }, 3600);
+    },
+    [],
+  );
+
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.events) setEvents(parsed.events);
-        if (parsed.photos) setPhotos(parsed.photos);
-        if (parsed.teamMembers) setTeamMembers(parsed.teamMembers);
-        if (parsed.domains) setDomains(parsed.domains);
-        if (parsed.inquiries) setInquiries(parsed.inquiries);
-        if (parsed.stats) setStats(parsed.stats);
-        if (parsed.announcement) setAnnouncement(parsed.announcement);
-        if (parsed.activityLogs) setActivityLogs(parsed.activityLogs);
-      }
-    } catch {
-      // Ignore local storage parse error
-    }
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
   }, []);
 
-  // Sync to LocalStorage on changes
-  useEffect(() => {
-    try {
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({
-        events,
-        photos,
-        teamMembers,
-        domains,
-        inquiries,
-        stats,
-        announcement,
-        activityLogs
-      }));
-    } catch {
-      // Ignore quota error
+  const logout = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem(CORE_TOKEN_KEY);
     }
-  }, [events, photos, teamMembers, domains, inquiries, stats, announcement, activityLogs]);
+    setToken(null);
+    setCoreEmail(null);
+    setEvents([]);
+    setInquiries([]);
+    setLivePhotos([]);
+    setLiveTeam([]);
+  }, []);
 
-  const triggerToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => {
-      setToastMessage(null);
-    }, 2800);
-  };
-
-  const addLog = (action: ActivityItem['action'], entity: ActivityItem['entity'], title: string) => {
-    const newLog: ActivityItem = {
-      id: 'log-' + Date.now(),
-      action,
-      entity,
-      title,
-      timestamp: 'Just now'
-    };
-    setActivityLogs(prev => [newLog, ...prev.slice(0, 19)]);
-  };
-
-  // --- Events Handlers ---
-  const addEvent = (eventData: Omit<AdminEvent, 'id'>) => {
-    const newEvent: AdminEvent = {
-      ...eventData,
-      id: 'evt-' + Date.now(),
-    };
-    setEvents(prev => [newEvent, ...prev]);
-    addLog('create', 'Event', `Created event: ${newEvent.title}`);
-    triggerToast(`Event "${newEvent.title}" created successfully`);
-  };
-
-  const updateEvent = (id: string, updates: Partial<AdminEvent>) => {
-    setEvents(prev => prev.map(e => e.id === id ? { ...e, ...updates } : e));
-    const target = events.find(e => e.id === id);
-    addLog('update', 'Event', `Updated event: ${updates.title || target?.title || id}`);
-    triggerToast('Event details updated');
-  };
-
-  const deleteEvent = (id: string) => {
-    const target = events.find(e => e.id === id);
-    setEvents(prev => prev.filter(e => e.id !== id));
-    addLog('delete', 'Event', `Deleted event: ${target?.title || id}`);
-    triggerToast('Event deleted');
-  };
-
-  const toggleEventStatus = (id: string) => {
-    setEvents(prev => prev.map(e => {
-      if (e.id === id) {
-        const nextStatus: EventStatus = e.status === 'Scheduled' ? 'Live' : e.status === 'Live' ? 'Completed' : 'Scheduled';
-        addLog('update', 'Event', `Changed status of "${e.title}" to ${nextStatus}`);
-        return { ...e, status: nextStatus };
+  const authFetch = useCallback(
+    async (
+      path: string,
+      init: RequestInit = {},
+      tokenOverride?: string,
+    ): Promise<Response> => {
+      const activeToken = tokenOverride ?? token;
+      const headers = new Headers(init.headers);
+      if (activeToken) {
+        headers.set('Authorization', `Bearer ${activeToken}`);
       }
-      return e;
-    }));
-    triggerToast('Event status updated');
-  };
-
-  const toggleEventFeatured = (id: string) => {
-    setEvents(prev => prev.map(e => {
-      if (e.id === id) {
-        const nextFeatured = !e.isFeatured;
-        addLog('update', 'Event', `${nextFeatured ? 'Pinned' : 'Unpinned'} "${e.title}" as featured`);
-        return { ...e, isFeatured: nextFeatured };
+      if (init.body && !headers.has('Content-Type')) {
+        headers.set('Content-Type', 'application/json');
       }
-      return e;
-    }));
-    triggerToast('Featured event toggled');
-  };
-
-  // --- Gallery Handlers ---
-  const addPhoto = (photoData: Omit<GalleryItem, 'id'>) => {
-    const newPhoto: GalleryItem = {
-      ...photoData,
-      id: 'photo-' + Date.now(),
-    };
-    setPhotos(prev => [newPhoto, ...prev]);
-    addLog('create', 'Photo', `Added photo: ${newPhoto.title}`);
-    triggerToast(`Photo "${newPhoto.title}" added to gallery`);
-  };
-
-  const updatePhoto = (id: string, updates: Partial<GalleryItem>) => {
-    setPhotos(prev => prev.map(p => p.id === id ? { ...p, ...updates } : p));
-    addLog('update', 'Photo', `Updated photo metadata for: ${updates.title || id}`);
-    triggerToast('Photo metadata updated');
-  };
-
-  const deletePhoto = (id: string) => {
-    const target = photos.find(p => p.id === id);
-    setPhotos(prev => prev.filter(p => p.id !== id));
-    addLog('delete', 'Photo', `Removed photo: ${target?.title || id}`);
-    triggerToast('Photo deleted from gallery');
-  };
-
-  const togglePhotoShowcase = (id: string) => {
-    setPhotos(prev => prev.map(p => {
-      if (p.id === id) {
-        return { ...p, location: p.location === 'Homepage Showcase' ? 'Main Gallery' : 'Homepage Showcase' };
+      const res = await fetch(`${API_BASE}${path}`, {
+        ...init,
+        headers,
+        signal: init.signal ?? AbortSignal.timeout(15000),
+      });
+      if (res.status === 401 && activeToken) {
+        logout();
+        throw new Error('Session expired. Please sign in again.');
       }
-      return p;
-    }));
-    triggerToast('Homepage showcase photo toggled');
-  };
+      return res;
+    },
+    [token, logout],
+  );
 
-  // --- Team Handlers ---
-  const addTeamMember = (memberData: Omit<TeamMember, 'id'>) => {
-    const newMember: TeamMember = {
-      ...memberData,
-      id: 'team-' + Date.now(),
+  const fetchAllWithToken = useCallback(
+    async (activeToken: string) => {
+      setLoadingData(true);
+      setLoadError(null);
+      try {
+        const [evRes, inqRes, galRes, teamRes, cfgRes] = await Promise.all([
+          authFetch('/api/events/manage', {}, activeToken),
+          authFetch('/api/inquiries', {}, activeToken),
+          authFetch('/api/gallery', {}, activeToken),
+          authFetch('/api/team', {}, activeToken),
+          authFetch('/api/site-config', {}, activeToken),
+        ]);
+
+        const anyDbUnavailable = [evRes, inqRes, galRes, teamRes, cfgRes].find(
+          (r) => r.status === 503,
+        );
+        if (anyDbUnavailable) {
+          const errBody = await anyDbUnavailable.json().catch(() => ({}));
+          throw new Error(
+            errBody.error ||
+              'Backend database is currently unreachable (check MongoDB Atlas access).',
+          );
+        }
+
+        if (evRes.ok) {
+          const evData = await evRes.json();
+          setEvents(Array.isArray(evData.events) ? evData.events : []);
+        }
+
+        if (inqRes.ok) {
+          const inqData = await inqRes.json();
+          setInquiries(
+            Array.isArray(inqData.inquiries) ? inqData.inquiries : [],
+          );
+        }
+
+        if (galRes.ok) {
+          const galData = await galRes.json();
+          const mappedPhotos: AdminGalleryPhoto[] = Array.isArray(galData.photos)
+            ? galData.photos.map((p: Record<string, unknown>, idx: number) => ({
+                id: String(p._id || `db-photo-${idx}`),
+                title: String(p.title || ''),
+                subtitle: String(p.subtitle || ''),
+                date: String(p.date || ''),
+                category: (p.category as GalleryItem['category']) || 'community',
+                imageUrl: String(p.imageUrl || ''),
+                aspect:
+                  (p.aspect as GalleryItem['aspect']) || 'aspect-[4/3]',
+                accentColor:
+                  (p.accentColor as GalleryItem['accentColor']) || 'blue',
+                eventName: String(p.eventName || ''),
+                createdAt: p.createdAt ? String(p.createdAt) : undefined,
+                isBuiltIn: false,
+              }))
+            : [];
+          setLivePhotos(mappedPhotos);
+        }
+
+        if (teamRes.ok) {
+          const teamData = await teamRes.json();
+          const mappedMembers: AdminTeamMember[] = Array.isArray(
+            teamData.members,
+          )
+            ? teamData.members.map(
+                (m: Record<string, unknown>, idx: number) => ({
+                  id: String(m._id || `db-member-${idx}`),
+                  name: String(m.name || ''),
+                  role: String(m.role || 'Tech'),
+                  imageUrl: String(m.imageUrl || ''),
+                  instagramUrl: m.instagramUrl
+                    ? String(m.instagramUrl)
+                    : undefined,
+                  linkedinUrl: m.linkedinUrl
+                    ? String(m.linkedinUrl)
+                    : undefined,
+                  githubUrl: m.githubUrl ? String(m.githubUrl) : undefined,
+                  intro: m.intro ? String(m.intro) : undefined,
+                  accentColor:
+                    (m.accentColor as AdminTeamMember['accentColor']) || 'blue',
+                  createdAt: m.createdAt ? String(m.createdAt) : undefined,
+                  isBuiltIn: false,
+                }),
+              )
+            : [];
+          setLiveTeam(mappedMembers);
+        }
+
+        if (cfgRes.ok) {
+          const cfgData = await cfgRes.json();
+          if (Array.isArray(cfgData.stats) && cfgData.stats.length > 0) {
+            setStats(cfgData.stats);
+          }
+          if (Array.isArray(cfgData.domains) && cfgData.domains.length > 0) {
+            const overMap = new Map<
+              string,
+              { description?: string; technologies?: string[] }
+            >();
+            for (const d of cfgData.domains) {
+              if (d && typeof d.id === 'string') {
+                overMap.set(d.id, d);
+              }
+            }
+            setDomains(
+              DEFAULT_DOMAINS.map((base) => {
+                const over = overMap.get(base.id);
+                if (!over) return base;
+                return {
+                  ...base,
+                  description: over.description || base.description,
+                  technologies:
+                    Array.isArray(over.technologies) &&
+                    over.technologies.length > 0
+                      ? over.technologies
+                      : base.technologies,
+                };
+              }),
+            );
+          }
+        }
+      } catch (err) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : 'Unable to load admin data from backend.';
+        setLoadError(msg);
+      } finally {
+        setLoadingData(false);
+      }
+    },
+    [authFetch],
+  );
+
+  // Restore existing Core Team session on mount
+  useEffect(() => {
+    let cancelled = false;
+    const saved =
+      typeof window !== 'undefined'
+        ? window.localStorage.getItem(CORE_TOKEN_KEY)
+        : null;
+
+    if (!saved) {
+      setAuthChecked(true);
+      return;
+    }
+
+    fetch(`${API_BASE}/api/auth/me`, {
+      headers: { Authorization: `Bearer ${saved}` },
+      signal: AbortSignal.timeout(10000),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled) return;
+        if (data?.email) {
+          setToken(saved);
+          setCoreEmail(data.email);
+          void fetchAllWithToken(saved);
+        } else {
+          window.localStorage.removeItem(CORE_TOKEN_KEY);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) window.localStorage.removeItem(CORE_TOKEN_KEY);
+      })
+      .finally(() => {
+        if (!cancelled) setAuthChecked(true);
+      });
+
+    return () => {
+      cancelled = true;
     };
-    setTeamMembers(prev => [newMember, ...prev]);
-    addLog('create', 'Team Member', `Added team member: ${newMember.name}`);
-    triggerToast(`Added ${newMember.name} to team roster`);
-  };
+  }, [fetchAllWithToken]);
 
-  const updateTeamMember = (id: string, updates: Partial<TeamMember>) => {
-    setTeamMembers(prev => prev.map(m => m.id === id ? { ...m, ...updates } : m));
-    addLog('update', 'Team Member', `Updated profile of: ${updates.name || id}`);
-    triggerToast('Team member profile updated');
-  };
+  const reloadAll = useCallback(async () => {
+    if (!token) return;
+    await fetchAllWithToken(token);
+  }, [token, fetchAllWithToken]);
 
-  const deleteTeamMember = (id: string) => {
-    const target = teamMembers.find(m => m.id === id);
-    setTeamMembers(prev => prev.filter(m => m.id !== id));
-    addLog('delete', 'Team Member', `Removed team member: ${target?.name || id}`);
-    triggerToast('Member removed from team');
-  };
+  const login = useCallback(
+    async (email: string, password: string) => {
+      const res = await fetch(`${API_BASE}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), password }),
+        signal: AbortSignal.timeout(15000),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.token) {
+        throw new Error(data.error || 'Invalid credentials.');
+      }
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(CORE_TOKEN_KEY, data.token);
+      }
+      setToken(data.token);
+      setCoreEmail(data.email);
+      triggerToast(`Signed in as ${data.email}`);
+      await fetchAllWithToken(data.token);
+    },
+    [fetchAllWithToken, triggerToast],
+  );
 
-  // --- Domain Handlers ---
-  const updateDomain = (id: string, updates: Partial<AdminDomain>) => {
-    setDomains(prev => prev.map(d => d.id === id ? { ...d, ...updates } : d));
-    addLog('update', 'Domain', `Updated content for domain: ${updates.name || id}`);
-    triggerToast('Domain content updated');
-  };
+  // ── Events CRUD ───────────────────────────────────────────────────────────
 
-  // --- Inquiry Handlers ---
-  const updateInquiryStatus = (id: string, status: InquiryStatus) => {
-    setInquiries(prev => prev.map(inq => inq.id === id ? { ...inq, status } : inq));
-    const target = inquiries.find(inq => inq.id === id);
-    addLog('update', 'Inquiry', `Marked ${target?.companyName} as ${status}`);
-    triggerToast(`Inquiry status updated to ${status}`);
-  };
+  const scrapeEventUrl = useCallback(
+    async (url: string) => {
+      const res = await authFetch('/api/scrape-event', {
+        method: 'POST',
+        body: JSON.stringify({ url }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to inspect event URL.');
+      }
+      return {
+        title: String(data.title || ''),
+        description: String(data.description || ''),
+        image: String(data.image || ''),
+        date: String(data.date || ''),
+      };
+    },
+    [authFetch],
+  );
 
-  const updateInquiryNote = (id: string, internalNote: string) => {
-    setInquiries(prev => prev.map(inq => inq.id === id ? { ...inq, internalNote } : inq));
-    triggerToast('Internal note saved');
-  };
+  const createEvent = useCallback(
+    async (input: EventInput) => {
+      const res = await authFetch('/api/events', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to save event.');
+      }
+      if (data.event) {
+        setEvents((prev) => [data.event, ...prev]);
+      }
+      triggerToast(
+        input.status === 'published'
+          ? 'Event published to website'
+          : 'Event saved as draft',
+      );
+    },
+    [authFetch, triggerToast],
+  );
 
-  const deleteInquiry = (id: string) => {
-    const target = inquiries.find(inq => inq.id === id);
-    setInquiries(prev => prev.filter(inq => inq.id !== id));
-    addLog('delete', 'Inquiry', `Archived inquiry from: ${target?.companyName || id}`);
-    triggerToast('Inquiry removed');
-  };
+  const updateEvent = useCallback(
+    async (id: string, input: Partial<EventInput>) => {
+      const res = await authFetch(`/api/events/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(input),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to update event.');
+      }
+      if (data.event) {
+        setEvents((prev) => prev.map((e) => (e._id === id ? data.event : e)));
+      }
+      triggerToast('Event updated');
+    },
+    [authFetch, triggerToast],
+  );
 
-  // --- Stats Handlers ---
-  const updateStat = (id: string, updates: Partial<AdminStat>) => {
-    setStats(prev => prev.map(s => s.id === id ? { ...s, ...updates } : s));
-    addLog('update', 'Metric', `Updated verified counter: ${updates.label || id}`);
-    triggerToast('Verified metric updated');
-  };
+  const toggleEventStatus = useCallback(
+    async (ev: AdminEvent, overrideDate?: string) => {
+      const nextStatus: EventPublishStatus =
+        ev.status === 'published' ? 'draft' : 'published';
+      const res = await authFetch(`/api/events/${ev._id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          status: nextStatus,
+          ...(overrideDate ? { date: overrideDate } : {}),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        triggerToast(data.error || 'Could not change status', 'error');
+        throw new Error(data.error || 'Could not change status');
+      }
+      if (data.event) {
+        setEvents((prev) =>
+          prev.map((item) => (item._id === ev._id ? data.event : item)),
+        );
+      }
+      triggerToast(
+        nextStatus === 'published' ? 'Event published' : 'Moved to drafts',
+      );
+    },
+    [authFetch, triggerToast],
+  );
 
-  // --- Announcement Handlers ---
-  const updateAnnouncement = (updates: Partial<AdminAnnouncement>) => {
-    setAnnouncement(prev => ({ ...prev, ...updates, updatedAt: 'Just now' }));
-    addLog('publish', 'Announcement', `Updated banner alert (${updates.isActive ? 'Active' : 'Hidden'})`);
-    triggerToast('Announcement banner settings saved');
-  };
+  const deleteEvent = useCallback(
+    async (id: string) => {
+      const res = await authFetch(`/api/events/${id}`, { method: 'DELETE' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        triggerToast(data.error || 'Failed to delete event', 'error');
+        return;
+      }
+      setEvents((prev) => prev.filter((e) => e._id !== id));
+      triggerToast('Event deleted');
+    },
+    [authFetch, triggerToast],
+  );
 
-  const resetToDefaults = () => {
-    localStorage.removeItem(LOCAL_STORAGE_KEY);
-    setEvents(INITIAL_EVENTS);
-    setPhotos(GALLERY_ITEMS);
-    setTeamMembers([...teacherMentor, ...organizers, ...coreTeam]);
-    setDomains(INITIAL_DOMAINS);
-    setInquiries(INITIAL_INQUIRIES);
-    setStats(INITIAL_STATS);
-    setAnnouncement(INITIAL_ANNOUNCEMENT);
-    setActivityLogs(INITIAL_ACTIVITY);
-    triggerToast('State reset to verified defaults');
-  };
+  // ── Sponsor Inquiries CRUD ────────────────────────────────────────────────
+
+  const updateInquiry = useCallback(
+    async (
+      id: string,
+      updates: { status?: InquiryStatus; internalNote?: string },
+    ) => {
+      const res = await authFetch(`/api/inquiries/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(updates),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        triggerToast(data.error || 'Failed to update inquiry', 'error');
+        return;
+      }
+      if (data.inquiry) {
+        setInquiries((prev) =>
+          prev.map((item) => (item._id === id ? data.inquiry : item)),
+        );
+      }
+      triggerToast('Inquiry updated');
+    },
+    [authFetch, triggerToast],
+  );
+
+  const deleteInquiry = useCallback(
+    async (id: string) => {
+      const res = await authFetch(`/api/inquiries/${id}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        triggerToast(data.error || 'Failed to delete inquiry', 'error');
+        return;
+      }
+      setInquiries((prev) => prev.filter((i) => i._id !== id));
+      triggerToast('Inquiry deleted');
+    },
+    [authFetch, triggerToast],
+  );
+
+  // ── Gallery CRUD ──────────────────────────────────────────────────────────
+
+  const createPhoto = useCallback(
+    async (input: Omit<GalleryItem, 'id'>) => {
+      const res = await authFetch('/api/gallery', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to add photo.');
+      }
+      if (data.photo) {
+        const mapped: AdminGalleryPhoto = {
+          id: String(data.photo._id),
+          title: String(data.photo.title || ''),
+          subtitle: String(data.photo.subtitle || ''),
+          date: String(data.photo.date || ''),
+          category: data.photo.category || 'community',
+          imageUrl: String(data.photo.imageUrl || ''),
+          aspect: data.photo.aspect || 'aspect-[4/3]',
+          accentColor: data.photo.accentColor || 'blue',
+          eventName: String(data.photo.eventName || ''),
+          createdAt: data.photo.createdAt,
+          isBuiltIn: false,
+        };
+        setLivePhotos((prev) => [mapped, ...prev]);
+      }
+      triggerToast('Photo published to /gallery');
+    },
+    [authFetch, triggerToast],
+  );
+
+  const updatePhoto = useCallback(
+    async (id: string, updates: Partial<Omit<GalleryItem, 'id'>>) => {
+      const res = await authFetch(`/api/gallery/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(updates),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to update photo.');
+      }
+      if (data.photo) {
+        setLivePhotos((prev) =>
+          prev.map((p) =>
+            p.id === id
+              ? {
+                  ...p,
+                  title: String(data.photo.title || ''),
+                  subtitle: String(data.photo.subtitle || ''),
+                  date: String(data.photo.date || ''),
+                  category: data.photo.category || p.category,
+                  imageUrl: String(data.photo.imageUrl || ''),
+                  aspect: data.photo.aspect || p.aspect,
+                  accentColor: data.photo.accentColor || p.accentColor,
+                  eventName: String(data.photo.eventName || ''),
+                }
+              : p,
+          ),
+        );
+      }
+      triggerToast('Photo updated');
+    },
+    [authFetch, triggerToast],
+  );
+
+  const deletePhoto = useCallback(
+    async (id: string) => {
+      const res = await authFetch(`/api/gallery/${id}`, { method: 'DELETE' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        triggerToast(data.error || 'Failed to delete photo', 'error');
+        return;
+      }
+      setLivePhotos((prev) => prev.filter((p) => p.id !== id));
+      triggerToast('Photo removed from /gallery');
+    },
+    [authFetch, triggerToast],
+  );
+
+  // ── Team CRUD ─────────────────────────────────────────────────────────────
+
+  const createTeamMember = useCallback(
+    async (input: Omit<TeamMember, 'id'>) => {
+      const res = await authFetch('/api/team', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to add member.');
+      }
+      if (data.member) {
+        const mapped: AdminTeamMember = {
+          id: String(data.member._id),
+          name: String(data.member.name || ''),
+          role: String(data.member.role || 'Tech'),
+          imageUrl: String(data.member.imageUrl || ''),
+          instagramUrl: data.member.instagramUrl || undefined,
+          linkedinUrl: data.member.linkedinUrl || undefined,
+          githubUrl: data.member.githubUrl || undefined,
+          intro: data.member.intro || undefined,
+          accentColor: data.member.accentColor || 'blue',
+          createdAt: data.member.createdAt,
+          isBuiltIn: false,
+        };
+        setLiveTeam((prev) => [mapped, ...prev]);
+      }
+      triggerToast('Member added to /teams');
+    },
+    [authFetch, triggerToast],
+  );
+
+  const updateTeamMember = useCallback(
+    async (id: string, updates: Partial<Omit<TeamMember, 'id'>>) => {
+      const res = await authFetch(`/api/team/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(updates),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to update member.');
+      }
+      if (data.member) {
+        setLiveTeam((prev) =>
+          prev.map((m) =>
+            m.id === id
+              ? {
+                  ...m,
+                  name: String(data.member.name || ''),
+                  role: String(data.member.role || m.role),
+                  imageUrl: String(data.member.imageUrl || ''),
+                  instagramUrl: data.member.instagramUrl || undefined,
+                  linkedinUrl: data.member.linkedinUrl || undefined,
+                  githubUrl: data.member.githubUrl || undefined,
+                  intro: data.member.intro || undefined,
+                  accentColor: data.member.accentColor || m.accentColor,
+                }
+              : m,
+          ),
+        );
+      }
+      triggerToast('Member updated');
+    },
+    [authFetch, triggerToast],
+  );
+
+  const deleteTeamMember = useCallback(
+    async (id: string) => {
+      const res = await authFetch(`/api/team/${id}`, { method: 'DELETE' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        triggerToast(data.error || 'Failed to delete member', 'error');
+        return;
+      }
+      setLiveTeam((prev) => prev.filter((m) => m.id !== id));
+      triggerToast('Member removed from /teams');
+    },
+    [authFetch, triggerToast],
+  );
+
+  // ── Site Config (Metrics + Domains) ───────────────────────────────────────
+
+  const saveStats = useCallback(
+    async (nextStats: AdminStat[]) => {
+      const res = await authFetch('/api/site-config', {
+        method: 'PUT',
+        body: JSON.stringify({ stats: nextStats }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        triggerToast(data.error || 'Failed to save homepage metrics', 'error');
+        return;
+      }
+      if (Array.isArray(data.stats) && data.stats.length > 0) {
+        setStats(data.stats);
+      } else {
+        setStats(nextStats);
+      }
+      triggerToast('Homepage metrics updated live');
+    },
+    [authFetch, triggerToast],
+  );
+
+  const saveDomains = useCallback(
+    async (nextDomains: AdminDomain[]) => {
+      const res = await authFetch('/api/site-config', {
+        method: 'PUT',
+        body: JSON.stringify({
+          domains: nextDomains.map((d) => ({
+            id: d.id,
+            description: d.description,
+            technologies: d.technologies,
+          })),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        triggerToast(data.error || 'Failed to save domains', 'error');
+        return;
+      }
+      setDomains(nextDomains);
+      triggerToast('Domain track updated on /domains');
+    },
+    [authFetch, triggerToast],
+  );
+
+  const photos = useMemo(() => [...livePhotos, ...BUILTIN_GALLERY], [livePhotos]);
+  const teamMembers = useMemo(() => [...liveTeam, ...BUILTIN_TEAM], [liveTeam]);
 
   return (
     <AdminContext.Provider
@@ -534,43 +840,37 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         setActiveTab,
         searchQuery,
         setSearchQuery,
-        toastMessage,
+        toast,
         triggerToast,
-
+        token,
+        coreEmail,
+        authChecked,
+        login,
+        logout,
+        loadingData,
+        loadError,
+        reloadAll,
         events,
-        addEvent,
+        scrapeEventUrl,
+        createEvent,
         updateEvent,
-        deleteEvent,
         toggleEventStatus,
-        toggleEventFeatured,
-
+        deleteEvent,
+        inquiries,
+        updateInquiry,
+        deleteInquiry,
         photos,
-        addPhoto,
+        createPhoto,
         updatePhoto,
         deletePhoto,
-        togglePhotoShowcase,
-
         teamMembers,
-        addTeamMember,
+        createTeamMember,
         updateTeamMember,
         deleteTeamMember,
-
-        domains,
-        updateDomain,
-
-        inquiries,
-        updateInquiryStatus,
-        updateInquiryNote,
-        deleteInquiry,
-
         stats,
-        updateStat,
-
-        announcement,
-        updateAnnouncement,
-
-        activityLogs,
-        resetToDefaults
+        domains,
+        saveStats,
+        saveDomains,
       }}
     >
       {children}
@@ -579,9 +879,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function useAdmin() {
-  const context = useContext(AdminContext);
-  if (!context) {
-    throw new Error('useAdmin must be used within an AdminProvider');
-  }
-  return context;
+  const ctx = useContext(AdminContext);
+  if (!ctx) throw new Error('useAdmin must be used within AdminProvider');
+  return ctx;
 }

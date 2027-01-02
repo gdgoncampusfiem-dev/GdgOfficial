@@ -7,7 +7,7 @@
   --line: rgb(5 5 5 / 12%);
   --shadow: rgb(5 5 5 / 10%);
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: var(--surface);
   color: var(--ink);
   font-family: 'Product Sans', 'Google Sans', system-ui, -apple-system, sans-serif;
@@ -242,6 +242,7 @@
   display: flex;
   width: max-content;
   animation: marquee-right 28s linear infinite;
+  will-change: transform;
 }
 
 .marquee:hover .marquee-track {
@@ -355,7 +356,7 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 2.25rem;
-  padding: 2.4rem 2.6rem 0;
+  padding: 2.4rem 2.6rem 2.1rem;
   border: 1px solid rgba(5, 5, 5, 0.1);
   border-radius: 1.05rem;
   background: #ffffff;
@@ -472,10 +473,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 1.25rem;
-  margin: 0 -2.6rem;
-  padding: 1.3rem 2.6rem 1.75rem;
-  background: rgba(255, 255, 255, 0.64);
-  border-top: 1px solid rgba(5, 5, 5, 0.1);
+  padding-top: 0.5rem;
 }
 
 .story-events {
@@ -828,7 +826,7 @@
   }
 
   .story-card {
-    padding: 1.5rem 1.5rem 0;
+    padding: 1.5rem;
     gap: 1.5rem;
   }
 
@@ -843,8 +841,7 @@
   }
 
   .story-footer {
-    margin: 0 -1.5rem;
-    padding: 1.1rem 1.5rem 1.35rem;
+    padding-top: 0.35rem;
   }
 
   .contact-section {

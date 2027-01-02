@@ -3,6 +3,7 @@
 import { useState, useMemo, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
+import { useLenis } from 'lenis/react';
 import { Maximize2, MapPin, Camera, ChevronDown, ChevronUp } from 'lucide-react';
 import { GalleryItem } from '@/data/gallery';
 import { distributeBalancedColumns } from '@/lib/galleryLayout';
@@ -29,6 +30,7 @@ function getServerColumnCountSnapshot(): 1 | 2 | 3 {
 }
 
 export function AllPhotosGallery({ photos, onSelectImage }: AllPhotosGalleryProps) {
+  const lenis = useLenis();
   const colCount = useSyncExternalStore(
     subscribeResize,
     getColumnCountSnapshot,
@@ -48,6 +50,10 @@ export function AllPhotosGallery({ photos, onSelectImage }: AllPhotosGalleryProp
 
   const handleShowLess = () => {
     setPagesShown(1);
+    if (lenis) {
+      lenis.scrollTo('#all-photos', { duration: 0.9 });
+      return;
+    }
     const el = document.getElementById('all-photos');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -130,7 +136,9 @@ export function AllPhotosGallery({ photos, onSelectImage }: AllPhotosGalleryProp
                             src={photo.imageUrl}
                             alt={photo.title}
                             fill
-                            quality={90}
+                            loading="lazy"
+                            decoding="async"
+                            quality={85}
                             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                             className="object-cover saturate-[1.06] contrast-[1.02] transition-transform duration-700 ease-out group-hover:scale-105"
                           />

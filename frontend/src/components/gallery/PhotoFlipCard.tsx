@@ -3,7 +3,7 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { motion, useAnimationControls, useReducedMotion } from 'framer-motion';
-import { Maximize2, RotateCw, RotateCcw, MapPin } from 'lucide-react';
+import { Maximize2, RotateCw, RotateCcw } from 'lucide-react';
 import { GalleryItem } from '@/data/gallery';
 
 const ACCENT_HEX: Record<GalleryItem['accentColor'], string> = {
@@ -32,6 +32,7 @@ interface PhotoFlipCardProps {
   hintPeek?: boolean;
   waitForIntro?: boolean;
   animateEnter?: boolean;
+  lazyInView?: boolean;
   enterDelay?: number;
   enterFrom?: { x?: number; y?: number; scale?: number; rotate?: number };
 }
@@ -65,6 +66,7 @@ function PhotoFlipCardBase({
   hintPeek = false,
   waitForIntro = false,
   animateEnter = false,
+  lazyInView = false,
   enterDelay = 0,
   enterFrom,
 }: PhotoFlipCardProps) {
@@ -279,12 +281,15 @@ function PhotoFlipCardBase({
   return (
     <motion.div
       initial={initialMotion}
-      animate={animateMotion}
+      animate={!lazyInView ? animateMotion : waitForIntro ? hiddenEntry : undefined}
+      whileInView={lazyInView && !waitForIntro ? visibleState : undefined}
+      viewport={lazyInView ? { once: true, amount: 0.08 } : undefined}
       transition={{
-        duration: shouldReduceMotion ? (compact ? 0.72 : 0.82) : compact ? 1.12 : 1.25,
+        duration: shouldReduceMotion ? (compact ? 0.72 : 0.82) : compact ? 0.95 : 1.05,
         delay: waitForIntro ? 0 : shouldReduceMotion ? Number((enterDelay * 0.8).toFixed(2)) : enterDelay,
         ease: [0.19, 1, 0.22, 1],
       }}
+      style={{ willChange: 'transform, opacity', backfaceVisibility: 'hidden' }}
       onMouseEnter={handleCardMouseEnter}
       onMouseLeave={handleCardMouseLeave}
       className={`relative flex flex-col w-full ${
@@ -336,6 +341,15 @@ function PhotoFlipCardBase({
                   alt={item.title}
                   fill
                   priority={priority}
+                  loading={priority ? 'eager' : 'lazy'}
+                  decoding="async"
+                  onLoad={
+                    priority
+                      ? (e) => {
+                          void e.currentTarget.decode?.().catch(() => {});
+                        }
+                      : undefined
+                  }
                   quality={quality}
                   sizes={sizes}
                   className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
@@ -432,17 +446,20 @@ function PhotoFlipCardBase({
                 : 'pointer-events-none shadow-[2px_3px_0px_rgba(5,5,5,0.14)]'
             }`}
           >
-            {/* Reuses identical front image URL cleanly with zero duplicate network download */}
+            {/* Reuses identical front image URL lazily only when card is hovered or flipped */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-              <Image
-                src={item.imageUrl}
-                alt=""
-                fill
-                loading="lazy"
-                quality={quality}
-                sizes={sizes}
-                className="object-cover grayscale contrast-125 scale-110 opacity-20"
-              />
+              {(isFlipped || isCardHovered) && (
+                <Image
+                  src={item.imageUrl}
+                  alt=""
+                  fill
+                  loading="lazy"
+                  decoding="async"
+                  quality={quality}
+                  sizes={sizes}
+                  className="object-cover grayscale contrast-125 scale-110 opacity-20"
+                />
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-[#09090B] via-[#09090B]/70 to-[#09090B]/60" />
             </div>
 
@@ -575,42 +592,8 @@ function PhotoFlipCardBase({
               </div>
             </div>
 
-            {/* Bottom Venue Meta + View Lightbox Action */}
-            <div className="relative z-20">
-              <div
-                className={`flex items-center justify-between gap-2 ${
-                  compact ? 'px-2.5 pb-2 pt-1 sm:px-3.5 sm:pb-2.5' : 'px-4 pb-3 pt-1'
-                }`}
-              >
-                {item.location ? (
-                  <p
-                    className={`inline-flex items-center gap-1 font-mono uppercase tracking-wider text-white/70 truncate ${
-                      compact ? 'text-[9px] sm:text-[10px]' : 'text-[10px]'
-                    }`}
-                  >
-                    <MapPin className="w-3 h-3 shrink-0" style={{ color: accentHex }} />
-                    <span className="truncate">{item.location}</span>
-                  </p>
-                ) : (
-                  <span />
-                )}
-
-                <button
-                  type="button"
-                  tabIndex={isFlipped ? 0 : -1}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onOpenLightbox(item);
-                  }}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded bg-white hover:opacity-90 text-[#050505] font-mono font-black uppercase tracking-wider shadow-[2px_2px_0px_#050505] transition-opacity cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                    compact ? 'text-[9px] sm:text-[10px]' : 'text-[10px]'
-                  }`}
-                >
-                  <Maximize2 className="w-2.5 h-2.5" />
-                  <span>View</span>
-                </button>
-              </div>
-            </div>
+            {/* Bottom Spacer for Vertical Balance */}
+            <div aria-hidden="true" className={compact ? 'h-3 sm:h-4' : 'h-6'} />
           </motion.div>
         </div>
       </div>

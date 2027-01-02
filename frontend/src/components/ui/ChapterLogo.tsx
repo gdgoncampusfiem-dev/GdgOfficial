@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { cn } from '@/utils/cn';
 
 interface ChapterLogoProps {
@@ -7,7 +8,7 @@ interface ChapterLogoProps {
   className?: string;
 }
 
-export function ChapterLogo({
+export const ChapterLogo = memo(function ChapterLogo({
   variant = 'light',
   className,
 }: ChapterLogoProps) {
@@ -72,4 +73,4 @@ export function ChapterLogo({
       </span>
     </span>
   );
-}
+});

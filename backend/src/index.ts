@@ -6,6 +6,10 @@ import dotenv from 'dotenv';
 import cors from 'cors';
 import mongoose from 'mongoose';
 import EventModel from '../models/events';
+import InquiryModel from '../models/inquiry';
+import GalleryPhotoModel from '../models/galleryPhoto';
+import TeamMemberModel from '../models/teamMember';
+import SiteConfigModel from '../models/siteConfig';
 
 dotenv.config();
 
@@ -38,7 +42,7 @@ app.use(
       }
       callback(null, false);
     },
-    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   })
 );
@@ -221,6 +225,18 @@ const isValidHttpUrl = (value: string): boolean => {
     return false;
   }
 };
+
+const isSafeMediaSrc = (value: string): boolean => {
+  if (!value || typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//') && trimmed.length <= 512) {
+    return true;
+  }
+  return isValidHttpUrl(trimmed);
+};
+
+const cleanStr = (val: unknown, maxLen = 500): string =>
+  typeof val === 'string' ? val.trim().slice(0, maxLen) : '';
 
 const isPrivateOrReservedIp = (ip: string): boolean => {
   const normalized = ip.toLowerCase();
@@ -501,10 +517,28 @@ app.get('/api/events/manage', ensureDb, requireCoreAuth, async (_req: Request, r
   }
 });
 
-// Core Team: add event URL (draft or published)
+// Core Team: scrape event metadata from a public URL without saving yet
+app.post('/api/scrape-event', requireCoreAuth, async (req: Request, res: Response) => {
+  const rawUrl = cleanStr(req.body?.url, 2048);
+  if (!rawUrl || !(await isSafePublicUrl(rawUrl))) {
+    res.status(400).json({ error: 'Please provide a valid public http(s) URL.' });
+    return;
+  }
+  const meta = await scrapeEventMetadata(rawUrl);
+  res.json(meta);
+});
+
+// Core Team: add event URL (draft or published, with optional manual overrides)
 app.post('/api/events', ensureDb, requireCoreAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const { url, status, date: bodyDate } = req.body ?? {};
+    const {
+      url,
+      status,
+      date: bodyDate,
+      title: bodyTitle,
+      description: bodyDescription,
+      image: bodyImage,
+    } = req.body ?? {};
     const trimmedUrl = typeof url === 'string' ? url.trim() : '';
 
     if (!trimmedUrl || !(await isSafePublicUrl(trimmedUrl))) {
@@ -529,14 +563,21 @@ app.post('/api/events', ensureDb, requireCoreAuth, async (req: AuthenticatedRequ
       return;
     }
 
-    const meta = await scrapeEventMetadata(trimmedUrl);
+    const needsScrape = !cleanStr(bodyTitle, 200);
+    const meta = needsScrape
+      ? await scrapeEventMetadata(trimmedUrl)
+      : { title: 'Untitled Event', image: '', description: '', date: '' };
+
+    const customImage = cleanStr(bodyImage, 2048);
+    const finalImage =
+      customImage && isSafeMediaSrc(customImage) ? customImage : meta.image;
     const finalDate = providedDate || meta.date;
 
     const created = await EventModel.create({
       url: trimmedUrl,
-      title: meta.title,
-      description: meta.description,
-      image: meta.image,
+      title: cleanStr(bodyTitle, 200) || meta.title,
+      description: cleanStr(bodyDescription, 1500) || meta.description,
+      image: finalImage,
       date: finalDate,
       status: eventStatus,
       addedBy: req.coreEmail || '',
@@ -551,6 +592,67 @@ app.post('/api/events', ensureDb, requireCoreAuth, async (req: AuthenticatedRequ
     }
     console.error('Failed to create event:', err);
     res.status(500).json({ error: 'Failed to save event.' });
+  }
+});
+
+// Core Team: update event fields cleanly
+app.patch('/api/events/:id', ensureDb, requireCoreAuth, async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    if (typeof id !== 'string' || !mongoose.Types.ObjectId.isValid(id)) {
+      res.status(400).json({ error: 'Invalid event ID.' });
+      return;
+    }
+
+    const existing = await EventModel.findById(id).lean();
+    if (!existing) {
+      res.status(404).json({ error: 'Event not found.' });
+      return;
+    }
+
+    const { url, title, description, image, date, status } = req.body ?? {};
+    const updates: Record<string, unknown> = {};
+
+    if (typeof url === 'string' && url.trim()) {
+      const trimmedUrl = url.trim();
+      if (!(await isSafePublicUrl(trimmedUrl))) {
+        res.status(400).json({ error: 'Please provide a valid public http(s) URL.' });
+        return;
+      }
+      updates.url = trimmedUrl;
+    }
+    if (typeof title === 'string') updates.title = cleanStr(title, 200) || 'Untitled Event';
+    if (typeof description === 'string') updates.description = cleanStr(description, 1500);
+    if (typeof image === 'string') {
+      const trimmedImg = image.trim();
+      if (trimmedImg && !isSafeMediaSrc(trimmedImg)) {
+        res.status(400).json({ error: 'Cover image must be a valid http(s) URL or local /images path.' });
+        return;
+      }
+      updates.image = trimmedImg;
+    }
+    if (typeof date === 'string') {
+      updates.date = extractDatePart(date) || cleanStr(date, 40);
+    }
+    if (status === 'draft' || status === 'published') {
+      const nextDate = typeof updates.date === 'string' ? updates.date : existing.date;
+      if (status === 'published' && !nextDate) {
+        res.status(400).json({ error: 'Event happening date is required before publishing.' });
+        return;
+      }
+      updates.status = status;
+    }
+
+    const updated = await EventModel.findByIdAndUpdate(id, updates, { new: true }).lean();
+    res.json({ event: updated });
+  } catch (err: unknown) {
+    const mongoErr = err as { code?: number };
+    if (mongoErr?.code === 11000) {
+      res.status(409).json({ error: 'Another event already uses that URL.' });
+      return;
+    }
+    console.error('Failed to update event:', err);
+    res.status(500).json({ error: 'Failed to update event.' });
   }
 });
 
@@ -618,6 +720,437 @@ app.delete('/api/events/:id', ensureDb, requireCoreAuth, async (req: Request, re
   } catch (err) {
     console.error('Failed to delete event:', err);
     res.status(500).json({ error: 'Failed to delete event.' });
+  }
+});
+
+// ── Sponsor Inquiries (Public submit -> Core Team manage) ────────────────────
+
+const INQUIRY_STATUSES = ['NEW', 'UNDER_REVIEW', 'CONTACTED', 'CONFIRMED', 'DECLINED'] as const;
+const inquirySubmitAttempts = new Map<string, { count: number; resetAt: number }>();
+
+app.post('/api/inquiries', ensureDb, async (req: Request, res: Response) => {
+  const ip = req.ip || 'unknown';
+  const now = Date.now();
+  const entry = inquirySubmitAttempts.get(ip);
+  if (entry && entry.resetAt > now && entry.count >= 12) {
+    res.status(429).json({ error: 'Too many submissions. Please try again later.' });
+    return;
+  }
+  if (!entry || entry.resetAt <= now) {
+    inquirySubmitAttempts.set(ip, { count: 1, resetAt: now + 15 * 60 * 1000 });
+  } else {
+    entry.count += 1;
+  }
+
+  try {
+    const organization = cleanStr(req.body?.organization, 160);
+    const organizationType = cleanStr(req.body?.organizationType, 80);
+    const email = cleanStr(req.body?.email, 254).toLowerCase();
+    const phone = cleanStr(req.body?.phone, 40);
+    const websiteRaw = cleanStr(req.body?.website, 512);
+    const referenceId =
+      cleanStr(req.body?.referenceId, 40) ||
+      `GDG-${Math.random().toString(36).slice(2, 6).toUpperCase()}${Date.now().toString().slice(-3)}`;
+
+    if (!organization || !organizationType || !email || !phone) {
+      res.status(400).json({ error: 'Organization name, type, email, and phone are required.' });
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      res.status(400).json({ error: 'Please provide a valid organization email.' });
+      return;
+    }
+    let safeWebsite = '';
+    if (websiteRaw) {
+      const normalized = /^https?:\/\//i.test(websiteRaw) ? websiteRaw : `https://${websiteRaw}`;
+      safeWebsite = isValidHttpUrl(normalized) ? normalized : '';
+    }
+
+    const created = await InquiryModel.create({
+      organization,
+      organizationType,
+      email,
+      phone,
+      website: safeWebsite,
+      referenceId,
+      status: 'NEW',
+    });
+
+    res.status(201).json({ inquiry: created, referenceId });
+  } catch (err) {
+    console.error('Failed to save inquiry:', err);
+    res.status(500).json({ error: 'Failed to record partnership inquiry.' });
+  }
+});
+
+app.get('/api/inquiries', ensureDb, requireCoreAuth, async (_req: Request, res: Response) => {
+  try {
+    const inquiries = await InquiryModel.find().sort({ createdAt: -1 }).limit(200).lean();
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.json({ inquiries });
+  } catch (err) {
+    console.error('Failed to fetch inquiries:', err);
+    res.status(500).json({ error: 'Failed to load sponsor inquiries.' });
+  }
+});
+
+app.patch('/api/inquiries/:id', ensureDb, requireCoreAuth, async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    if (typeof id !== 'string' || !mongoose.Types.ObjectId.isValid(id)) {
+      res.status(400).json({ error: 'Invalid inquiry ID.' });
+      return;
+    }
+
+    const updates: Record<string, unknown> = {};
+    const status = req.body?.status;
+    if (typeof status === 'string') {
+      if (!INQUIRY_STATUSES.includes(status as (typeof INQUIRY_STATUSES)[number])) {
+        res.status(400).json({ error: 'Invalid inquiry status.' });
+        return;
+      }
+      updates.status = status;
+    }
+    if (typeof req.body?.internalNote === 'string') {
+      updates.internalNote = cleanStr(req.body.internalNote, 1000);
+    }
+
+    const updated = await InquiryModel.findByIdAndUpdate(id, updates, { new: true }).lean();
+    if (!updated) {
+      res.status(404).json({ error: 'Inquiry not found.' });
+      return;
+    }
+    res.json({ inquiry: updated });
+  } catch (err) {
+    console.error('Failed to update inquiry:', err);
+    res.status(500).json({ error: 'Failed to update inquiry.' });
+  }
+});
+
+app.delete('/api/inquiries/:id', ensureDb, requireCoreAuth, async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    if (typeof id !== 'string' || !mongoose.Types.ObjectId.isValid(id)) {
+      res.status(400).json({ error: 'Invalid inquiry ID.' });
+      return;
+    }
+    const deleted = await InquiryModel.findByIdAndDelete(id).lean();
+    if (!deleted) {
+      res.status(404).json({ error: 'Inquiry not found.' });
+      return;
+    }
+    res.json({ message: 'Inquiry deleted.', id });
+  } catch (err) {
+    console.error('Failed to delete inquiry:', err);
+    res.status(500).json({ error: 'Failed to delete inquiry.' });
+  }
+});
+
+// ── Live Gallery Photos ──────────────────────────────────────────────────────
+
+const GALLERY_CATEGORIES = ['devfest', 'workshops', 'hackathons', 'community'] as const;
+const GALLERY_ASPECTS = ['aspect-[3/4]', 'aspect-[4/3]', 'aspect-[16/9]', 'aspect-square'] as const;
+const ACCENT_COLORS = ['blue', 'red', 'yellow', 'green'] as const;
+
+app.get('/api/gallery', ensureDb, async (_req: Request, res: Response) => {
+  try {
+    const photos = await GalleryPhotoModel.find()
+      .select('-addedBy -__v')
+      .sort({ createdAt: -1 })
+      .limit(200)
+      .lean();
+    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+    res.json({ photos });
+  } catch (err) {
+    console.error('Failed to load gallery photos:', err);
+    res.status(500).json({ error: 'Failed to load gallery photos.' });
+  }
+});
+
+app.post('/api/gallery', ensureDb, requireCoreAuth, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const title = cleanStr(req.body?.title, 180);
+    const subtitle = cleanStr(req.body?.subtitle, 500);
+    const date = cleanStr(req.body?.date, 40);
+    const eventName = cleanStr(req.body?.eventName, 140);
+    const imageUrl = cleanStr(req.body?.imageUrl, 2048);
+    const category = GALLERY_CATEGORIES.includes(req.body?.category)
+      ? req.body.category
+      : 'community';
+    const aspect = GALLERY_ASPECTS.includes(req.body?.aspect)
+      ? req.body.aspect
+      : 'aspect-[4/3]';
+    const accentColor = ACCENT_COLORS.includes(req.body?.accentColor)
+      ? req.body.accentColor
+      : 'blue';
+
+    if (!title || !isSafeMediaSrc(imageUrl)) {
+      res.status(400).json({ error: 'Photo title and a valid image URL or /images path are required.' });
+      return;
+    }
+
+    const created = await GalleryPhotoModel.create({
+      title,
+      subtitle,
+      date,
+      category,
+      imageUrl,
+      aspect,
+      accentColor,
+      eventName,
+      addedBy: req.coreEmail || '',
+    });
+
+    res.status(201).json({ photo: created });
+  } catch (err) {
+    console.error('Failed to add gallery photo:', err);
+    res.status(500).json({ error: 'Failed to save gallery photo.' });
+  }
+});
+
+app.patch('/api/gallery/:id', ensureDb, requireCoreAuth, async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    if (typeof id !== 'string' || !mongoose.Types.ObjectId.isValid(id)) {
+      res.status(400).json({ error: 'Invalid photo ID.' });
+      return;
+    }
+    const updates: Record<string, unknown> = {};
+    if (typeof req.body?.title === 'string') updates.title = cleanStr(req.body.title, 180);
+    if (typeof req.body?.subtitle === 'string') updates.subtitle = cleanStr(req.body.subtitle, 500);
+    if (typeof req.body?.date === 'string') updates.date = cleanStr(req.body.date, 40);
+    if (typeof req.body?.eventName === 'string') updates.eventName = cleanStr(req.body.eventName, 140);
+    if (GALLERY_CATEGORIES.includes(req.body?.category)) updates.category = req.body.category;
+    if (GALLERY_ASPECTS.includes(req.body?.aspect)) updates.aspect = req.body.aspect;
+    if (ACCENT_COLORS.includes(req.body?.accentColor)) updates.accentColor = req.body.accentColor;
+    if (typeof req.body?.imageUrl === 'string') {
+      const url = cleanStr(req.body.imageUrl, 2048);
+      if (!isSafeMediaSrc(url)) {
+        res.status(400).json({ error: 'Invalid image URL.' });
+        return;
+      }
+      updates.imageUrl = url;
+    }
+
+    const updated = await GalleryPhotoModel.findByIdAndUpdate(id, updates, { new: true }).lean();
+    if (!updated) {
+      res.status(404).json({ error: 'Photo not found.' });
+      return;
+    }
+    res.json({ photo: updated });
+  } catch (err) {
+    console.error('Failed to update gallery photo:', err);
+    res.status(500).json({ error: 'Failed to update gallery photo.' });
+  }
+});
+
+app.delete('/api/gallery/:id', ensureDb, requireCoreAuth, async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    if (typeof id !== 'string' || !mongoose.Types.ObjectId.isValid(id)) {
+      res.status(400).json({ error: 'Invalid photo ID.' });
+      return;
+    }
+    const deleted = await GalleryPhotoModel.findByIdAndDelete(id).lean();
+    if (!deleted) {
+      res.status(404).json({ error: 'Photo not found.' });
+      return;
+    }
+    res.json({ message: 'Photo deleted.', id });
+  } catch (err) {
+    console.error('Failed to delete gallery photo:', err);
+    res.status(500).json({ error: 'Failed to delete gallery photo.' });
+  }
+});
+
+// ── Live Team Roster ─────────────────────────────────────────────────────────
+
+const TEAM_ROLES = [
+  'Faculty Coordinator',
+  'Organizer',
+  'Tech',
+  'Graphics',
+  'PR & Outreach',
+  'Event Management',
+] as const;
+
+app.get('/api/team', ensureDb, async (_req: Request, res: Response) => {
+  try {
+    const members = await TeamMemberModel.find()
+      .select('-addedBy -__v')
+      .sort({ createdAt: -1 })
+      .limit(200)
+      .lean();
+    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+    res.json({ members });
+  } catch (err) {
+    console.error('Failed to load team members:', err);
+    res.status(500).json({ error: 'Failed to load team roster.' });
+  }
+});
+
+app.post('/api/team', ensureDb, requireCoreAuth, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const name = cleanStr(req.body?.name, 120);
+    const role = TEAM_ROLES.includes(req.body?.role) ? req.body.role : 'Tech';
+    const imageUrl = cleanStr(req.body?.imageUrl, 2048);
+    const instagramRaw = cleanStr(req.body?.instagramUrl, 512);
+    const linkedinRaw = cleanStr(req.body?.linkedinUrl, 512);
+    const githubRaw = cleanStr(req.body?.githubUrl, 512);
+    const intro = cleanStr(req.body?.intro, 500);
+    const accentColor = ACCENT_COLORS.includes(req.body?.accentColor)
+      ? req.body.accentColor
+      : 'blue';
+
+    if (!name || !isSafeMediaSrc(imageUrl)) {
+      res.status(400).json({ error: 'Member name and a valid portrait URL or /images path are required.' });
+      return;
+    }
+
+    const created = await TeamMemberModel.create({
+      name,
+      role,
+      imageUrl,
+      instagramUrl: instagramRaw && isValidHttpUrl(instagramRaw) ? instagramRaw : '',
+      linkedinUrl: linkedinRaw && isValidHttpUrl(linkedinRaw) ? linkedinRaw : '',
+      githubUrl: githubRaw && isValidHttpUrl(githubRaw) ? githubRaw : '',
+      intro,
+      accentColor,
+      addedBy: req.coreEmail || '',
+    });
+
+    res.status(201).json({ member: created });
+  } catch (err) {
+    console.error('Failed to create team member:', err);
+    res.status(500).json({ error: 'Failed to save team member.' });
+  }
+});
+
+app.patch('/api/team/:id', ensureDb, requireCoreAuth, async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    if (typeof id !== 'string' || !mongoose.Types.ObjectId.isValid(id)) {
+      res.status(400).json({ error: 'Invalid member ID.' });
+      return;
+    }
+    const updates: Record<string, unknown> = {};
+    if (typeof req.body?.name === 'string') updates.name = cleanStr(req.body.name, 120);
+    if (TEAM_ROLES.includes(req.body?.role)) updates.role = req.body.role;
+    if (typeof req.body?.intro === 'string') updates.intro = cleanStr(req.body.intro, 500);
+    if (ACCENT_COLORS.includes(req.body?.accentColor)) updates.accentColor = req.body.accentColor;
+    if (typeof req.body?.imageUrl === 'string') {
+      const url = cleanStr(req.body.imageUrl, 2048);
+      if (!isSafeMediaSrc(url)) {
+        res.status(400).json({ error: 'Invalid portrait URL.' });
+        return;
+      }
+      updates.imageUrl = url;
+    }
+    for (const key of ['instagramUrl', 'linkedinUrl', 'githubUrl'] as const) {
+      if (typeof req.body?.[key] === 'string') {
+        const val = cleanStr(req.body[key], 512);
+        updates[key] = val && isValidHttpUrl(val) ? val : '';
+      }
+    }
+
+    const updated = await TeamMemberModel.findByIdAndUpdate(id, updates, { new: true }).lean();
+    if (!updated) {
+      res.status(404).json({ error: 'Member not found.' });
+      return;
+    }
+    res.json({ member: updated });
+  } catch (err) {
+    console.error('Failed to update team member:', err);
+    res.status(500).json({ error: 'Failed to update team member.' });
+  }
+});
+
+app.delete('/api/team/:id', ensureDb, requireCoreAuth, async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    if (typeof id !== 'string' || !mongoose.Types.ObjectId.isValid(id)) {
+      res.status(400).json({ error: 'Invalid member ID.' });
+      return;
+    }
+    const deleted = await TeamMemberModel.findByIdAndDelete(id).lean();
+    if (!deleted) {
+      res.status(404).json({ error: 'Member not found.' });
+      return;
+    }
+    res.json({ message: 'Member deleted.', id });
+  } catch (err) {
+    console.error('Failed to delete team member:', err);
+    res.status(500).json({ error: 'Failed to delete team member.' });
+  }
+});
+
+// ── Site Config (Live Homepage Metrics & Domain Copy/Tags) ───────────────────
+
+app.get('/api/site-config', ensureDb, async (_req: Request, res: Response) => {
+  try {
+    const config = await SiteConfigModel.findOne({ key: 'chapter' })
+      .select('-updatedBy -__v')
+      .lean();
+    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+    res.json({
+      stats: config?.stats || [],
+      domains: config?.domains || [],
+    });
+  } catch (err) {
+    console.error('Failed to load site config:', err);
+    res.status(500).json({ error: 'Failed to load site configuration.' });
+  }
+});
+
+app.put('/api/site-config', ensureDb, requireCoreAuth, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const updateDoc: Record<string, unknown> = { updatedBy: req.coreEmail || '' };
+
+    if (Array.isArray(req.body?.stats)) {
+      updateDoc.stats = req.body.stats
+        .slice(0, 8)
+        .map((s: Record<string, unknown>) => ({
+          key: cleanStr(s?.key, 40) || 'metric',
+          label: cleanStr(s?.label, 80),
+          value: Math.max(0, Math.floor(Number(s?.value) || 0)),
+          suffix: cleanStr(s?.suffix, 10),
+          prefix: cleanStr(s?.prefix, 10),
+          verificationNote: cleanStr(s?.verificationNote, 300),
+        }))
+        .filter((s: { label: string }) => Boolean(s.label));
+    }
+
+    if (Array.isArray(req.body?.domains)) {
+      updateDoc.domains = req.body.domains
+        .slice(0, 10)
+        .map((d: Record<string, unknown>) => ({
+          id: cleanStr(d?.id, 40),
+          description: cleanStr(d?.description, 600),
+          technologies: Array.isArray(d?.technologies)
+            ? d.technologies
+                .slice(0, 12)
+                .map((t) => cleanStr(t, 50))
+                .filter(Boolean)
+            : [],
+        }))
+        .filter((d: { id: string }) => Boolean(d.id));
+    }
+
+    const updated = await SiteConfigModel.findOneAndUpdate(
+      { key: 'chapter' },
+      { $set: updateDoc },
+      { new: true, upsert: true }
+    )
+      .select('-updatedBy -__v')
+      .lean();
+
+    res.json({
+      stats: updated?.stats || [],
+      domains: updated?.domains || [],
+    });
+  } catch (err) {
+    console.error('Failed to update site config:', err);
+    res.status(500).json({ error: 'Failed to update site configuration.' });
   }
 });
 

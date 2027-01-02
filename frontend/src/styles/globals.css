@@ -299,16 +299,21 @@ p,
   animation: foil-shimmer 6s linear infinite;
 }
 
+[data-hero-visible="false"] .text-gdg-shimmer {
+  animation-play-state: paused;
+}
+
 /* Sponsor Marquee Animation */
 @keyframes sponsor-marquee {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-25%); }
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-25%, 0, 0); }
 }
 
 .animate-sponsor-marquee {
   display: flex;
   animation: sponsor-marquee 22s linear infinite;
   will-change: transform;
+  backface-visibility: hidden;
 }
 
 /* Community Voices Vertical & Horizontal Marquee */
@@ -360,6 +365,10 @@ p,
   animation: voices-marquee-right 34s linear infinite;
   will-change: transform;
   backface-visibility: hidden;
+}
+
+.voices-track-wrap {
+  contain: layout style;
 }
 
 @media (hover: hover) and (pointer: fine) {

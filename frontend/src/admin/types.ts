@@ -1,35 +1,76 @@
-import { GalleryItem, GalleryCategory } from '@/data/gallery';
-import { TeamMember, GoogleColor } from '@/data/team';
+import { GalleryItem } from '@/data/gallery';
+import { GoogleColor, TeamMember } from '@/data/team';
 
-export type AdminTab = 
-  | 'dashboard' 
-  | 'events' 
-  | 'gallery' 
-  | 'team' 
-  | 'domains' 
-  | 'inquiries' 
-  | 'stats' 
-  | 'announcements';
+export type AdminTab =
+  | 'dashboard'
+  | 'events'
+  | 'inquiries'
+  | 'gallery'
+  | 'team'
+  | 'domains'
+  | 'stats';
 
-export type EventStatus = 'Draft' | 'Scheduled' | 'Live' | 'Completed' | 'Cancelled';
+export type EventPublishStatus = 'draft' | 'published';
 
 export interface AdminEvent {
-  id: string;
-  slug: string;
+  _id: string;
+  url: string;
   title: string;
-  tagline: string;
-  category: 'devfest' | 'workshops' | 'hackathons' | 'community';
-  status: EventStatus;
-  date: string; // YYYY-MM-DD or formatted
-  time: string; // e.g. "10:00 AM - 05:00 PM"
-  location: string;
-  locationType: 'In-Person' | 'Virtual' | 'Hybrid';
-  registrationUrl: string;
-  capacity?: number;
-  accentColor: GoogleColor;
-  isFeatured: boolean;
-  coverImageUrl?: string;
   description: string;
+  image: string;
+  date: string;
+  status: EventPublishStatus;
+  addedBy?: string;
+  createdAt?: string;
+}
+
+export interface EventInput {
+  url: string;
+  title?: string;
+  description?: string;
+  image?: string;
+  date: string;
+  status: EventPublishStatus;
+}
+
+export type InquiryStatus =
+  | 'NEW'
+  | 'UNDER_REVIEW'
+  | 'CONTACTED'
+  | 'CONFIRMED'
+  | 'DECLINED';
+
+export interface AdminInquiry {
+  _id: string;
+  organization: string;
+  organizationType: string;
+  email: string;
+  phone: string;
+  website?: string;
+  referenceId: string;
+  status: InquiryStatus;
+  internalNote: string;
+  createdAt?: string;
+}
+
+export interface AdminGalleryPhoto extends GalleryItem {
+  isBuiltIn?: boolean;
+  createdAt?: string;
+}
+
+export interface AdminTeamMember extends TeamMember {
+  accentColor: GoogleColor;
+  isBuiltIn?: boolean;
+  createdAt?: string;
+}
+
+export interface AdminStat {
+  key: string;
+  label: string;
+  value: number;
+  suffix: string;
+  prefix: string;
+  verificationNote: string;
 }
 
 export interface AdminDomain {
@@ -41,46 +82,9 @@ export interface AdminDomain {
   technologies: string[];
   accentColor: string;
   bgColor: string;
-  leadName?: string;
 }
 
-export type InquiryStatus = 'NEW' | 'UNDER_REVIEW' | 'CONTACTED' | 'CONFIRMED' | 'DECLINED';
-
-export interface AdminInquiry {
-  id: string;
-  companyName: string;
-  contactName: string;
-  email: string;
-  phone?: string;
-  tierInterest: string;
-  budgetRange?: string;
+export interface ToastState {
   message: string;
-  status: InquiryStatus;
-  internalNote?: string;
-  date: string;
-}
-
-export interface AdminStat {
-  id: string;
-  key: string;
-  label: string;
-  value: string;
-  verificationNote: string;
-}
-
-export interface AdminAnnouncement {
-  isActive: boolean;
-  message: string;
-  ctaText: string;
-  ctaUrl: string;
-  type: 'info' | 'highlight' | 'urgent';
-  updatedAt: string;
-}
-
-export interface ActivityItem {
-  id: string;
-  action: 'create' | 'update' | 'delete' | 'publish';
-  entity: 'Event' | 'Photo' | 'Team Member' | 'Domain' | 'Inquiry' | 'Metric' | 'Announcement';
-  title: string;
-  timestamp: string;
+  tone: 'success' | 'error';
 }

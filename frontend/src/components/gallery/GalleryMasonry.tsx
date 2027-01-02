@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useRef, useEffect, useCallback, useSyncExternalStore, type RefObject } from 'react';
 import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { useLenis } from 'lenis/react';
 
 const EDITORIAL_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 import { GalleryItem, EVENT_GALLERIES, EventGallery } from '@/data/gallery';
@@ -117,6 +118,7 @@ export function GalleryMasonry({
 }: GalleryCollageProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const desktopGridRef = useRef<HTMLDivElement>(null);
+  const lenis = useLenis();
   const mobileInputRef = useRef<HTMLInputElement>(null);
   const desktopInputRef = useRef<HTMLInputElement>(null);
 
@@ -604,7 +606,10 @@ export function GalleryMasonry({
     cascadeIndex = 0
   ) => {
     if (!item) return null;
-    const enterDelay = Math.max(0.08, 0.36 - entryLeadOffset) + Math.min(cascadeIndex % 8, 6) * 0.16;
+    const isBelowFold = !priority && cascadeIndex >= 6;
+    const enterDelay = isBelowFold
+      ? Math.min(cascadeIndex % 4, 3) * 0.06
+      : Math.max(0.04, 0.24 - entryLeadOffset) + Math.min(cascadeIndex, 5) * 0.08;
     const isEven = cascadeIndex % 2 === 0;
     const flyFrom =
       cascadeIndex === 0 && mobileVisibleItems.length === 1
@@ -623,7 +628,7 @@ export function GalleryMasonry({
         onOpenLightbox={handleOpenLightboxFromCard}
         sizes="(max-width: 640px) 60vw, 48vw"
         priority={priority}
-        quality={95}
+        quality={85}
         cardRoundedClass="rounded-xl"
         aspectClass={frameClass}
         className={growLast ? 'grow' : ''}
@@ -631,6 +636,7 @@ export function GalleryMasonry({
         hintPeek={hintPeek}
         waitForIntro={waitingForIntro}
         animateEnter={shouldAnimateCards}
+        lazyInView={isBelowFold}
         enterDelay={enterDelay}
         enterFrom={flyFrom}
       />
@@ -643,9 +649,12 @@ export function GalleryMasonry({
     sizes: string,
     className = '',
     aspectClass = 'h-full',
-    cascadeIndex = 0
+    cascadeIndex = 0,
+    lazyInView = false
   ) => {
-    const enterDelay = Math.max(0.10, 0.40 - entryLeadOffset) + Math.min(cascadeIndex % 8, 6) * 0.18;
+    const enterDelay = lazyInView
+      ? Math.min(cascadeIndex % 4, 3) * 0.06
+      : Math.max(0.06, 0.32 - entryLeadOffset) + Math.min(cascadeIndex % 8, 6) * 0.1;
     const isEven = cascadeIndex % 2 === 0;
     const flyFrom = {
       x: isEven ? -78 : 78,
@@ -665,11 +674,13 @@ export function GalleryMasonry({
         onHoverEnd={handleHoverEnd}
         onOpenLightbox={handleOpenLightboxFromCard}
         sizes={sizes}
-        quality={95}
+        priority={!lazyInView}
+        quality={85}
         className={className}
         aspectClass={aspectClass}
         waitForIntro={waitingForIntro}
         animateEnter={shouldAnimateCards}
+        lazyInView={lazyInView}
         enterDelay={enterDelay}
         enterFrom={flyFrom}
       />
@@ -838,6 +849,7 @@ export function GalleryMasonry({
           MOBILE & TABLET VIEW (lg:hidden)
           2-column masonry with full-color high-res photos
          ========================================================================= */}
+      {(!isMounted || !isDesktopView) && (
       <div className="lg:hidden">
         {/* Top Heading & Search Bar */}
         <motion.div
@@ -982,7 +994,7 @@ export function GalleryMasonry({
                       photo,
                       `mob-grid-${photo.id}`,
                       pairFallbackAspect,
-                      itemPos <= 1,
+                      (mobileUseLead ? itemIdx + 1 : itemIdx) < 6,
                       isLastInCol,
                       !mobileUseLead && itemIdx === 0,
                       mobileUseLead ? itemIdx + 1 : itemIdx
@@ -1000,7 +1012,11 @@ export function GalleryMasonry({
                 onExpandMore={() => setMobilePagesShown((prev) => prev + 1)}
                 onCollapse={() => {
                   setMobilePagesShown(1);
-                  containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  if (lenis && containerRef.current) {
+                    lenis.scrollTo(containerRef.current, { duration: 0.9 });
+                  } else {
+                    containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }
                 }}
                 onSelectPhoto={(photo) => onSelectImage(photo, effectiveItems)}
               />
@@ -1008,11 +1024,13 @@ export function GalleryMasonry({
           </div>
         ) : null}
       </div>
+      )}
 
       {/* =========================================================================
           DESKTOP VIEW (hidden lg:block)
           Adaptive across all result counts (0 compact, 1-7 bento, 8+ signature jigsaw)
          ========================================================================= */}
+      {(!isMounted || isDesktopView) && (
       <div className="hidden lg:block">
         <div className={desktopLayoutMode === 'jigsaw' ? 'relative w-full aspect-[1400/966]' : 'relative w-full'}>
           {/* --- PERSISTENT TITLE & SEARCH BAR (glides smoothly center <-> top without unmounting input) --- */}
@@ -1172,6 +1190,8 @@ export function GalleryMasonry({
                     width: cfg.width,
                     height: cfg.height,
                     y: shouldReduceMotion ? 0 : cfg.y,
+                    willChange: shouldReduceMotion ? undefined : 'transform',
+                    backfaceVisibility: 'hidden',
                   }}
                   className={`absolute pointer-events-auto ${activeFlippedId === itm.id ? 'z-30' : 'z-10'}`}
                 >
@@ -1187,12 +1207,12 @@ export function GalleryMasonry({
                     onOpenLightbox={handleOpenLightboxFromCard}
                     sizes="(min-width: 1280px) 38vw, 48vw"
                     priority={cfg.priority}
-                    quality={95}
+                    quality={85}
                     className="h-full"
                     aspectClass="h-full"
                     waitForIntro={waitingForIntro}
                     animateEnter={shouldAnimateCards}
-                    enterDelay={Math.max(0.06, cfg.delay - entryLeadOffset)}
+                    enterDelay={Math.max(0.04, cfg.delay - 0.3)}
                     enterFrom={cfg.from}
                   />
                 </motion.div>
@@ -1216,7 +1236,7 @@ export function GalleryMasonry({
                       {colItems.map(({ item: photo, index: itemIdx }, itemPos) => {
                         const isLastInCol = itemPos === colItems.length - 1;
                         const aspectClass = getEditorialGridAspect(photo.aspect);
-                        const enterDelay = Math.max(0.16, 0.58 - entryLeadOffset) + Math.min(itemIdx % 8, 6) * 0.16;
+                        const enterDelay = Math.min(itemIdx % 4, 3) * 0.06;
                         const isEven = itemIdx % 2 === 0;
                         return (
                           <PhotoFlipCard
@@ -1230,11 +1250,12 @@ export function GalleryMasonry({
                             onHoverEnd={handleHoverEnd}
                             onOpenLightbox={handleOpenLightboxFromCard}
                             sizes="(min-width: 1280px) 32vw, 42vw"
-                            quality={95}
+                            quality={85}
                             aspectClass={aspectClass}
                             className={isLastInCol ? 'grow' : ''}
                             waitForIntro={waitingForIntro}
                             animateEnter={shouldAnimateCards}
+                            lazyInView
                             enterDelay={enterDelay}
                             enterFrom={{ x: isEven ? -78 : 78, y: 64, scale: 0.66, rotate: isEven ? -7 : 7 }}
                           />
@@ -1260,7 +1281,11 @@ export function GalleryMasonry({
                         type="button"
                         onClick={() => {
                           setDesktopPagesShown(1);
-                          desktopGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                          if (lenis && desktopGridRef.current) {
+                            lenis.scrollTo(desktopGridRef.current, { duration: 0.9 });
+                          } else {
+                            desktopGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                          }
                         }}
                         className="px-5 py-2.5 rounded-full border-[1.5px] border-[#050505] bg-white text-[#050505] font-mono text-xs font-bold uppercase tracking-wider shadow-[3px_3px_0px_#050505] hover:bg-[#050505] hover:text-[#F3F0E8] hover:shadow-[4px_4px_0px_#4285F4] hover:-translate-x-[1px] hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#050505] transition-all cursor-pointer inline-flex items-center gap-2"
                       >
@@ -1275,6 +1300,7 @@ export function GalleryMasonry({
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

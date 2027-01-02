@@ -1,181 +1,270 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
-import { TeamMember, GoogleColor } from '@/data/team';
+import { GoogleColor, TeamMember } from '@/data/team';
+import { useAdmin } from '../AdminContext';
 
 interface TeamModalProps {
   isOpen: boolean;
-  memberToEdit?: TeamMember | null;
-  onSave: (member: Omit<TeamMember, 'id'>) => void;
+  memberToEdit: TeamMember | null;
   onClose: () => void;
 }
 
-export function TeamModal({
-  isOpen,
-  memberToEdit,
-  onSave,
-  onClose
-}: TeamModalProps) {
+const ROLE_OPTIONS = [
+  'Organizer',
+  'Tech',
+  'Graphics',
+  'PR & Outreach',
+  'Event Management',
+  'Faculty Coordinator',
+] as const;
+
+export function TeamModal({ isOpen, memberToEdit, onClose }: TeamModalProps) {
+  const { createTeamMember, updateTeamMember } = useAdmin();
+
   const [name, setName] = useState('');
-  const [role, setRole] = useState('Core Team');
-  const [domain, setDomain] = useState('Web Dev');
+  const [role, setRole] = useState<string>('Tech');
   const [imageUrl, setImageUrl] = useState('');
   const [linkedinUrl, setLinkedinUrl] = useState('');
   const [githubUrl, setGithubUrl] = useState('');
+  const [instagramUrl, setInstagramUrl] = useState('');
   const [intro, setIntro] = useState('');
   const [accentColor, setAccentColor] = useState<GoogleColor>('blue');
+  const [saving, setSaving] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
+    if (!isOpen) return;
+    setErrorMsg('');
     if (memberToEdit) {
-      setName(memberToEdit.name);
-      setRole(memberToEdit.role);
-      setDomain(memberToEdit.domain || 'Leadership');
-      setImageUrl(memberToEdit.imageUrl);
+      setName(memberToEdit.name || '');
+      setRole(memberToEdit.role || 'Tech');
+      setImageUrl(memberToEdit.imageUrl || '');
       setLinkedinUrl(memberToEdit.linkedinUrl || '');
       setGithubUrl(memberToEdit.githubUrl || '');
+      setInstagramUrl(memberToEdit.instagramUrl || '');
       setIntro(memberToEdit.intro || '');
-      setAccentColor(memberToEdit.accentColor);
+      setAccentColor(memberToEdit.accentColor || 'blue');
     } else {
       setName('');
-      setRole('Core Team');
-      setDomain('Web Dev');
-      setImageUrl('https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&q=80');
+      setRole('Tech');
+      setImageUrl('');
       setLinkedinUrl('');
       setGithubUrl('');
-      setIntro('Passionate about building community tools and learning tech.');
+      setInstagramUrl('');
+      setIntro('');
       setAccentColor('blue');
     }
   }, [memberToEdit, isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
-
-    onSave({
-      name,
-      role,
-      domain,
-      imageUrl,
-      linkedinUrl,
-      githubUrl,
-      intro,
-      accentColor
-    });
-    onClose();
+    if (saving) return;
+    setErrorMsg('');
+    setSaving(true);
+    try {
+      const payload: Omit<TeamMember, 'id'> = {
+        name: name.trim(),
+        role,
+        imageUrl: imageUrl.trim(),
+        linkedinUrl: linkedinUrl.trim() || undefined,
+        githubUrl: githubUrl.trim() || undefined,
+        instagramUrl: instagramUrl.trim() || undefined,
+        intro: intro.trim() || undefined,
+        accentColor,
+      };
+      if (memberToEdit) {
+        await updateTeamMember(memberToEdit.id, payload);
+      } else {
+        await createTeamMember(payload);
+      }
+      onClose();
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Failed to save member.',
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px] overflow-y-auto">
-      <div 
-        className="relative w-full max-w-md bg-white border border-gray-200 rounded-xl p-6 text-gray-900 shadow-xl space-y-4 my-6 max-h-[90vh] overflow-y-auto"
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#050505]/60 backdrop-blur-sm overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="admin-team-modal-title"
+      onClick={onClose}
+    >
+      <div
+        className="relative w-full max-w-lg bg-[#FAF9F5] border-[1.5px] border-[#050505] rounded-2xl p-6 text-[#050505] shadow-[6px_6px_0px_#050505] my-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-gray-900 uppercase font-sans">
-            {memberToEdit ? 'Edit Member' : 'Add Member'}
-          </h2>
-          <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-700">
+        <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-[#050505]/15">
+          <h3
+            id="admin-team-modal-title"
+            className="font-bold text-lg tracking-tight font-sans text-[#050505]"
+          >
+            {memberToEdit ? 'Edit Team Member' : 'Add Team Member'}
+          </h3>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close member modal"
+            className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full border border-[#050505]/20 hover:bg-black/5 cursor-pointer"
+          >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3 font-sans">
-          <div>
-            <label className="block text-xs uppercase text-gray-600 mb-1 font-sans">Full Name *</label>
-            <input
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Sarthak Sen"
-              className="w-full bg-white border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-black font-sans"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs uppercase text-gray-600 mb-1 font-sans">Role *</label>
+              <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-[#575550] mb-1.5">
+                Full Name *
+              </label>
               <input
                 type="text"
                 required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Ananya Sen"
+                className="w-full bg-white border-[1.5px] border-[#050505] rounded-xl px-3.5 py-2 text-xs text-[#050505] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-[#575550] mb-1.5">
+                Team / Role Section *
+              </label>
+              <select
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                placeholder="Organizer / Core Team"
-                className="w-full bg-white border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-black font-sans"
-              />
-            </div>
-            <div>
-              <label className="block text-xs uppercase text-gray-600 mb-1 font-sans">Domain</label>
-              <input
-                type="text"
-                value={domain}
-                onChange={(e) => setDomain(e.target.value)}
-                placeholder="Web / AI / Design"
-                className="w-full bg-white border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-black font-sans"
-              />
+                className="w-full bg-white border-[1.5px] border-[#050505] rounded-xl px-3 py-2 text-xs font-bold text-[#050505] focus:outline-none"
+              >
+                {ROLE_OPTIONS.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs uppercase text-gray-600 mb-1 font-sans">Profile Photo URL</label>
-            <input
-              type="url"
-              required
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="https://..."
-              className="w-full bg-white border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs text-gray-900 font-sans focus:outline-none focus:border-black"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="block text-xs uppercase text-gray-600 mb-1 font-sans">LinkedIn URL</label>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="sm:col-span-2">
+              <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-[#575550] mb-1.5">
+                Portrait URL or /images Path *
+              </label>
               <input
                 type="text"
+                required
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
+                placeholder="https://... or /images/core-team/..."
+                className="w-full bg-white border-[1.5px] border-[#050505] rounded-xl px-3.5 py-2 text-xs text-[#050505] focus:outline-none font-mono"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-[#575550] mb-1.5">
+                Accent
+              </label>
+              <select
+                value={accentColor}
+                onChange={(e) => setAccentColor(e.target.value as GoogleColor)}
+                className="w-full bg-white border-[1.5px] border-[#050505] rounded-xl px-3 py-2 text-xs font-bold text-[#050505] focus:outline-none"
+              >
+                <option value="blue">Blue</option>
+                <option value="red">Red</option>
+                <option value="yellow">Yellow</option>
+                <option value="green">Green</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-[#575550] mb-1">
+                LinkedIn
+              </label>
+              <input
+                type="url"
                 value={linkedinUrl}
                 onChange={(e) => setLinkedinUrl(e.target.value)}
-                placeholder="https://linkedin.com/..."
-                className="w-full bg-white border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs text-gray-900 font-sans focus:outline-none focus:border-black"
+                placeholder="https://linkedin.com/in/..."
+                className="w-full bg-white border-[1.5px] border-[#050505] rounded-xl px-2.5 py-1.5 text-xs text-[#050505] focus:outline-none font-mono"
               />
             </div>
             <div>
-              <label className="block text-xs uppercase text-gray-600 mb-1 font-sans">GitHub URL</label>
+              <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-[#575550] mb-1">
+                GitHub
+              </label>
               <input
-                type="text"
+                type="url"
                 value={githubUrl}
                 onChange={(e) => setGithubUrl(e.target.value)}
                 placeholder="https://github.com/..."
-                className="w-full bg-white border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs text-gray-900 font-sans focus:outline-none focus:border-black"
+                className="w-full bg-white border-[1.5px] border-[#050505] rounded-xl px-2.5 py-1.5 text-xs text-[#050505] focus:outline-none font-mono"
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-[#575550] mb-1">
+                Instagram
+              </label>
+              <input
+                type="url"
+                value={instagramUrl}
+                onChange={(e) => setInstagramUrl(e.target.value)}
+                placeholder="https://instagram.com/..."
+                className="w-full bg-white border-[1.5px] border-[#050505] rounded-xl px-2.5 py-1.5 text-xs text-[#050505] focus:outline-none font-mono"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs uppercase text-gray-600 mb-1 font-sans">Bio / Statement</label>
+            <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-[#575550] mb-1.5">
+              Bio / Intro (Card Back)
+            </label>
             <textarea
               rows={2}
               value={intro}
               onChange={(e) => setIntro(e.target.value)}
-              placeholder="Member focus or interests..."
-              className="w-full bg-white border border-gray-300 rounded-lg p-2 text-xs text-gray-900 focus:outline-none focus:border-black font-sans"
+              placeholder="Short focus or community bio..."
+              className="w-full bg-white border-[1.5px] border-[#050505] rounded-xl p-3 text-xs text-[#050505] focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-150 font-sans">
+          {errorMsg && (
+            <p role="alert" className="text-xs font-bold text-[#EA4335]">
+              {errorMsg}
+            </p>
+          )}
+
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#050505]/15">
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1.5 text-xs text-gray-600 hover:text-black rounded-lg border border-gray-200 hover:bg-gray-50 font-sans"
+              className="px-4 py-2 rounded-full border-[1.5px] border-[#050505] bg-white text-xs font-mono font-bold uppercase tracking-wider text-[#050505] hover:bg-black/5 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 text-xs text-white bg-black hover:bg-gray-800 rounded-lg font-sans font-medium shadow-sm"
+              disabled={saving}
+              className="px-5 py-2 rounded-full border-[1.5px] border-[#050505] bg-[#050505] text-[#F3F0E8] text-xs font-mono font-bold uppercase tracking-wider shadow-[3px_3px_0px_#4285F4] disabled:opacity-50 cursor-pointer"
             >
-              {memberToEdit ? 'Save Changes' : 'Add Member'}
+              {saving ? 'Saving…' : memberToEdit ? 'Save Member' : 'Add Member'}
             </button>
           </div>
         </form>

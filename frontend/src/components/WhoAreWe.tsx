@@ -1,4 +1,4 @@
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { useRef } from 'react';
 import Image from 'next/image';
 
@@ -22,6 +22,7 @@ export const WHO_ARE_WE_DESC_WEIGHT = 300;
 
 export function WhoAreWe() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const shouldReduceMotion = useReducedMotion() ?? false;
 
   const paragraphText = "We are a collective of engineers, designers, and visionaries dedicated to building a culture where technology meets empathy—bridging raw talent with world-class engineering to shape what comes next in Kolkata and beyond.";
 
@@ -77,7 +78,11 @@ export function WhoAreWe() {
         <div className="lg:col-span-6 w-full flex justify-center lg:justify-end relative">
           <div className="w-full max-w-lg grid grid-cols-2 gap-4 lg:gap-5">
             <motion.div
-              style={{ y: y1 }}
+              style={{
+                y: shouldReduceMotion ? 0 : y1,
+                willChange: shouldReduceMotion ? undefined : 'transform',
+                backfaceVisibility: 'hidden',
+              }}
               className="col-span-2 aspect-[21/9] sm:aspect-[2/1] relative overflow-hidden rounded-xl bg-black/5 shadow-xs"
             >
               <Image
@@ -91,7 +96,11 @@ export function WhoAreWe() {
             </motion.div>
 
             <motion.div
-              style={{ y: y2 }}
+              style={{
+                y: shouldReduceMotion ? 0 : y2,
+                willChange: shouldReduceMotion ? undefined : 'transform',
+                backfaceVisibility: 'hidden',
+              }}
               className="col-span-1 aspect-square sm:aspect-[4/3] relative overflow-hidden rounded-xl bg-black/5 shadow-xs"
             >
               <Image
@@ -105,7 +114,11 @@ export function WhoAreWe() {
             </motion.div>
 
             <motion.div
-              style={{ y: y3 }}
+              style={{
+                y: shouldReduceMotion ? 0 : y3,
+                willChange: shouldReduceMotion ? undefined : 'transform',
+                backfaceVisibility: 'hidden',
+              }}
               className="col-span-1 aspect-square sm:aspect-[4/3] relative overflow-hidden rounded-xl bg-black/5 shadow-xs"
             >
               <Image

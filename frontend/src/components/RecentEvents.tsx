@@ -112,10 +112,12 @@ const EventCardBody = memo(function EventCardBody({ event }: { event: EventCardD
           <img
             src={event.posterUrl || FALLBACK_IMG}
             alt={`${event.title} poster`}
+            loading="lazy"
+            decoding="async"
             onError={(e) => {
               e.currentTarget.src = FALLBACK_IMG;
             }}
-            className="w-full h-full object-cover filter contrast-[1.05] transition-transform duration-700 group-hover:scale-105"
+            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
           />
         </div>
 
@@ -330,7 +332,7 @@ export function RecentEvents() {
                 ease: [0.16, 1, 0.3, 1],
               }}
               whileHover={{ y: -6 }}
-              className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl ${event.pastelBg} p-4 sm:p-5 lg:p-6 shadow-[0_8px_30px_-6px_rgba(16,24,40,0.08),0_2px_8px_-2px_rgba(16,24,40,0.04)] transition-all duration-500 hover:shadow-[0_24px_45px_-8px_rgba(16,24,40,0.14),0_8px_20px_-4px_rgba(16,24,40,0.06)]`}
+              className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl ${event.pastelBg} p-4 sm:p-5 lg:p-6 shadow-[0_8px_30px_-6px_rgba(16,24,40,0.08),0_2px_8px_-2px_rgba(16,24,40,0.04)] transition-[transform,box-shadow] duration-300 ease-out hover:shadow-[0_24px_45px_-8px_rgba(16,24,40,0.14),0_8px_20px_-4px_rgba(16,24,40,0.06)]`}
             >
               <EventCardBody event={event} />
             </motion.article>
@@ -371,6 +373,8 @@ export function RecentEvents() {
                 style={{
                   animation: `sponsor-marquee ${Math.max(18, mobileMarquee.length * 14)}s linear infinite`,
                   willChange: 'transform',
+                  backfaceVisibility: 'hidden',
+                  transform: 'translate3d(0, 0, 0)',
                 }}
               >
                 {marqueeTrack.map((event, idx) => (

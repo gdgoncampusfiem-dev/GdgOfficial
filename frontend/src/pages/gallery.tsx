@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { Navbar } from '@/components/navigation/Navbar';
 import { SeoHead } from '@/components/seo/SeoHead';
@@ -14,12 +14,21 @@ import { GalleryMasonry } from '@/components/gallery/GalleryMasonry';
 import { GalleryIntroOverlay } from '@/components/gallery/GalleryIntroOverlay';
 import { EVENT_GALLERIES, GALLERY_ITEMS, GalleryItem } from '@/data/gallery';
 
+const API_BASE = (
+  process.env.NEXT_PUBLIC_API_URL || 'https://gdgocfiem.onrender.com'
+).replace(/\/$/, '');
+
 const GalleryLightbox = dynamic(
   () => import('@/components/gallery/GalleryLightbox').then((m) => m.GalleryLightbox),
   { ssr: false },
 );
 
 export default function GalleryPage() {
+  const [livePhotos, setLivePhotos] = useState<GalleryItem[]>([]);
+  const allItems = useMemo(
+    () => (livePhotos.length > 0 ? [...livePhotos, ...GALLERY_ITEMS] : GALLERY_ITEMS),
+    [livePhotos],
+  );
   const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
   const [lightboxList, setLightboxList] = useState<GalleryItem[]>(GALLERY_ITEMS);
   const [selectedEventId, setSelectedEventId] = useState<string>('all');
@@ -27,6 +36,41 @@ export default function GalleryPage() {
   const [cameraLanded, setCameraLanded] = useState(false);
   const mobileCameraRef = useRef<HTMLSpanElement | null>(null);
   const desktopCameraRef = useRef<HTMLSpanElement | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+    fetch(`${API_BASE}/api/gallery`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.photos)) {
+          const mapped: GalleryItem[] = data.photos.map(
+            (p: Record<string, unknown>, idx: number) => ({
+              id: String(p._id || `db-photo-${idx}`),
+              title: String(p.title || 'Community Highlight'),
+              subtitle: String(p.subtitle || ''),
+              date: String(p.date || ''),
+              category:
+                (p.category as GalleryItem['category']) || 'community',
+              imageUrl: String(p.imageUrl || ''),
+              aspect:
+                (p.aspect as GalleryItem['aspect']) || 'aspect-[4/3]',
+              accentColor:
+                (p.accentColor as GalleryItem['accentColor']) || 'blue',
+              eventName: String(p.eventName || ''),
+            }),
+          );
+          setLivePhotos(mapped.filter((p) => Boolean(p.imageUrl)));
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => window.clearTimeout(timer));
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, []);
 
   const handleCameraArrive = useCallback(() => {
     setCameraLanded(true);
@@ -93,7 +137,7 @@ export default function GalleryPage() {
         structuredData={galleryStructuredData}
       />
 
-      <main className="relative min-h-screen bg-[#F3F0E8] font-sans selection:bg-[#050505] selection:text-[#F3F0E8] overflow-x-hidden">
+      <main className="relative min-h-screen bg-[#F3F0E8] font-sans selection:bg-[#050505] selection:text-[#F3F0E8] overflow-x-clip">
         {/* Architectural Background Grid Texture */}
         <div
           className="fixed inset-0 pointer-events-none z-0 opacity-[0.04]"
@@ -125,7 +169,7 @@ export default function GalleryPage() {
            ========================================================================= */}
         <div className="relative z-10 pt-24 md:pt-36">
           <GalleryMasonry
-            items={GALLERY_ITEMS}
+            items={allItems}
             selectedEventId={selectedEventId}
             onSelectEvent={setSelectedEventId}
             introComplete={introComplete}
@@ -133,7 +177,7 @@ export default function GalleryPage() {
             mobileCameraRef={mobileCameraRef}
             desktopCameraRef={desktopCameraRef}
             onSelectImage={(item, currentPhotos) => {
-              setLightboxList(currentPhotos && currentPhotos.length > 0 ? currentPhotos : GALLERY_ITEMS);
+              setLightboxList(currentPhotos && currentPhotos.length > 0 ? currentPhotos : allItems);
               setSelectedItem(item);
             }}
           />

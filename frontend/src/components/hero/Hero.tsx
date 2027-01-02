@@ -1,12 +1,29 @@
 'use client';
 
+import { useRef } from 'react';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
+import { useLenis } from 'lenis/react';
 import { Button } from '@/components/ui/Button';
 
 export function Hero() {
+  const heroRef = useRef<HTMLElement>(null);
+  const isHeroVisible = useInView(heroRef, { amount: 0.05 });
+  const lenis = useLenis();
+
+  const handleJoinClick = () => {
+    if (lenis) {
+      lenis.scrollTo('#about', { duration: 1.1 });
+      return;
+    }
+    document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
+  };
   return (
-    <section className="relative w-full h-[100svh] md:h-screen bg-[#050505] overflow-hidden">
+    <section
+      ref={heroRef}
+      data-hero-visible={isHeroVisible ? 'true' : 'false'}
+      className="relative w-full h-[100svh] md:h-screen bg-[#050505] overflow-hidden"
+    >
       {/* Premium Hero Typography Treatment */}
       <div 
         className="absolute inset-0 z-20 flex flex-col justify-center items-start pointer-events-none select-none px-6 md:px-12 lg:px-24 mt-[-5vh]"
@@ -104,13 +121,7 @@ export function Hero() {
           className="mt-[25px] md:mt-[41px] pointer-events-auto"
           style={{ willChange: 'transform, opacity' }}
         >
-          <Button
-            onClick={() =>
-              document
-                .getElementById('about')
-                ?.scrollIntoView({ behavior: 'smooth' })
-            }
-          >
+          <Button onClick={handleJoinClick}>
             Join Our Community
           </Button>
         </motion.div>
@@ -131,8 +142,10 @@ export function Hero() {
           height={2304}
           priority
           quality={85}
+          decoding="async"
           sizes="(max-width: 768px) 240vw, 100vw"
           className="w-full max-w-[2400px] min-w-[240vw] md:min-w-[1000px] h-auto object-bottom pointer-events-none translate-y-[15%] opacity-60"
+          style={{ willChange: 'transform', backfaceVisibility: 'hidden' }}
         />
       </motion.div>
     </section>

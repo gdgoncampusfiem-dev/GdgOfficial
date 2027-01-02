@@ -25,19 +25,26 @@ export const Navbar = memo(function Navbar({ theme = 'dark' }: NavbarProps = {})
   const lenis = useLenis();
 
   useEffect(() => {
+    let rafId = 0;
     const updateThreshold = () => {
       thresholdRef.current = Math.max(200, window.innerHeight - 80);
     };
-    const handleScroll = () => {
+    const syncScrollState = () => {
+      rafId = 0;
       const next = window.scrollY > thresholdRef.current;
       setIsScrolled((prev) => (prev === next ? prev : next));
     };
+    const handleScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(syncScrollState);
+    };
 
     updateThreshold();
-    handleScroll();
+    syncScrollState();
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', updateThreshold, { passive: true });
     return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', updateThreshold);
     };
@@ -77,10 +84,13 @@ export const Navbar = memo(function Navbar({ theme = 'dark' }: NavbarProps = {})
       >
         Skip to content
       </a>
-      <header className="fixed top-0 left-0 right-0 z-50 bg-transparent flex justify-center px-4 pt-2.5 md:px-8 md:pt-2.5 pointer-events-none">
+      <header
+        className="fixed top-0 left-0 right-0 z-50 bg-transparent flex justify-center px-4 pt-2.5 md:px-8 md:pt-2.5 pointer-events-none"
+        style={{ isolation: 'isolate' }}
+      >
         <nav
           className={cn(
-            "relative pointer-events-auto w-full max-w-6xl rounded-full px-4 sm:px-6 py-2.5 md:py-3 flex items-center justify-between transition-[background-color,border-color,color,box-shadow] duration-500 ease-out font-product",
+            "relative pointer-events-auto w-full max-w-6xl rounded-full px-4 sm:px-6 py-2.5 md:py-3 flex items-center justify-between transition-[background-color,border-color,color] duration-200 ease-out font-product",
             isScrolled
               ? "bg-white/60 border border-black/10 shadow-[inset_0_0_0_1px_rgba(255,255,255,1),0_10px_34px_-12px_rgba(16,24,40,0.2)] text-black"
               : theme === 'dark'
@@ -91,7 +101,8 @@ export const Navbar = memo(function Navbar({ theme = 'dark' }: NavbarProps = {})
             fontFamily: "'Product Sans', 'Google Sans', system-ui, -apple-system, sans-serif",
             backdropFilter: 'blur(16px) saturate(150%)',
             WebkitBackdropFilter: 'blur(16px) saturate(150%)',
-            transform: 'translateZ(0)',
+            transform: 'translate3d(0, 0, 0)',
+            contain: 'layout style',
           }}
         >
           {/* Logo */}

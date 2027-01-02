@@ -35,13 +35,10 @@ export default function App({ Component, pageProps }: AppProps) {
         <ReactLenis
           root
           options={{
-            lerp: 0.065,
+            lerp: 0.08,
             smoothWheel: true,
             wheelMultiplier: 0.85,
-            syncTouch: true,
-            syncTouchLerp: 0.065,
-            touchInertiaExponent: 2.2,
-            touchMultiplier: 1.1,
+            syncTouch: false,
           }}
         >
           <Component {...pageProps} />

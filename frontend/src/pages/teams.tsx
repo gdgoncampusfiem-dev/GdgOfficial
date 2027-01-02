@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle, X } from 'lucide-react';
 import { Navbar } from '@/components/navigation/Navbar';
@@ -42,6 +42,17 @@ const CHAR_INTERVAL_MS = 58;
 const INITIAL_DELAY_MS = 180;
 const REVEAL_PAUSE_MS = 140;
 const EDITORIAL_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const API_BASE = (
+  process.env.NEXT_PUBLIC_API_URL || 'https://gdgocfiem.onrender.com'
+).replace(/\/$/, '');
+
+const ROLE_TO_SECTION: Record<string, string> = {
+  Organizer: 'organizers',
+  Tech: 'tech',
+  Graphics: 'graphics',
+  'PR & Outreach': 'pr-outreach',
+  'Event Management': 'event-management',
+};
 
 const DOMAIN_SECTIONS: DomainSectionConfig[] = [
   {
@@ -120,7 +131,61 @@ export default function Teams() {
   const [cursorVisible, setCursorVisible] = useState(true);
   const [heroTyped, setHeroTyped] = useState(false);
   const [toast, setToast] = useState<LinkErrorToast | null>(null);
+  const [liveMembers, setLiveMembers] = useState<TeamMember[]>([]);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+    fetch(`${API_BASE}/api/team`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.members)) {
+          const mapped: TeamMember[] = data.members.map(
+            (m: Record<string, unknown>, idx: number) => ({
+              id: String(m._id || `db-member-${idx}`),
+              name: String(m.name || 'Member'),
+              role: String(m.role || 'Tech'),
+              imageUrl: String(m.imageUrl || ''),
+              instagramUrl: m.instagramUrl ? String(m.instagramUrl) : undefined,
+              linkedinUrl: m.linkedinUrl ? String(m.linkedinUrl) : undefined,
+              githubUrl: m.githubUrl ? String(m.githubUrl) : undefined,
+              intro: m.intro ? String(m.intro) : undefined,
+              accentColor:
+                (m.accentColor as TeamMember['accentColor']) || 'blue',
+            }),
+          );
+          setLiveMembers(mapped.filter((m) => Boolean(m.imageUrl)));
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => window.clearTimeout(timer));
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, []);
+
+  const resolvedFaculty = useMemo(
+    () => [
+      ...teacherMentor,
+      ...liveMembers.filter((m) => m.role === 'Faculty Coordinator'),
+    ],
+    [liveMembers],
+  );
+
+  const resolvedSections = useMemo(
+    () =>
+      DOMAIN_SECTIONS.map((section) => {
+        const extra = liveMembers.filter(
+          (m) => ROLE_TO_SECTION[m.role] === section.id,
+        );
+        return extra.length > 0
+          ? { ...section, members: [...section.members, ...extra] }
+          : section;
+      }),
+    [liveMembers],
+  );
 
   // Typewriter hero intro matching the Sponsors page
   useEffect(() => {
@@ -338,7 +403,7 @@ export default function Teams() {
               <span className="font-light text-[#050505]">Faculty </span>
               <span className="font-black text-[#4285F4]">Coordinator</span>
             </h2>
-            {teacherMentor.map((member) => {
+            {resolvedFaculty.map((member) => {
               const cardKey = `faculty-${member.id}`;
               return (
                 <FacultySpotlight
@@ -358,7 +423,7 @@ export default function Teams() {
 
           {/* Organizers & Domain Sections */}
           <div className="space-y-16 md:space-y-24">
-            {DOMAIN_SECTIONS.map((section) => (
+            {resolvedSections.map((section) => (
               <section key={section.id} aria-labelledby={`heading-${section.id}`}>
                 <h2
                   id={`heading-${section.id}`}

@@ -1,286 +1,268 @@
-import React, { useState, useEffect } from 'react';
-import { X } from 'lucide-react';
-import { AdminEvent, EventStatus } from '../types';
-import { GoogleColor } from '@/data/team';
+import React, { useEffect, useState } from 'react';
+import { Loader2, Sparkles, X } from 'lucide-react';
+import { AdminEvent, EventInput, EventPublishStatus } from '../types';
+import { useAdmin } from '../AdminContext';
 
 interface EventModalProps {
   isOpen: boolean;
-  eventToEdit?: AdminEvent | null;
-  onSave: (event: Omit<AdminEvent, 'id'>) => void;
+  eventToEdit: AdminEvent | null;
   onClose: () => void;
 }
 
-export function EventModal({
-  isOpen,
-  eventToEdit,
-  onSave,
-  onClose
-}: EventModalProps) {
+export function EventModal({ isOpen, eventToEdit, onClose }: EventModalProps) {
+  const { createEvent, updateEvent, scrapeEventUrl, triggerToast } = useAdmin();
+
+  const [url, setUrl] = useState('');
   const [title, setTitle] = useState('');
-  const [tagline, setTagline] = useState('');
-  const [category, setCategory] = useState<'devfest' | 'workshops' | 'hackathons' | 'community'>('devfest');
-  const [status, setStatus] = useState<EventStatus>('Scheduled');
-  const [date, setDate] = useState('');
-  const [time, setTime] = useState('');
-  const [locationType, setLocationType] = useState<'In-Person' | 'Virtual' | 'Hybrid'>('In-Person');
-  const [location, setLocation] = useState('');
-  const [registrationUrl, setRegistrationUrl] = useState('');
-  const [capacity, setCapacity] = useState<number>(500);
-  const [accentColor, setAccentColor] = useState<GoogleColor>('blue');
-  const [isFeatured, setIsFeatured] = useState(false);
-  const [coverImageUrl, setCoverImageUrl] = useState('');
   const [description, setDescription] = useState('');
+  const [image, setImage] = useState('');
+  const [date, setDate] = useState('');
+  const [status, setStatus] = useState<EventPublishStatus>('published');
+  const [scraping, setScraping] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
+    if (!isOpen) return;
+    setErrorMsg('');
     if (eventToEdit) {
-      setTitle(eventToEdit.title);
-      setTagline(eventToEdit.tagline);
-      setCategory(eventToEdit.category);
-      setStatus(eventToEdit.status);
-      setDate(eventToEdit.date);
-      setTime(eventToEdit.time);
-      setLocationType(eventToEdit.locationType);
-      setLocation(eventToEdit.location);
-      setRegistrationUrl(eventToEdit.registrationUrl);
-      setCapacity(eventToEdit.capacity || 500);
-      setAccentColor(eventToEdit.accentColor);
-      setIsFeatured(eventToEdit.isFeatured);
-      setCoverImageUrl(eventToEdit.coverImageUrl || '');
-      setDescription(eventToEdit.description);
+      setUrl(eventToEdit.url || '');
+      setTitle(eventToEdit.title || '');
+      setDescription(eventToEdit.description || '');
+      setImage(eventToEdit.image || '');
+      setDate(eventToEdit.date || '');
+      setStatus(eventToEdit.status || 'draft');
     } else {
+      setUrl('');
       setTitle('');
-      setTagline('');
-      setCategory('devfest');
-      setStatus('Scheduled');
-      setDate(new Date().toISOString().split('T')[0]);
-      setTime('10:00 AM - 05:00 PM');
-      setLocationType('In-Person');
-      setLocation('FIEM Auditorium, Kolkata');
-      setRegistrationUrl('https://gdg.community.dev/events/');
-      setCapacity(400);
-      setAccentColor('blue');
-      setIsFeatured(false);
-      setCoverImageUrl('https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=90&w=2400&auto=format&fit=crop');
       setDescription('');
+      setImage('');
+      setDate('');
+      setStatus('published');
     }
   }, [eventToEdit, isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleInspectUrl = async () => {
+    if (!url.trim()) {
+      setErrorMsg('Enter the event URL first so we can fetch its metadata.');
+      return;
+    }
+    setErrorMsg('');
+    setScraping(true);
+    try {
+      const meta = await scrapeEventUrl(url.trim());
+      if (meta.title && meta.title !== 'Untitled Event') setTitle(meta.title);
+      if (meta.description) setDescription(meta.description);
+      if (meta.image) setImage(meta.image);
+      if (meta.date) setDate(meta.date);
+      triggerToast('Fetched event details from URL');
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Unable to fetch event URL.',
+      );
+    } finally {
+      setScraping(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
+    if (saving) return;
+    setErrorMsg('');
 
-    const slug = title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)+/g, '');
+    const trimmedUrl = url.trim();
+    if (!trimmedUrl) {
+      setErrorMsg('Event registration or GDG page URL is required.');
+      return;
+    }
+    if (status === 'published' && !date.trim()) {
+      setErrorMsg('Happening date is required when publishing an event.');
+      return;
+    }
 
-    onSave({
-      slug: eventToEdit?.slug || slug,
-      title,
-      tagline,
-      category,
+    const payload: EventInput = {
+      url: trimmedUrl,
+      title: title.trim() || undefined,
+      description: description.trim() || undefined,
+      image: image.trim() || undefined,
+      date: date.trim(),
       status,
-      date,
-      time,
-      locationType,
-      location,
-      registrationUrl,
-      capacity,
-      accentColor,
-      isFeatured,
-      coverImageUrl,
-      description
-    });
-    onClose();
+    };
+
+    setSaving(true);
+    try {
+      if (eventToEdit) {
+        await updateEvent(eventToEdit._id, payload);
+      } else {
+        await createEvent(payload);
+      }
+      onClose();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to save event.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px] overflow-y-auto">
-      <div 
-        className="relative w-full max-w-xl bg-white border border-gray-200 rounded-xl p-6 text-gray-900 shadow-xl my-6 max-h-[90vh] overflow-y-auto space-y-4"
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#050505]/60 backdrop-blur-sm overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="admin-event-modal-title"
+      onClick={onClose}
+    >
+      <div
+        className="relative w-full max-w-lg bg-[#FAF9F5] border-[1.5px] border-[#050505] rounded-2xl p-6 text-[#050505] shadow-[6px_6px_0px_#050505] my-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between">
-          <div>
-            <span className="text-xs font-sans uppercase text-gray-400 block">
-              {eventToEdit ? 'Edit Event' : 'Create Event'}
-            </span>
-            <h2 className="text-base font-bold text-gray-900 font-sans">
-              {eventToEdit ? 'Modify Event Details' : 'New Chapter Event'}
-            </h2>
-          </div>
+        <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-[#050505]/15">
+          <h3
+            id="admin-event-modal-title"
+            className="font-bold text-lg tracking-tight font-sans text-[#050505]"
+          >
+            {eventToEdit ? 'Edit Event' : 'Add Event'}
+          </h3>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 text-gray-400 hover:text-gray-700"
+            aria-label="Close event modal"
+            className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full border border-[#050505]/20 hover:bg-black/5 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3 font-sans">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs uppercase text-gray-600 mb-1 font-sans">
-              Title *
+            <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-[#575550] mb-1.5">
+              Event URL *
             </label>
-            <input
-              type="text"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. CloudCraft FIEM"
-              className="w-full bg-white border border-gray-300 rounded-lg px-3 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-black font-sans"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs uppercase text-gray-600 mb-1 font-sans">
-              Tagline
-            </label>
-            <input
-              type="text"
-              value={tagline}
-              onChange={(e) => setTagline(e.target.value)}
-              placeholder="Short summary"
-              className="w-full bg-white border border-gray-300 rounded-lg px-3 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-black font-sans"
-            />
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            <div>
-              <label className="block text-xs uppercase text-gray-600 mb-1 font-sans">Category</label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value as any)}
-                className="w-full bg-white border border-gray-300 rounded-lg px-2 py-1.5 text-xs text-gray-900 focus:outline-none font-sans"
+            <div className="flex gap-2">
+              <input
+                type="url"
+                required
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder="https://gdg.community.dev/events/details/..."
+                className="flex-1 bg-white border-[1.5px] border-[#050505] rounded-xl px-3.5 py-2 text-xs text-[#050505] focus:outline-none font-mono"
+              />
+              <button
+                type="button"
+                disabled={scraping}
+                onClick={handleInspectUrl}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border-[1.5px] border-[#050505] bg-[#FFF7E0] text-[#050505] text-xs font-mono font-bold uppercase tracking-wider shadow-[2px_2px_0px_#050505] hover:bg-[#F9AB00] transition-colors disabled:opacity-50 cursor-pointer shrink-0"
               >
-                <option value="devfest">DevFest</option>
-                <option value="workshops">Workshops</option>
-                <option value="hackathons">Hackathons</option>
-                <option value="community">Community</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs uppercase text-gray-600 mb-1 font-sans">Status</label>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value as EventStatus)}
-                className="w-full bg-white border border-gray-300 rounded-lg px-2 py-1.5 text-xs text-gray-900 focus:outline-none font-sans"
-              >
-                <option value="Scheduled">Scheduled</option>
-                <option value="Live">Live</option>
-                <option value="Completed">Completed</option>
-                <option value="Draft">Draft</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs uppercase text-gray-600 mb-1 font-sans">Format</label>
-              <select
-                value={locationType}
-                onChange={(e) => setLocationType(e.target.value as any)}
-                className="w-full bg-white border border-gray-300 rounded-lg px-2 py-1.5 text-xs text-gray-900 focus:outline-none font-sans"
-              >
-                <option value="In-Person">In-Person</option>
-                <option value="Virtual">Virtual</option>
-                <option value="Hybrid">Hybrid</option>
-              </select>
+                {scraping ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="w-3.5 h-3.5" />
+                )}
+                <span>Auto-Fill</span>
+              </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs uppercase text-gray-600 mb-1 font-sans">Date</label>
+              <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-[#575550] mb-1.5">
+                Happening Date {status === 'published' ? '*' : ''}
+              </label>
               <input
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full bg-white border border-gray-300 rounded-lg px-2.5 py-1 text-xs text-gray-900 font-sans focus:outline-none"
+                className="w-full bg-white border-[1.5px] border-[#050505] rounded-xl px-3.5 py-2 text-xs text-[#050505] focus:outline-none font-mono"
               />
             </div>
+
             <div>
-              <label className="block text-xs uppercase text-gray-600 mb-1 font-sans">Time</label>
-              <input
-                type="text"
-                value={time}
-                onChange={(e) => setTime(e.target.value)}
-                placeholder="10:00 AM - 05:00 PM"
-                className="w-full bg-white border border-gray-300 rounded-lg px-2.5 py-1 text-xs text-gray-900 font-sans focus:outline-none"
-              />
+              <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-[#575550] mb-1.5">
+                Publish Status
+              </label>
+              <select
+                value={status}
+                onChange={(e) =>
+                  setStatus(e.target.value as EventPublishStatus)
+                }
+                className="w-full bg-white border-[1.5px] border-[#050505] rounded-xl px-3.5 py-2 text-xs font-bold text-[#050505] focus:outline-none"
+              >
+                <option value="published">Published (Live on / & /events)</option>
+                <option value="draft">Draft (Hidden)</option>
+              </select>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs uppercase text-gray-600 mb-1 font-sans">Venue / Location</label>
+            <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-[#575550] mb-1.5">
+              Event Title (optional if Auto-Filled)
+            </label>
             <input
               type="text"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              placeholder="Address / Hall"
-              className="w-full bg-white border border-gray-300 rounded-lg px-3 py-1.5 text-xs text-gray-900 focus:outline-none font-sans"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g. CloudCraft FIEM"
+              className="w-full bg-white border-[1.5px] border-[#050505] rounded-xl px-3.5 py-2 text-xs text-[#050505] focus:outline-none"
             />
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="block text-xs uppercase text-gray-600 mb-1 font-sans">Registration Link</label>
-              <input
-                type="url"
-                value={registrationUrl}
-                onChange={(e) => setRegistrationUrl(e.target.value)}
-                placeholder="https://..."
-                className="w-full bg-white border border-gray-300 rounded-lg px-2.5 py-1 text-xs text-gray-900 font-sans focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-xs uppercase text-gray-600 mb-1 font-sans">Cover Image URL</label>
-              <input
-                type="url"
-                value={coverImageUrl}
-                onChange={(e) => setCoverImageUrl(e.target.value)}
-                placeholder="https://..."
-                className="w-full bg-white border border-gray-300 rounded-lg px-2.5 py-1 text-xs text-gray-900 font-sans focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 py-1 font-sans">
-            <input
-              type="checkbox"
-              id="isFeatured"
-              checked={isFeatured}
-              onChange={(e) => setIsFeatured(e.target.checked)}
-              className="w-3.5 h-3.5 rounded border-gray-300 text-black focus:ring-0"
-            />
-            <label htmlFor="isFeatured" className="text-xs text-gray-700 cursor-pointer font-sans">
-              Pin as Featured on Homepage
-            </label>
           </div>
 
           <div>
-            <label className="block text-xs uppercase text-gray-600 mb-1 font-sans">Description</label>
-            <textarea
-              rows={2}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Agenda overview..."
-              className="w-full bg-white border border-gray-300 rounded-lg p-2 text-xs text-gray-900 focus:outline-none font-sans"
+            <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-[#575550] mb-1.5">
+              Cover Image URL (optional)
+            </label>
+            <input
+              type="text"
+              value={image}
+              onChange={(e) => setImage(e.target.value)}
+              placeholder="https://... or /images/gallery/..."
+              className="w-full bg-white border-[1.5px] border-[#050505] rounded-xl px-3.5 py-2 text-xs text-[#050505] focus:outline-none font-mono"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-150 font-sans">
+          <div>
+            <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-[#575550] mb-1.5">
+              Description
+            </label>
+            <textarea
+              rows={3}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Short event summary..."
+              className="w-full bg-white border-[1.5px] border-[#050505] rounded-xl p-3 text-xs text-[#050505] focus:outline-none"
+            />
+          </div>
+
+          {errorMsg && (
+            <p role="alert" className="text-xs font-bold text-[#EA4335]">
+              {errorMsg}
+            </p>
+          )}
+
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#050505]/15">
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1.5 text-xs text-gray-600 hover:text-black rounded-lg border border-gray-200 hover:bg-gray-50 font-sans"
+              className="px-4 py-2 rounded-full border-[1.5px] border-[#050505] bg-white text-xs font-mono font-bold uppercase tracking-wider text-[#050505] hover:bg-black/5 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 text-xs text-white bg-black hover:bg-gray-800 rounded-lg font-sans font-medium shadow-sm"
+              disabled={saving}
+              className="px-5 py-2 rounded-full border-[1.5px] border-[#050505] bg-[#4285F4] text-white text-xs font-mono font-bold uppercase tracking-wider shadow-[3px_3px_0px_#050505] hover:brightness-95 disabled:opacity-50 cursor-pointer"
             >
-              {eventToEdit ? 'Save Changes' : 'Create Event'}
+              {saving ? 'Saving…' : eventToEdit ? 'Update Event' : 'Save Event'}
             </button>
           </div>
         </form>

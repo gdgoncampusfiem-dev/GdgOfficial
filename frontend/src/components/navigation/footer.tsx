@@ -199,7 +199,7 @@ let pendingFooterNav: { targetPath: string; hash: string } | null = null;
  */
 function FooterSkyline() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(containerRef, { once: false, amount: 0.15 });
+  const isInView = useInView(containerRef, { once: true, amount: 0.08 });
   const prefersReducedMotion = useReducedMotion();
 
   const isVisible = prefersReducedMotion || isInView;
@@ -222,6 +222,7 @@ function FooterSkyline() {
         style={{
           background:
             'linear-gradient(90deg, rgba(234,67,53,0.6), rgba(249,171,0,0.6), rgba(52,168,83,0.6), rgba(66,133,244,0.6))',
+          willChange: 'transform, opacity',
         }}
         className="absolute bottom-0 inset-x-0 h-px origin-center z-[2]"
       />
@@ -247,11 +248,17 @@ function FooterSkyline() {
                   opacity: { duration: 1.6, delay: 0.18, ease: 'easeOut' },
                 }
           }
-          style={{ transformOrigin: 'bottom center' }}
+          style={{ transformOrigin: 'bottom center', backfaceVisibility: 'hidden' }}
           className="relative will-change-[transform,opacity]"
         >
-          {/* Masks the top-left corner artifact and right edge on the skyline artwork */}
-          <span className="pointer-events-none absolute top-[2%] left-[4.5%] w-[22%] h-[24%] bg-[#151719] shadow-[0_0_1.5rem_1rem_#151719] z-[1]" />
+          {/* Masks the top-left corner artifact and right edge on the skyline artwork without blur-shadow overhead */}
+          <span
+            className="pointer-events-none absolute top-0 left-[2%] w-[27%] h-[30%] z-[1]"
+            style={{
+              background:
+                'radial-gradient(closest-side, #151719 68%, rgba(21,23,25,0.6) 86%, transparent 100%)',
+            }}
+          />
           <span className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-[#151719] via-[#151719]/85 to-transparent z-[1]" />
           <Image
             src="/kolkata-footer-art-rygb.png"
@@ -259,6 +266,7 @@ function FooterSkyline() {
             width={1916}
             height={460}
             loading="eager"
+            decoding="async"
             unoptimized
             className="block w-full h-auto"
           />

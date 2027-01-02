@@ -1,98 +1,61 @@
 import React, { useState } from 'react';
-import { 
-  Edit3, 
-  Trash2 
-} from 'lucide-react';
+import { Edit3, Trash2 } from 'lucide-react';
 import { useAdmin } from '../AdminContext';
-import { TeamMember } from '@/data/team';
+import { AdminTeamMember } from '../types';
 import { DeleteConfirmModal } from '../components/DeleteConfirmModal';
-
-const GithubIcon = ({ className }: { className?: string }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
-    <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-    <path d="M9 18c-4.51 2-5-2-7-2" />
-  </svg>
-);
-
-const LinkedinIcon = ({ className }: { className?: string }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
-    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-    <rect width="4" height="12" x="2" y="9" />
-    <circle cx="4" cy="4" r="2" />
-  </svg>
-);
+import {
+  GithubIcon,
+  InstagramIcon,
+  LinkedinIcon,
+} from '@/components/team/TeamSocialIcons';
 
 interface TeamTabProps {
-  onEditMember: (member: TeamMember) => void;
+  onEditMember: (member: AdminTeamMember) => void;
   onNewMember: () => void;
 }
 
+const ROLE_FILTERS = [
+  { id: 'all', label: 'All Roster' },
+  { id: 'Faculty Coordinator', label: 'Faculty' },
+  { id: 'Organizer', label: 'Organizers' },
+  { id: 'Tech', label: 'Tech' },
+  { id: 'Graphics', label: 'Graphics' },
+  { id: 'PR & Outreach', label: 'PR & Outreach' },
+  { id: 'Event Management', label: 'Events' },
+] as const;
+
 export function TeamTab({ onEditMember, onNewMember }: TeamTabProps) {
-  const { 
-    teamMembers, 
-    deleteTeamMember, 
-    searchQuery 
-  } = useAdmin();
+  const { teamMembers, deleteTeamMember, searchQuery } = useAdmin();
 
   const [roleFilter, setRoleFilter] = useState<string>('all');
-  const [memberToDelete, setMemberToDelete] = useState<TeamMember | null>(null);
+  const [memberToDelete, setMemberToDelete] = useState<AdminTeamMember | null>(
+    null,
+  );
 
-  const filteredMembers = teamMembers.filter((m) => {
-    const matchesSearch = 
-      m.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      m.role.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (m.domain && m.domain.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (m.intro && m.intro.toLowerCase().includes(searchQuery.toLowerCase()));
-
-    const matchesRole = 
-      roleFilter === 'all' || 
-      (roleFilter === 'faculty' && m.role.toLowerCase().includes('faculty')) ||
-      (roleFilter === 'organizer' && m.role.toLowerCase().includes('organizer')) ||
-      (roleFilter === 'core' && (m.role.toLowerCase().includes('core') || !m.role.toLowerCase().includes('faculty')));
-
-    return matchesSearch && matchesRole;
+  const q = searchQuery.trim().toLowerCase();
+  const filtered = teamMembers.filter((m) => {
+    const matchesQ =
+      !q ||
+      m.name.toLowerCase().includes(q) ||
+      m.role.toLowerCase().includes(q) ||
+      (m.intro && m.intro.toLowerCase().includes(q));
+    const matchesRole = roleFilter === 'all' || m.role === roleFilter;
+    return matchesQ && matchesRole;
   });
 
   return (
-    <div className="space-y-4">
-      {/* Tier Filters */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-white border border-gray-200 rounded-xl shadow-sm">
+    <div className="space-y-5 font-sans">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-white border-[1.5px] border-[#050505] rounded-2xl shadow-[3px_3px_0px_#050505]">
         <div className="flex flex-wrap items-center gap-1.5">
-          {[
-            { id: 'all', label: 'All Roster' },
-            { id: 'faculty', label: 'Faculty' },
-            { id: 'organizer', label: 'Organizers' },
-            { id: 'core', label: 'Core Team' }
-          ].map((tier) => (
+          {ROLE_FILTERS.map((tier) => (
             <button
               key={tier.id}
+              type="button"
               onClick={() => setRoleFilter(tier.id)}
-              className={`px-3 py-1 rounded-lg text-xs uppercase font-medium transition-colors ${
+              className={`px-3 py-1.5 rounded-full border-[1.5px] text-[11px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${
                 roleFilter === tier.id
-                  ? 'bg-black text-white font-semibold'
-                  : 'text-gray-600 hover:text-black hover:bg-gray-100'
+                  ? 'bg-[#050505] text-[#F3F0E8] border-[#050505]'
+                  : 'bg-[#FAF9F5] text-[#050505] border-[#050505]/25 hover:border-[#050505]'
               }`}
             >
               {tier.label}
@@ -100,68 +63,77 @@ export function TeamTab({ onEditMember, onNewMember }: TeamTabProps) {
           ))}
         </div>
 
-        <span className="text-xs font-sans text-gray-400">
-          {filteredMembers.length} members
+        <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#575550]">
+          {filtered.length} members
         </span>
       </div>
 
-      {/* Team Roster Grid */}
-      {filteredMembers.length === 0 ? (
-        <div className="text-center py-12 bg-white border border-gray-200 rounded-xl p-6 shadow-sm font-sans">
-          <p className="text-xs text-gray-500 mb-3">No members found.</p>
+      {filtered.length === 0 ? (
+        <div className="rounded-2xl border-[1.5px] border-[#050505] bg-white p-12 text-center shadow-[4px_4px_0px_#050505]">
+          <p className="text-sm font-bold text-[#050505] mb-3">
+            No matching team members found.
+          </p>
           <button
+            type="button"
             onClick={onNewMember}
-            className="px-3 py-1.5 bg-black text-white rounded-lg text-xs font-semibold uppercase tracking-wider"
+            className="px-5 py-2 rounded-full border-[1.5px] border-[#050505] bg-[#050505] text-[#F3F0E8] text-xs font-mono font-bold uppercase tracking-wider shadow-[3px_3px_0px_#4285F4] cursor-pointer"
           >
             + Add Member
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 font-sans">
-          {filteredMembers.map((member) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filtered.map((member) => (
             <div
               key={member.id}
-              className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex flex-col justify-between space-y-3 hover:border-gray-300 transition-colors"
+              className="rounded-2xl border-[1.5px] border-[#050505] bg-white p-4 shadow-[4px_4px_0px_#050505] flex flex-col justify-between gap-3"
             >
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-100 border border-gray-200 flex-shrink-0">
-                  <img
-                    src={member.imageUrl}
-                    alt={member.name}
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&q=80';
-                    }}
-                  />
-                </div>
+                <img
+                  src={member.imageUrl}
+                  alt={member.name}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-12 h-12 rounded-full object-cover border-[1.5px] border-[#050505] bg-[#F3F0E8] shrink-0"
+                />
                 <div className="min-w-0 flex-1">
-                  <h4 className="text-xs font-bold text-gray-900 truncate font-sans">{member.name}</h4>
-                  <p className="text-xs text-gray-500 truncate font-sans">{member.role}</p>
-                  {member.domain && (
-                    <span className="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-sans bg-gray-100 border border-gray-200 text-gray-600">
-                      {member.domain}
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="text-sm font-bold text-[#050505] truncate">
+                      {member.name}
+                    </h4>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase border border-[#050505] shrink-0 ${
+                        member.isBuiltIn
+                          ? 'bg-[#FAF9F5] text-[#575550]'
+                          : 'bg-[#CCF6C5] text-[#050505]'
+                      }`}
+                    >
+                      {member.isBuiltIn ? 'Roster' : 'Live DB'}
                     </span>
-                  )}
+                  </div>
+                  <p className="text-xs font-mono text-[#575550] mt-0.5">
+                    {member.role}
+                  </p>
                 </div>
               </div>
 
               {member.intro && (
-                <p className="text-[11px] text-gray-600 line-clamp-2 font-sans leading-relaxed">
-                  "{member.intro}"
+                <p className="text-xs text-[#575550] line-clamp-2 leading-relaxed">
+                  &ldquo;{member.intro}&rdquo;
                 </p>
               )}
 
-              <div className="flex items-center justify-between pt-2 border-t border-gray-100">
+              <div className="flex items-center justify-between pt-2.5 border-t border-[#050505]/10">
                 <div className="flex items-center gap-1.5">
                   {member.linkedinUrl && (
                     <a
                       href={member.linkedinUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-1 text-gray-400 hover:text-gray-900 rounded hover:bg-gray-100"
-                      title="LinkedIn"
+                      aria-label={`${member.name} LinkedIn`}
+                      className="p-1.5 rounded-full border border-[#050505] bg-[#FAF9F5] text-[#050505] hover:bg-[#050505] hover:text-white transition-colors"
                     >
-                      <LinkedinIcon />
+                      <LinkedinIcon className="w-3.5 h-3.5" />
                     </a>
                   )}
                   {member.githubUrl && (
@@ -169,47 +141,61 @@ export function TeamTab({ onEditMember, onNewMember }: TeamTabProps) {
                       href={member.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-1 text-gray-400 hover:text-gray-900 rounded hover:bg-gray-100"
-                      title="GitHub"
+                      aria-label={`${member.name} GitHub`}
+                      className="p-1.5 rounded-full border border-[#050505] bg-[#FAF9F5] text-[#050505] hover:bg-[#050505] hover:text-white transition-colors"
                     >
-                      <GithubIcon />
+                      <GithubIcon className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                  {member.instagramUrl && (
+                    <a
+                      href={member.instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${member.name} Instagram`}
+                      className="p-1.5 rounded-full border border-[#050505] bg-[#FAF9F5] text-[#050505] hover:bg-[#050505] hover:text-white transition-colors"
+                    >
+                      <InstagramIcon className="w-3.5 h-3.5" />
                     </a>
                   )}
                 </div>
 
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => onEditMember(member)}
-                    title="Edit Member"
-                    className="p-1 text-gray-500 hover:text-gray-900 rounded hover:bg-gray-100"
-                  >
-                    <Edit3 className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    onClick={() => setMemberToDelete(member)}
-                    title="Remove Member"
-                    className="p-1 text-red-500 hover:text-red-700 rounded hover:bg-red-50"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+                {!member.isBuiltIn && (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => onEditMember(member)}
+                      aria-label={`Edit ${member.name}`}
+                      className="p-1.5 rounded-full border border-[#050505] bg-white hover:bg-[#EAF1FE] cursor-pointer"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMemberToDelete(member)}
+                      aria-label={`Delete ${member.name}`}
+                      className="p-1.5 rounded-full border border-[#050505] bg-[#F8D8D8] hover:bg-[#EA4335] hover:text-white cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           ))}
         </div>
       )}
 
-      {/* Delete Confirmation Modal */}
       <DeleteConfirmModal
         isOpen={Boolean(memberToDelete)}
-        title="Remove Member"
+        title="Delete Team Member"
         itemName={memberToDelete?.name || ''}
         onCancel={() => setMemberToDelete(null)}
         onConfirm={() => {
           if (memberToDelete) {
-            deleteTeamMember(memberToDelete.id);
-            setMemberToDelete(null);
+            void deleteTeamMember(memberToDelete.id);
           }
+          setMemberToDelete(null);
         }}
       />
     </div>

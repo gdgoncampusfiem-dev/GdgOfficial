@@ -1,11 +1,15 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef, useEffect, useState } from 'react';
 
-const stats = [
-  { label: "Community Members", value: 2000, suffix: "+" },
-  { label: "Successful Events", value: 150, suffix: "+" },
-  { label: "Active Contributors", value: 40, suffix: "+" },
-  { label: "City", value: 1, suffix: "", prefix: "0" }
+const API_BASE = (
+  process.env.NEXT_PUBLIC_API_URL || 'https://gdgocfiem.onrender.com'
+).replace(/\/$/, '');
+
+const DEFAULT_STATS = [
+  { key: 'members', label: 'Community Members', value: 2000, suffix: '+', prefix: '' },
+  { key: 'events', label: 'Successful Events', value: 150, suffix: '+', prefix: '' },
+  { key: 'contributors', label: 'Active Contributors', value: 40, suffix: '+', prefix: '' },
+  { key: 'city', label: 'City', value: 1, suffix: '', prefix: '0' },
 ];
 
 function Counter({ from = 0, to, duration = 2, delay = 0 }: { from?: number; to: number; duration?: number; delay?: number }) {
@@ -51,6 +55,25 @@ function Counter({ from = 0, to, duration = 2, delay = 0 }: { from?: number; to:
 
 export function AboutStats() {
   const ref = useRef<HTMLDivElement>(null);
+  const [stats, setStats] = useState(DEFAULT_STATS);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+    fetch(`${API_BASE}/api/site-config`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.stats) && data.stats.length > 0) {
+          setStats(data.stats);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => window.clearTimeout(timer));
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, []);
 
   return (
     <div ref={ref} className="w-full max-w-6xl mx-auto px-6 md:px-12 pt-16">

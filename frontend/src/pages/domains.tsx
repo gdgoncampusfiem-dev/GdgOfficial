@@ -1,5 +1,5 @@
 import dynamic from 'next/dynamic';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { Navbar } from '@/components/navigation/Navbar';
 import { SeoHead } from '@/components/seo/SeoHead';
 import {
@@ -473,8 +473,65 @@ const DOMAINS_SCHEMAS = [
   ]),
 ];
 
+const API_BASE = (
+  process.env.NEXT_PUBLIC_API_URL || 'https://gdgocfiem.onrender.com'
+).replace(/\/$/, '');
+
 export default function Domains() {
   const [isSlidUp, setIsSlidUp] = useState(false);
+  const [domainOverrides, setDomainOverrides] = useState<
+    Record<string, { description?: string; technologies?: string[] }>
+  >({});
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+    fetch(`${API_BASE}/api/site-config`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.domains) && data.domains.length > 0) {
+          const map: Record<
+            string,
+            { description?: string; technologies?: string[] }
+          > = {};
+          for (const d of data.domains) {
+            if (d && typeof d.id === 'string') {
+              map[d.id] = {
+                description:
+                  typeof d.description === 'string' && d.description.trim()
+                    ? d.description.trim()
+                    : undefined,
+                technologies:
+                  Array.isArray(d.technologies) && d.technologies.length > 0
+                    ? d.technologies
+                    : undefined,
+              };
+            }
+          }
+          setDomainOverrides(map);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => window.clearTimeout(timer));
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, []);
+
+  const resolvedDomains = useMemo(
+    () =>
+      DOMAINS.map((domain) => {
+        const over = domainOverrides[domain.id];
+        if (!over) return domain;
+        return {
+          ...domain,
+          description: over.description ?? domain.description,
+          technologies: over.technologies ?? domain.technologies,
+        };
+      }),
+    [domainOverrides],
+  );
 
   return (
     <>
@@ -494,7 +551,7 @@ export default function Domains() {
 
         {/* Alternating Domain Sections (Pre-rendered under curtain to eliminate mount jank) */}
         <div className="w-full">
-          {DOMAINS.map((domain, idx) => (
+          {resolvedDomains.map((domain, idx) => (
             <DomainRow
               key={domain.id}
               domain={domain}

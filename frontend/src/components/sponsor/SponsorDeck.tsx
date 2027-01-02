@@ -452,6 +452,10 @@ const SPONSOR_SHEET_URL =
   process.env.NEXT_PUBLIC_SPONSOR_SHEET_URL ||
   "https://script.google.com/macros/s/AKfycbwyoD_75C2hdHAbq0ygqW4apxjfc_mnDSXcJpdUkYZFspBNFPjBAm4MZ5tVS9he_WIk7g/exec"
 
+const API_BASE = (
+  process.env.NEXT_PUBLIC_API_URL || "https://gdgocfiem.onrender.com"
+).replace(/\/$/, "")
+
 const ORGANIZATION_TYPES = [
   "Company / Corporate",
   "Startup / Scale-up",
@@ -528,7 +532,7 @@ function ContactForm() {
     setIsSubmitting(true)
 
     try {
-      const response = await fetch(SPONSOR_SHEET_URL, {
+      const sheetRequest = fetch(SPONSOR_SHEET_URL, {
         method: "POST",
         headers: {
           "Content-Type": "text/plain;charset=utf-8",
@@ -537,24 +541,52 @@ function ContactForm() {
         signal: AbortSignal.timeout(12000),
       })
 
-      if (!response.ok) {
-        throw new Error(`Submission failed (${response.status}). Please try again.`)
+      const dbRequest = fetch(`${API_BASE}/api/inquiries`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(12000),
+      }).catch(() => null)
+
+      const [response, dbResponse] = await Promise.all([
+        sheetRequest.catch(() => null),
+        dbRequest,
+      ])
+
+      const sheetOk = Boolean(response && response.ok)
+      const dbOk = Boolean(dbResponse && dbResponse.ok)
+
+      if (!sheetOk && !dbOk) {
+        const statusHint = response ? ` (${response.status})` : ""
+        throw new Error(`Submission failed${statusHint}. Please try again.`)
       }
 
       let serverRef = refCode
-      const text = await response.text()
-      if (text) {
-        try {
-          const parsed = JSON.parse(text)
-          if (parsed && parsed.ok === false) {
-            throw new Error(parsed.error || "Unable to submit inquiry.")
-          }
-          if (parsed && typeof parsed.referenceId === "string" && parsed.referenceId.trim()) {
-            serverRef = parsed.referenceId.trim()
-          }
-        } catch (parseErr) {
-          if (parseErr instanceof Error && !(parseErr instanceof SyntaxError)) {
-            throw parseErr
+      if (response && response.ok) {
+        const text = await response.text()
+        if (text) {
+          try {
+            const parsed = JSON.parse(text)
+            if (parsed && parsed.ok === false && !dbOk) {
+              throw new Error(parsed.error || "Unable to submit inquiry.")
+            }
+            if (
+              parsed &&
+              typeof parsed.referenceId === "string" &&
+              parsed.referenceId.trim()
+            ) {
+              serverRef = parsed.referenceId.trim()
+            }
+          } catch (parseErr) {
+            if (
+              !dbOk &&
+              parseErr instanceof Error &&
+              !(parseErr instanceof SyntaxError)
+            ) {
+              throw parseErr
+            }
           }
         }
       }

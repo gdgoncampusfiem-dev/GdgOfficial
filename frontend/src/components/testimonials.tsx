@@ -169,7 +169,7 @@ function TestimonialCard({
         {item.index}
       </span>
 
-      <div className="relative z-10 px-5 pt-5 pb-4 md:px-6 md:pt-6 md:pb-5">
+      <div className="relative z-10 px-5 pt-5 pb-3 md:px-6 md:pt-6 md:pb-4">
         <p className="mb-2 font-mono text-[0.62rem] font-bold uppercase tracking-[0.14em] text-black/50">
           {item.role}
         </p>
@@ -178,16 +178,16 @@ function TestimonialCard({
         </blockquote>
       </div>
 
-      {/* Crisp tonal white caption footer (blocks grid lines cleanly) */}
-      <div className="relative z-10 flex items-center justify-between gap-3 px-5 py-3 md:px-6 md:py-3.5 bg-white/92 border-t border-black/[0.09]">
+      {/* Author name & bold initials badge directly on card */}
+      <div className="relative z-10 flex items-center justify-between gap-3 px-5 pt-1 pb-4 md:px-6 md:pt-1 md:pb-5">
         <div className="min-w-0">
-          <p className="truncate text-[0.86rem] md:text-[0.9rem] font-semibold leading-snug tracking-[-0.015em] text-[#0b0b0d]">
+          <span className="block truncate text-[0.88rem] md:text-[0.94rem] font-bold leading-snug tracking-[-0.015em] text-[#050505]">
             {item.name}
-          </p>
+          </span>
         </div>
         <span
           aria-hidden="true"
-          className="h-7 w-7 shrink-0 rounded-full border border-black/10 bg-[#f6f4ef] flex items-center justify-center font-mono text-[0.6rem] font-bold tracking-[0.06em] text-black/60"
+          className="h-8 w-8 shrink-0 rounded-full bg-[#050505] text-white flex items-center justify-center font-mono text-[0.65rem] font-extrabold tracking-[0.06em]"
         >
           {item.initials}
         </span>
@@ -241,7 +241,7 @@ function MobileMarqueeRow({
   const doubled = [...items, ...items];
   return (
     <motion.div
-      className="voices-track-wrap w-full overflow-x-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="voices-track-wrap w-full overflow-x-clip [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       initial={reduceMotion ? false : { opacity: 0, x: reverse ? 18 : -18 }}
       whileInView={{ opacity: 1, x: 0 }}
       viewport={{ once: true, amount: 0.15 }}
@@ -269,7 +269,7 @@ export function Testimonials() {
   const reduceMotion = useReducedMotion() ?? false;
 
   return (
-    <section className="w-full overflow-x-hidden py-16 md:py-28 bg-[#F3F0E8]">
+    <section className="w-full overflow-x-clip py-16 md:py-28 bg-[#F3F0E8]">
       <div className="max-w-7xl mx-auto px-6 sm:px-8 md:px-12">
         {/* Heading */}
         <div className="w-full flex flex-col items-center text-center mb-9 md:mb-14">
@@ -288,7 +288,7 @@ export function Testimonials() {
             <span className="subheading-last font-bold">Voices</span>
           </motion.h2>
           <motion.p
-            className="mt-3 md:mt-4 text-sm sm:text-base md:text-xl text-[#575550] max-w-2xl font-light leading-relaxed font-product text-center text-balance"
+            className="mt-3 md:mt-4 text-sm sm:text-base md:text-xl text-[#575550] max-w-3xl font-light leading-relaxed font-product text-center"
             initial={reduceMotion ? false : { opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
